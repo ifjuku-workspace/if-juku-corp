@@ -232,7 +232,7 @@ const INTENTS = {
     setChips([['このまま相談を申し込む', 'apply', 'fa-solid fa-paper-plane'], ['料金の目安', 'price', 'fa-solid fa-yen-sign'], ['実績を見たい', 'works'], ['ほかの話', 'menu']]);
   },
   async auto() {
-    await aiSays('たとえば、あるお店では小さなPC1台で、予約の確認やブログ更新、税理士さんへの書類送付、SNS投稿まで、毎日20本の業務が自動で回っています。止まらないための見張りまでお任せください。');
+    await aiSays('たとえば、あるお店では小さなPC1台で、予約の確認やブログ更新、税理士さんへの書類送付、SNS投稿まで、毎日の業務が自動で回っています。止まらないための見張りまでお任せください。');
     setChips([['うちでもやりたい', 'apply:業務の自動化（AI構築サポート）', 'fa-solid fa-paper-plane'], ['料金の目安', 'price'], ['ほかの話', 'menu']]);
   },
   async training() {
@@ -260,7 +260,7 @@ const INTENTS = {
   async price() {
     await aiSays('料金の目安です。開発は5万円から。内容を伺って、固定額でお見積もりします。');
     addCards([
-      { img: IMG('scene/price.png'), ill: true, title: 'つくってほしい', price: '5万円〜', text: 'LP・LINE 15万円〜／業務アプリ 30万円〜／保守は月数千円〜', go: 'apply', goLabel: '見積もりを相談' },
+      { img: IMG('scene/price.png'), ill: true, title: 'つくってほしい', price: '5万円〜', text: 'LP 15万円〜／LINE 20万円〜／業務アプリ 30万円〜／保守は月数千円〜', go: 'apply', goLabel: '見積もりを相談' },
       { img: IMG('scene/listen.png'), ill: true, title: '一緒に進めたい', price: '5.5万円〜<small>/月</small>', text: 'AIカテキョ 月5.5万円／伴走コンサル 月33万円／講演 1回5.5万円〜', go: 'training', goLabel: '詳しく' },
       { img: IMG('chara/ashura_suggest.png'), ill: true, title: '自分でつくりたい', price: '16,500円<small>/月</small>', text: 'アシュラ会員。30日間は無料', go: 'ashura', goLabel: '詳しく' },
     ]);
@@ -280,7 +280,7 @@ const INTENTS = {
     await aiSays('これまでの実績の一部です。地元のお店から、県外の企業まで。高校生や大学生のメンバーも担当しています。');
     addCards([
       { img: IMG('scene/works.png'), ill: true, title: '美容室の予約アプリ', text: 'LINEで予約、お店はスマホで管理' },
-      { img: IMG('scene/relax.png'), ill: true, title: '20本の業務を自動化', text: '小さなPC1台で毎日' },
+      { img: IMG('scene/relax.png'), ill: true, title: '毎日の業務を自動化', text: '小さなPC1台で毎日' },
       { img: IMG('photo/esports-1.jpg'), title: 'eスポーツのAIコーチ', text: '音声と生成AIでプレイを分析' },
       { img: IMG('photo/lecture-1.jpg'), title: '大学・自治体の研修', text: 'AI講座・活用支援・講演' },
     ]);

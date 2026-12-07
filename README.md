@@ -33,3 +33,4 @@ python3 -m http.server 8765
 - 公開のワークフローは、Actions をコミットの SHA、Vercel CLI を版の番号で固定している。上げるときは `.github/workflows/vercel.yml` を書き換える
 
 - CSP などのヘッダーは新しいサイトのパス（`/`・`home`・`ai`・`journey/`・`assets/`・`api/`）にだけ付けている。それ以外のパスは古い塾サイト（Vercel の `if-juku` プロジェクト）へ転送していて、そちらのページにこのヘッダーを付けると動かなくなるため（2026-12-07）
+- トップの3D（three.js の GLB 読みこみ）は、モデルに入っている絵を blob: で読むので、CSP の connect-src に `blob: data:` を入れている（2026-12-07）

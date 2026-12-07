@@ -281,8 +281,8 @@
       "destination": "https://if-juku.vercel.app/"
     },
     {
-      "source": "/:path*",
-      "destination": "https://if-juku.vercel.app/:path*"
+      "source": "/(.*)",
+      "destination": "https://if-juku.vercel.app/$1"
     }
   ]
 }

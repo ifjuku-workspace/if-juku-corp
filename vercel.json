@@ -1,0 +1,24 @@
+{
+  "redirects": [
+    {
+      "source": "/3d",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/3d.html",
+      "destination": "/",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/juku",
+      "destination": "https://if-juku.vercel.app/"
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://if-juku.vercel.app/:path*"
+    }
+  ]
+}

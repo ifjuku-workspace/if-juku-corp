@@ -2,86 +2,363 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>if塾株式会社 | アイと話して相談する</title>
-<meta name="description" content="if塾株式会社のナビゲーター「アイ」が、開発・研修・講演・AI活用サブスク「アシュラ」のご案内からお申し込みまで、会話だけでご案内します。">
-<meta property="og:title" content="if塾株式会社 | アイと話して相談する">
-<meta property="og:description" content="話しかけるだけで、開発・研修・講演のご相談からお申し込みまで。秋田のAI開発・研修の会社 if塾です。">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>if塾株式会社 | 「もしも」を、AIと人の手でかたちに</title>
+<meta name="description" content="if塾株式会社は、秋田で2024年から人を育ててきたチームが、AIを使いこなして業務アプリ・LINE・Web・ゲームをつくる会社です。AI構築サポート、受託開発、AI研修、AI活用サブスク「アシュラ」、人材育成を提供します。">
+<meta property="og:title" content="if塾株式会社 | 「もしも」を、AIと人の手でかたちに">
+<meta property="og:description" content="「こうできたらいいのに」を、AIと人の手でかたちにします。秋田のAI開発・研修の会社 if塾です。">
 <meta property="og:type" content="website">
-<meta property="og:image" content="assets/img/og.jpg">
-<meta name="theme-color" content="#FBF8F3">
+<meta property="og:url" content="https://if-juku.net/">
+<meta property="og:image" content="https://if-juku.net/assets/img/og.jpg">
+<link rel="canonical" href="https://if-juku.net/">
+<meta name="theme-color" content="#070a22">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Outfit:wght@500;600;700;800&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="assets/css/avatar.css">
-<link rel="stylesheet" href="assets/css/portal.css">
-<script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&sessionStorage.getItem("portal")==="ai")document.documentElement.classList.add("portal-on")}catch(e){}</script>
+<link rel="stylesheet" href="journey/journey.css">
+<link rel="preload" as="image" href="journey/img/hello.webp">
 </head>
-<body data-page="ai">
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="shade" aria-hidden="true"></div>
 
-<header class="a-header">
-  <a href="home.html" class="a-brand" aria-label="if塾株式会社">
-    <img src="assets/img/brand/ifjuku-logo.png" alt="if塾" width="480" height="232">
-    <span>株式会社</span>
-  </a>
-  <a href="home.html" class="a-classic"><i class="fa-solid fa-newspaper"></i><span>普通のホームページで見る</span></a>
+<!-- 幕開け -->
+<div class="loading" id="loading" aria-hidden="true">
+  <div class="stg" id="stg">
+    <canvas class="vortex" id="vortex"></canvas>
+    <p class="acc" aria-hidden="true">ACCESS</p>
+    <div class="crew" id="crew"><img class="c c3" src="journey/img/crew/c3.webp" alt=""><img class="c c5" src="journey/img/crew/c5.webp" alt=""><img class="c c2" src="journey/img/crew/c2.webp" alt=""><img class="c c4" src="journey/img/crew/c4.webp" alt=""><img class="c c1" src="journey/img/crew/c1.webp" alt=""><div class="cfs" id="cfs"></div></div>
+    <b>Hello, <i>if(塾)</i></b>
+    <div class="bang"></div>
+  </div>
+  <svg class="wobsvg" width="0" height="0" aria-hidden="true"><filter id="wob" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence id="wobT" type="fractalNoise" baseFrequency="0.006 0.012" numOctaves="2" seed="4" result="n"/><feDisplacementMap id="wobD" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+  <div class="flash"></div>
+  <div class="loading__in"><pre class="code" id="code"></pre><div class="rail"><span id="bar"></span></div></div>
+</div>
+
+<header class="top">
+  <a class="logo" href="#hero" data-go="hero" aria-label="if塾株式会社 トップへ"><img src="journey/img/ifjuku-logo.webp" alt="if塾">株式会社</a>
+  <button class="menu-btn" type="button" data-open="s-menu"><i class="fa-solid fa-bars" aria-hidden="true"></i>メニュー</button>
 </header>
+<p class="next" id="next" aria-hidden="true"><span class="next__t" id="nextT"></span><span class="next__bar"></span></p>
+<div class="cue" aria-hidden="true"><i class="fa-solid fa-angles-down"></i></div>
+<a class="fab" href="ai.html" aria-label="アイと話して相談する"><img src="journey/img/ai-face.webp" alt=""></a>
 
-<main class="a-main">
-  <section class="a-stage" aria-label="ナビゲーターのアイ">
-    <div class="bezel">
-      <div class="bezel-top" aria-hidden="true">
-        <span class="lamp on"></span><span class="plate">COMM 01</span><span class="plate-ja">アイ 通信モニター</span>
-        <span class="rec"><i></i>通信中</span>
-      </div>
-      <div class="screen">
-        <div class="a-glow" aria-hidden="true"></div>
-        <canvas id="aiCanvas" class="a-canvas" aria-hidden="true"></canvas>
-        <img src="assets/live2d/ai/base.png" alt="ナビゲーターのアイ" class="a-fallback" id="aiFallback">
-        <div class="crt" aria-hidden="true"></div>
-        <div class="a-name"><b>アイ</b><span>if塾の案内役</span></div>
-        <div class="a-say" id="aiSay" aria-live="polite"></div>
-      </div>
-      <div class="bezel-bottom">
-        <div class="meter" aria-hidden="true">
-          <svg viewBox="0 0 120 70"><path d="M12 62 A48 48 0 0 1 108 62" fill="none" stroke="#D9CFBE" stroke-width="7" stroke-linecap="round"/><path d="M84 20 A48 48 0 0 1 108 62" fill="none" stroke="#FF7A00" stroke-width="7" stroke-linecap="round" opacity=".75"/><g stroke="#8A7F6E" stroke-width="1.6"><line x1="60" y1="8" x2="60" y2="16"/><line x1="26" y1="22" x2="31" y2="28"/><line x1="94" y1="22" x2="89" y2="28"/><line x1="12" y1="62" x2="20" y2="62"/><line x1="108" y1="62" x2="100" y2="62"/></g><g class="needle"><line x1="60" y1="62" x2="60" y2="20" stroke="#1B2233" stroke-width="2.6" stroke-linecap="round"/></g><circle cx="60" cy="62" r="6" fill="#1B2233"/></svg>
-          <span>SIGNAL</span>
-        </div>
-        <div class="vu" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <button type="button" class="a-sound" id="soundBtn" aria-pressed="true" aria-label="声のオン・オフ"><span class="tog"></span><span class="tog-label">VOICE</span></button>
-      </div>
+<main>
+<section class="stop first long" id="hero" style="height:280svh" data-shade="0.5" data-title="Hello,|if(塾)" aria-label="トップ">
+  <div class="pin"><div class="fit"><div style="width:min(100%,640px);text-align:center">
+   <div class="flip fade" data-flip aria-label="トップと、どんな会社か">
+    <div class="pg">
+    <p class="eyebrow">会社のAI化を、秋田から</p>
+    <h1 class="h1" aria-label="「もしも」を、AIと人の手で、かたちに。">「もしも」を、<br>AIと人の手で、<br><span class="rot" aria-hidden="true"><span>かたちに。</span><span>しくみに。</span><span>仕事に。</span></span></h1>
+    <div class="heroPic team"><img src="journey/img/real/hero_group_3.webp" alt="ゲームのキャラクターを手に笑う if塾のメンバー"><img class="sub a" src="journey/img/real/hero_group_4.webp" alt="大会のあと、ピースで並ぶメンバー"><img class="sub b" src="journey/img/real/aw_ashioto_2025_2.webp" alt="発表会で笑うメンバー"><img class="ch" src="journey/img/cast_hero.webp" alt=""></div>
+    <div class="btns two">
+      <a class="btn" href="#contact" data-go="contact"><i class="fa-solid fa-comments" aria-hidden="true"></i>AI導入を相談</a>
+      <a class="btn blue" href="https://service.if-juku.net/Ashura/signup" target="_blank" rel="noopener"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>30日無料</a>
     </div>
-  </section>
+    <div class="cue2" aria-hidden="true"><i class="fa-solid fa-angles-down" aria-hidden="true"></i></div>
+    </div>
+    <div class="pg about">
+    <p class="eyebrow">どんな会社？</p>
+    <h2 class="h1 s"><span class="nb">会社のAI化を、</span><span class="nb">まるごと支える</span></h2>
+    <div class="duo2"><img class="l" data-pop src="journey/img/rc/duo_stand.webp" alt="代表の高崎と、現場責任者の山﨑"><img class="r" data-pop src="journey/img/rc/duo_stand.webp" alt=""></div>
+    <ul class="about3"><li data-pop><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i><b>つくる</b><span>アプリ・しくみ</span></li><li data-pop><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i><b>教える</b><span>社員のAI研修</span></li><li data-pop><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><b>わたす</b><span>開発キット</span></li></ul>
+    <ul class="pts"><li data-pop><i class="fa-solid fa-bolt" aria-hidden="true"></i>最短1週間で公開</li><li data-pop><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>36項目を点検</li><li data-pop><i class="fa-solid fa-handshake" aria-hidden="true"></i>同じ担当が伴走</li></ul>
+    <div class="cue2" aria-hidden="true"><i class="fa-solid fa-angles-down" aria-hidden="true"></i></div>
+    </div>
+   </div>
+  </div></div></div>
+</section>
+<div class="run"></div>
+<section class="stop long" id="services" style="height:260svh" data-title="if塾に|たのめること" aria-label="事業内容">
+  <div class="pin"><div class="fit"><div class="panel">
+    <h2><span class="nb">if塾に</span><span class="nb">たのめること</span></h2>
+    <ol class="way" style="--n:3" aria-hidden="true"><li data-node><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>つくる</li><li data-node><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i>学ぶ</li><li data-node><i class="fa-solid fa-users" aria-hidden="true"></i>仲間と</li></ol>
+    <div class="flip fade" data-flip aria-label="たのめること 3つ">
+      <article class="pg menu"><img src="journey/img/svc_1.webp" alt="スマホのアプリと、つながった予約表やレジをお店に運びこむ高崎とAIロボット"><h3><b class="no">1</b>AI導入・アプリ開発</h3><p class="lead">しくみを作って、動かす人まで</p><ul class="feat"><li><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i><span>LINEアプリ</span></li><li><i class="fa-solid fa-diagram-project" aria-hidden="true"></i><span>業務システム</span></li><li><i class="fa-solid fa-gears" aria-hidden="true"></i><span>仕事の自動化</span></li><li><i class="fa-solid fa-user-gear" aria-hidden="true"></i><span>AI担当の人材</span></li></ul></article>
+      <article class="pg menu"><img src="journey/img/svc_2.webp" alt="会議室で社員にAIの使い方を教えるトシヤ"><h3><b class="no">2</b>社員のAI研修</h3><p class="lead">受けた翌日から、現場で使える</p><ul class="feat"><li><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>安全な使い方</span></li><li><i class="fa-solid fa-laptop-code" aria-hidden="true"></i><span>自社の業務で実習</span></li><li><i class="fa-solid fa-microphone-lines" aria-hidden="true"></i><span>講演・セミナー</span></li><li><i class="fa-solid fa-people-group" aria-hidden="true"></i><span>少人数から全社まで</span></li></ul></article>
+      <article class="pg menu"><img src="journey/img/svc_comm.webp" alt="机を囲んで、作ったものを見せ合うコミュニティの仲間たち"><h3><b class="no">3</b>AI学習・開発コミュニティ</h3><p class="lead">学んで、自分でつくる仲間の場も運営</p><ul class="feat"><li><i class="fa-solid fa-users" aria-hidden="true"></i><span>会員55名</span></li><li><i class="fa-solid fa-cubes" aria-hidden="true"></i><span>開発キット48種</span></li><li><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span>自習講座つき</span></li><li><i class="fa-solid fa-comments" aria-hidden="true"></i><span>LINEで質問</span></li></ul></article>
+    </div>
+    <p class="hint"><i class="fa-solid fa-angles-down" aria-hidden="true"></i><span>スクロールですすむ</span><span class="dots" data-dots></span></p>
+    <div class="btns" style="margin-top:6px"><a class="btn s" href="#contact" data-go="contact"><i class="fa-solid fa-comments" aria-hidden="true"></i>無料で相談する</a></div>
+  </div></div></div>
+</section>
+<div class="run"></div>
+<section class="stop long" id="kata" style="height:520svh" data-title="相談から、|時間が生まれるまで" aria-label="相談からの流れ">
+  <div class="pin"><div class="fit"><div class="panel">
+    <p class="eyebrow">相談からの流れ</p>
+    <h2><span class="nb">相談から、</span><span class="nb">時間が生まれるまで</span></h2>
+    <ol class="way" style="--n:7" aria-hidden="true"><li data-node><i class="fa-solid fa-comments" aria-hidden="true"></i></li><li data-node><i class="fa-solid fa-hammer" aria-hidden="true"></i></li><li data-node><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></li><li data-node><i class="fa-solid fa-list-check" aria-hidden="true"></i></li><li data-node><i class="fa-solid fa-diagram-project" aria-hidden="true"></i></li><li data-node><i class="fa-solid fa-plug" aria-hidden="true"></i></li><li data-node><i class="fa-solid fa-heart" aria-hidden="true"></i></li></ol>
+    <div class="flip fade" data-flip aria-label="相談からの流れ 7段階">
+      <figure class="pg step talk"><div class="koma"><img src="journey/img/manga_1.webp" alt="山積みの書類と電話に頭をかかえる店主の話を、メモを取りながら聞く高崎"><p class="say l" data-type="電話と書類で、手が回らん…"></p><p class="say b r" data-type="全部、聞かせてください" data-wait="1500"></p></div><figcaption><b class="no">1</b><span>まず、話をじっくり聞く</span></figcaption></figure>
+      <figure class="pg step talk"><div class="koma"><img src="journey/img/flow_2.webp" alt="AIロボットがアプリの画面を組み立て、店主が指さして伝えている"><p class="say l" data-type="まず動くものを出しますね"></p><p class="say b r" data-type="ここ、こうしたい！" data-wait="1500"></p></div><figcaption><b class="no">2</b><span>数日で、動く試作をつくる</span></figcaption></figure>
+      <figure class="pg step talk"><div class="koma"><img src="journey/img/flow_n3.webp" alt="壁いっぱいのふせんに仕事を書き出す高崎と、数におどろく店主"><p class="say r" data-type="全部、書き出しましょう"></p><p class="say b l" data-type="こんなにあったのか…" data-wait="1500"></p></div><figcaption><b class="no">3</b><span>業務を、ぜんぶ棚卸し</span></figcaption></figure>
+      <figure class="pg step talk"><div class="koma"><img src="journey/img/flow_n4.webp" alt="任せられる仕事に丸印をつけるAIロボットと、選ぶ高崎と店主"><p class="say l" data-type="どれを任せられる？"></p><p class="say b r" data-type="つなげるのは、ここです" data-wait="1500"></p></div><figcaption><b class="no">4</b><span>つなげる業務を、選ぶ</span></figcaption></figure>
+      <figure class="pg step talk"><div class="koma"><img src="journey/img/flow_n5.webp" alt="仕事の道すじを矢印でつないだ設計図を囲む3人"><p class="say r" data-type="予約が入ったら、会計と連絡へ"></p><p class="say b l" data-type="流れが見えた！" data-wait="1500"></p></div><figcaption><b class="no">5</b><span>どうつなぐかを、考える</span></figcaption></figure>
+      <figure class="pg step talk"><div class="koma"><img src="journey/img/flow_3.webp" alt="予約・レジ・在庫・連絡の箱を、光るケーブルで1つにつなぐAIロボット"><p class="say l" data-type="勝手に回ってる…"></p><p class="say b r" data-type="できる所は、全部つなぎます" data-wait="1500"></p></div><figcaption><b class="no">6</b><span>AIでできる所を、全部つなぐ</span></figcaption></figure>
+      <figure class="pg step talk"><div class="koma"><img src="journey/img/flow_4.webp" alt="書類の山が消え、時計が飛び立ち、伸びをしてコーヒーを飲む店主"><p class="say l" data-type="時間が、空いた"></p><p class="say b r" data-type="やりたかった事に、どうぞ" data-wait="1500"></p></div><figcaption><b class="no">7</b><span>余白の時間が、生まれる</span></figcaption></figure>
+    </div>
+    <p class="hint"><i class="fa-solid fa-angles-down" aria-hidden="true"></i><span>スクロールですすむ</span><span class="dots" data-dots></span></p>
+    <div class="btns" style="margin-top:6px"><a class="btn s" href="#contact" data-go="contact"><i class="fa-solid fa-comments" aria-hidden="true"></i>まず無料で相談</a></div>
+  </div></div></div>
+</section>
+<div class="run"></div>
+<section class="stop long" id="auto" style="height:430svh" data-title="美容室の例|集客が回りつづける" aria-label="導入例">
+  <div class="pin"><div class="fit"><div class="panel">
+    <p class="tag">導入例・美容室</p>
+    <h2><span class="nb">集客が、勝手に</span><span class="nb">回りつづける</span></h2>
+    <div data-flip aria-label="美容室の集客が回るしくみ">
+      <div class="loop"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="36.5"/><circle class="pr" cx="50" cy="50" r="36.5" pathLength="100"/><g class="comet"><circle cx="50" cy="13.5" r="2.6"/><circle cx="43" cy="14.2" r="1.7"/><circle cx="37" cy="16" r="1"/></g></svg><span class="ln" data-node style="left:50.0%;top:13.5%"><img src="journey/img/loop_1.webp" alt="スマホから髪型の写真を飛ばすAIロボット"><b>投稿</b></span><span class="ln" data-node style="left:81.6%;top:31.8%"><img src="journey/img/loop_2.webp" alt="スマホを見てお店へ向かうお客さん"><b>集客</b></span><span class="ln" data-node style="left:81.6%;top:68.2%"><img src="journey/img/loop_3.webp" alt="スマホのカレンダーに予約が入る"><b>予約</b></span><span class="ln" data-node style="left:50.0%;top:86.5%"><img src="journey/img/loop_4.webp" alt="スマホをかざして支払う"><b>決済</b></span><span class="ln" data-node style="left:18.4%;top:68.2%"><img src="journey/img/loop_5.webp" alt="お客さんの髪を切る美容師"><b>接客</b></span><span class="ln" data-node style="left:18.4%;top:31.7%"><img src="journey/img/loop_6.webp" alt="口コミと仕上がり写真がたまる宝箱"><b>口コミ</b></span><span class="hub"><i class="fa-solid fa-rotate" aria-hidden="true"></i><b>美容室</b></span></div>
+      <div class="flip fade caps"><p class="pg"><b class="no">1</b>SNSに、AIが自動で投稿</p><p class="pg"><b class="no">2</b>見たお客さんが、お店へ</p><p class="pg"><b class="no">3</b>予約は、LINEで自動受付</p><p class="pg"><b class="no">4</b>支払いも、その場で完了</p><p class="pg"><b class="no">5</b>人がやるのは、接客だけ</p><p class="pg"><b class="no">6</b>口コミと事例が、勝手にたまる</p><p class="pg all"><i class="fa-solid fa-rotate" aria-hidden="true"></i>それがまた投稿に。輪が回りつづける</p></div>
+    </div>
+    <p class="hint"><i class="fa-solid fa-angles-down" aria-hidden="true"></i><span>スクロールですすむ</span><span class="dots" data-dots></span></p>
+    <div class="btns" style="margin-top:6px"><a class="btn s fitc" href="#contact" data-go="contact"><span><span class="nb">自分の業務で</span><span class="nb">相談する</span></span></a></div>
+  </div></div></div>
+</section>
+<div class="run"></div>
+<section class="stop long" id="works" style="height:430svh" data-title="これまでに|つくったもの" aria-label="実績">
+  <div class="pin"><div class="fit"><div class="panel">
+    <div class="hrow"><h2><span class="nb">これまでに</span><span class="nb">つくったもの</span></h2><img src="journey/img/works.webp" alt="できあがったものを届けるトシヤとスグル"></div>
+    <p class="mlead"><span class="nb">よくあるアプリも、</span><span class="nb"><em>その事業にぴったり</em>の形で</span></p>
+    <div class="flip slide wk" data-flip aria-label="実績を1つずつ"><article class="pg"><span class="shot"><img src="journey/img/wk_salon.webp" alt="美容室の予約アプリの日時を選ぶ画面" loading="lazy"></span><div class="tx"><p class="num">01<small>/08</small></p><p class="for"><i class="fa-solid fa-scissors" aria-hidden="true"></i>美容・サロン</p><h3>予約アプリとLINE連携</h3><ul class="res"><li><i class="fa-solid fa-check" aria-hidden="true"></i><span>学割も、お店どおり</span></li><li><i class="fa-solid fa-check" aria-hidden="true"></i><span>LINEで予約・変更</span></li></ul></div></article><article class="pg"><span class="shot"><img src="journey/img/wk_shift.webp" alt="清掃シフト管理アプリの入る日を選ぶ画面" loading="lazy"></span><div class="tx"><p class="num">02<small>/08</small></p><p class="for"><i class="fa-solid fa-hotel" aria-hidden="true"></i>宿泊・施設運営</p><h3>清掃シフトの管理</h3><ul class="res"><li><i class="fa-solid fa-check" aria-hidden="true"></i><span>紙の調整がゼロに</span></li><li><i class="fa-solid fa-check" aria-hidden="true"></i><span>スマホだけで完結</span></li></ul></div></article><article class="pg"><span class="shot"><img src="journey/img/wk_order.webp" alt="材料の発注画面" loading="lazy"></span><div class="tx"><p class="num">03<small>/08</small></p><p class="for"><i class="fa-solid fa-tooth" aria-hidden="true"></i>医療・歯科関連</p><h3>材料の発注管理</h3><ul class="res"><li><i class="fa-solid fa-check" aria-hidden="true"></i><span>在庫と発注を一画面で</span></li><li><i class="fa-solid fa-check" aria-hidden="true"></i><span>発注もれを防ぐ</span></li></ul></div></article><article class="pg"><span class="shot"><img src="journey/img/wk_auto20.webp" alt="小さなパソコン1台から、予約・地図・ブログ・経理・SNSなど20の仕事へ線がのびる図" loading="lazy"></span><div class="tx"><p class="num">04<small>/08</small></p><p class="for"><i class="fa-solid fa-store" aria-hidden="true"></i>店舗経営</p><h3>毎日20本の仕事を、PC1台で</h3><ul class="res"><li><i class="fa-solid fa-check" aria-hidden="true"></i><span>予約の空き確認</span></li><li><i class="fa-solid fa-check" aria-hidden="true"></i><span>経理書類・SNS投稿</span></li><li><i class="fa-solid fa-check" aria-hidden="true"></i><span>止まれば遠隔で復旧</span></li></ul></div></article><article class="pg"><span class="shot"><img src="journey/img/wk_coach.webp" alt="eスポーツAIコーチの画面" loading="lazy"></span><div class="tx"><p class="num">05<small>/08</small></p><p class="for"><i class="fa-solid fa-headset" aria-hidden="true"></i>eスポーツ</p><h3>AIコーチアプリ</h3><ul class="res"><li><i class="fa-solid fa-check" aria-hidden="true"></i><span>音声とAIで分析</span></li><li><i class="fa-solid fa-check" aria-hidden="true"></i><span>公開・運用中</span></li></ul></div></article><article class="pg"><span class="shot"><img src="journey/img/wk_care.webp" alt="訪問看護の書類を選ぶ画面" loading="lazy"></span><div class="tx"><p class="num">06<small>/08</small></p><p class="for"><i class="fa-solid fa-file-pen" aria-hidden="true"></i>福祉</p><h3>書類づくりのAI</h3><ul class="res"><li><i class="fa-solid fa-check" aria-hidden="true"></i><span>書類をAIが下書き</span></li><li><i class="fa-solid fa-check" aria-hidden="true"></i><span>人と向き合う時間へ</span></li></ul></div></article><article class="pg"><span class="shot land"><img src="journey/img/wk_talk.webp" alt="舞台の上で、スクリーンの横に立って話す高崎" loading="lazy"></span><div class="tx"><p class="num">07<small>/08</small></p><p class="for"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>大学・自治体・企業</p><h3>AI講座・研修</h3><ul class="res"><li><i class="fa-solid fa-check" aria-hidden="true"></i><span>大学・団体・企業で</span></li><li><i class="fa-solid fa-check" aria-hidden="true"></i><span>手を動かす実習つき</span></li></ul></div></article><article class="pg"><span class="shot land"><img src="journey/img/svc_comm.webp" alt="机を囲んで、作ったものを見せ合うコミュニティの仲間たち" loading="lazy"></span><div class="tx"><p class="num">08<small>/08</small></p><p class="for"><i class="fa-solid fa-users" aria-hidden="true"></i>自社で運営</p><h3><span class="nb">AI学習</span><span class="nb">コミュニティ</span></h3><ul class="res"><li><i class="fa-solid fa-check" aria-hidden="true"></i><span>開発キット48種</span></li><li><i class="fa-solid fa-check" aria-hidden="true"></i><span>会員55名</span></li></ul></div></article></div>
+    <p class="hint"><i class="fa-solid fa-angles-down" aria-hidden="true"></i><span>スクロールでつぎへ</span><span class="dots" data-dots></span></p>
+  </div></div></div>
+</section>
+<div class="run"></div>
+<section class="stop long" id="stats" style="height:300svh" data-title="数字と、|受賞・メディア" aria-label="数字・受賞歴・メディア出演">
+  <div class="pin"><div class="fit"><div class="panel">
+    <div class="hrow"><h2><span class="nb">数字・受賞・</span><span class="nb">メディア</span></h2><img src="journey/img/stats.webp" alt=""></div>
+    <ol class="way" style="--n:3" aria-hidden="true"><li data-node><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>数字</li><li data-node><i class="fa-solid fa-trophy" aria-hidden="true"></i>受賞</li><li data-node><i class="fa-solid fa-tv" aria-hidden="true"></i>メディア</li></ol>
+    <div class="flip fade" data-flip aria-label="数字・受賞・メディア">
+      <div class="pg"><ul class="graphs">
+        <li><img class="gi" src="journey/img/st_1.webp" alt="道具箱から、アプリ・本・動画・ゲームの道具が飛び出す"><p class="n"><i class="fa-solid fa-cubes" aria-hidden="true"></i><b data-count="48">48</b><small>種</small></p><span>自社の開発キット</span></li>
+        <li><img class="gi" src="journey/img/st_2.webp" alt="虫めがねでアプリを点検し、チェックが並ぶ"><p class="n"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><b data-count="36">36</b><small>項目</small></p><span>出荷前の点検</span></li>
+        <li><img class="gi" src="journey/img/st_3.webp" alt="リボンの箱を手渡す若手メンバー"><p class="n"><i class="fa-solid fa-box-open" aria-hidden="true"></i><b data-count="20">20</b><small>件+</small></p><span>若手チームの納品</span></li>
+        <li><img class="gi" src="journey/img/st_4.webp" alt="ノートパソコンやスマホを掲げる会員たち"><p class="n"><i class="fa-solid fa-users" aria-hidden="true"></i><b data-count="55">55</b><small>名</small></p><span>コミュニティの会員</span></li>
+      </ul></div>
+      <div class="pg"><ul class="tiles"><li style="--i:0"><img src="journey/img/real/t_ashioto.webp" alt="ASHIOTOのときの写真" loading="lazy"><p><i class="fa-solid fa-award" aria-hidden="true"></i><b>ASHIOTO</b><em>最優秀賞</em></p></li><li style="--i:1"><img src="journey/img/real/t_next10.webp" alt="Next10のときの写真" loading="lazy"><p><i class="fa-solid fa-trophy" aria-hidden="true"></i><b>Next10</b><em>優勝</em></p></li><li style="--i:2"><img src="journey/img/real/t_sf6.webp" alt="スト6大会 団体戦のときの写真" loading="lazy"><p><i class="fa-solid fa-trophy" aria-hidden="true"></i><b>スト6大会 団体戦</b><em>優勝・15勝1敗</em></p></li><li style="--i:3"><img src="journey/img/real/t_wakamono.webp" alt="若者チャレンジのときの写真" loading="lazy"><p><i class="fa-solid fa-award" aria-hidden="true"></i><b>若者チャレンジ</b><em>秋田県の事業に採択</em></p></li><li style="--i:4"><img src="journey/img/real/t_tiger.webp" alt="タイガーエンジェルのときの写真" loading="lazy"><p><i class="fa-solid fa-award" aria-hidden="true"></i><b>タイガーエンジェル</b><em>採択</em></p></li><li style="--i:5"><img src="journey/img/real/t_yokote.webp" alt="横手eスポーツのときの写真" loading="lazy"><p><i class="fa-solid fa-award" aria-hidden="true"></i><b>横手eスポーツ</b><em>決勝T進出</em></p></li></ul></div>
+      <div class="pg"><ul class="tiles media"><li style="--i:0"><img src="journey/img/real/t_tv.webp" alt="テレビのニュースのときの写真" loading="lazy"><p><i class="fa-solid fa-tv" aria-hidden="true"></i><b>テレビのニュース</b><em>ABS・AKT で放送</em></p></li><li style="--i:1"><img src="journey/img/real/t_ekimaiku.webp" alt="ABSラジオのときの写真" loading="lazy"><p><i class="fa-solid fa-radio" aria-hidden="true"></i><b>ABSラジオ</b><em>エキマイク</em></p></li><li style="--i:2"><img src="journey/img/real/t_shiina.webp" alt="秋田ケーブルテレビのときの写真" loading="lazy"><p><i class="fa-solid fa-tv" aria-hidden="true"></i><b>秋田ケーブルテレビ</b><em>し〜なチャン</em></p></li><li style="--i:3"><img src="journey/img/real/t_sakigake.webp" alt="秋田魁新報のときの写真" loading="lazy"><p><i class="fa-solid fa-newspaper" aria-hidden="true"></i><b>秋田魁新報</b><em>紙面で紹介</em></p></li><li style="--i:4"><img src="journey/img/real/t_talk.webp" alt="講演のときの写真" loading="lazy"><p><i class="fa-solid fa-person-chalkboard" aria-hidden="true"></i><b>講演</b><em>大学・団体・企業</em></p></li><li style="--i:5"><img src="journey/img/real/t_talk2.webp" alt="保護者向け講演のときの写真" loading="lazy"><p><i class="fa-solid fa-person-chalkboard" aria-hidden="true"></i><b>保護者向け講演</b><em>PTA</em></p></li></ul></div>
+    </div>
+    <p class="hint"><i class="fa-solid fa-angles-down" aria-hidden="true"></i><span>スクロールですすむ</span><span class="dots" data-dots></span></p>
+  </div></div></div>
+</section>
+<div class="run"></div>
+<section class="stop" id="tools" data-nofab data-title="学んで作る|コミュニティ" aria-label="AI学習・開発コミュニティ">
+  <div class="pin"><div class="fit"><div class="panel">
+    <p class="tag">AI学習・開発コミュニティも運営</p>
+    <h2><span class="nb">学んで、</span><span class="nb">自分でつくる場</span></h2>
+    <div class="ash"><img src="journey/img/svc_comm.webp" alt="机を囲んで、作ったものを見せ合うコミュニティの仲間たち"></div>
+    <ul class="kinds"><li style="--d:0.00"><i class="fa-solid fa-window-maximize" aria-hidden="true"></i><span>サイト</span></li><li style="--d:0.07"><i class="fa-solid fa-person-chalkboard" aria-hidden="true"></i><span>スライド</span></li><li style="--d:0.14"><i class="fa-solid fa-book" aria-hidden="true"></i><span>本</span></li><li style="--d:0.21"><i class="fa-solid fa-book-open-reader" aria-hidden="true"></i><span>漫画</span></li><li style="--d:0.28"><i class="fa-solid fa-clapperboard" aria-hidden="true"></i><span>動画</span></li><li style="--d:0.35"><i class="fa-solid fa-gamepad" aria-hidden="true"></i><span>ゲーム</span></li><li style="--d:0.42"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i><span>LINEアプリ</span></li><li style="--d:0.49"><i class="fa-solid fa-music" aria-hidden="true"></i><span>音楽</span></li></ul>
+    <ul class="pts"><li><i class="fa-solid fa-users" aria-hidden="true"></i>会員55名</li><li><i class="fa-solid fa-cubes" aria-hidden="true"></i>開発キット48種</li><li><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>自習講座つき</li></ul>
+    <div class="btns" style="margin-top:8px"><a class="btn gold glow fitc" href="https://service.if-juku.net/Ashura/signup" target="_blank" rel="noopener"><img src="journey/img/ashura_happy.webp" alt="" style="width:40px;height:40px;object-fit:contain"><span><span class="nb">30日無料で</span><span class="nb">参加してみる</span></span></a></div>
+    <p class="small">コミュニティ名は「アシュラ」。月16,500円（税込）</p>
+  </div></div></div>
+</section>
+<div class="run"></div>
+<section class="stop long" id="game" style="height:250svh" data-title="自社ゲーム|Kitazuna" aria-label="ゲーム">
+  <div class="pin"><div class="fit"><div class="panel">
+    <i class="kzc a" aria-hidden="true"></i><i class="kzc b" aria-hidden="true"></i><i class="kzc c" aria-hidden="true"></i><i class="kzc d" aria-hidden="true"></i>
+    <p class="kzTag"><i class="fa-solid fa-gamepad" aria-hidden="true"></i>if塾の自社ゲーム</p>
+    <img class="kzLogo" data-pop src="journey/img/kitazuna-logo.webp" alt="Kitazuna 未来杉の守護者">
+    <h2 class="kzH" data-pop><span class="nb">秋田を旅する</span><span class="nb">RPG</span></h2>
+    <p class="kzMei" data-pop><span>なまはげ</span><span>秋田犬</span><span>稲庭うどん</span></p>
+    <div class="phones kz"><i class="rays" aria-hidden="true"></i>
+      <img class="p1" data-pop="4" src="journey/img/kitazuna-play-1.webp" alt="プレイ画面"><img class="p0" data-pop="3" src="journey/img/kitazuna-title.webp" alt="タイトル画面"><img class="p2" data-pop="5" src="journey/img/kitazuna-play-4.webp" alt="地図画面"><img class="dog" data-pop src="journey/img/akita.webp" alt="">
+    </div>
+    <ul class="pts kz"><li data-pop><i class="fa-solid fa-bolt" aria-hidden="true"></i>すぐ遊べる</li><li data-pop><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i>スマホOK</li><li data-pop><i class="fa-solid fa-book" aria-hidden="true"></i>ファンブックも</li></ul>
+    <div class="btns" style="margin-top:10px"><a class="btn gold glow" href="https://kitazuna.if-juku.net/" target="_blank" rel="noopener"><i class="fa-solid fa-play" aria-hidden="true"></i>いますぐ遊ぶ<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+  </div></div></div>
+</section>
+<div class="run"></div>
+<section class="stop long" id="field" style="height:280svh" data-title="秋田での活動" aria-label="活動">
+  <div class="pin"><div class="fit"><div class="panel">
+    <h2>秋田での活動</h2>
+    <div class="shots c3">
+      <figure data-pop><img src="journey/img/yokote-2.webp" alt="開発体験会のようす"><figcaption>開発体験会</figcaption></figure>
+      <figure data-pop><img src="journey/img/minecraft-2.webp" alt="マイクラ体験会のようす"><figcaption>マイクラ体験会</figcaption></figure>
+      <figure data-pop><img src="journey/img/esports-1.webp" alt="スト6大会"><figcaption>スト6大会で優勝</figcaption></figure>
+      <figure data-pop><img src="journey/img/wk_talk.webp" alt="舞台の上で話す高崎"><figcaption>講演・研修</figcaption></figure>
+      <figure data-pop><img src="journey/img/ekimaiku-2.webp" alt="ラジオの収録"><figcaption>ラジオ出演</figcaption></figure>
+      <figure data-pop><img src="journey/img/work-1.webp" alt="ノートPCを囲むメンバー"><figcaption><span class="nb">何でも</span><span class="nb">自分たちで作る</span></figcaption></figure>
+    </div>
+    <p class="mh" data-pop><i class="fa-solid fa-tv" aria-hidden="true"></i>テレビ・ラジオ・新聞で紹介</p>
+    <ul class="press"><li data-pop><i class="fa-solid fa-tv" aria-hidden="true"></i>news every.</li><li data-pop><i class="fa-solid fa-tv" aria-hidden="true"></i>Live News あきた</li><li data-pop><i class="fa-solid fa-tv" aria-hidden="true"></i>し〜なチャン</li><li data-pop><i class="fa-solid fa-radio" aria-hidden="true"></i>エキマイク</li><li data-pop><i class="fa-solid fa-newspaper" aria-hidden="true"></i>秋田魁新報</li></ul>
+    <ul class="logos" aria-label="パートナー・連携団体">
+      <li data-pop><img src="journey/img/partner-naonotamago.webp" alt="NPO法人NAOのたまご"></li><li data-pop><img src="journey/img/partner-esocialcue.svg" alt="eSocial Cue"></li><li data-pop><img src="journey/img/partner-ldl.webp" alt="ライフデザインラボ"></li><li data-pop><img src="journey/img/partner-barrierfree.webp" alt="Barrier Free"></li>
+    </ul>
+    <div class="btns" style="margin-top:8px"><a class="btn s blue" href="https://note.com/ifjuku" target="_blank" rel="noopener"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i>note で読む<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+  </div></div></div>
+</section>
+<div class="run"></div>
+<section class="stop long" id="talent" style="height:400svh" data-title="若手が育つ|しくみ" aria-label="人材育成">
+  <div class="pin"><div class="fit"><div class="panel">
+    <h2><span class="nb">若手が育つ</span><span class="nb">しくみ</span></h2>
+    <div data-flip aria-label="若手が育つしくみの図">
+      <p class="pre" data-node><img src="journey/img/real/intern_tsuguba_1.webp" alt="若手にアプリづくりを教えているようす"><span><b><span class="nb">小中高大生の</span><span class="nb">若年インターン</span></b><span class="nb">AIを使った</span><span class="nb">アプリの作り方を</span><span class="nb">教えています</span></span></p>
+      <ol class="g4"><li data-node><img src="journey/img/grow_1.webp" alt="AIロボットが光るカードを差し出す"><b>提案される</b></li><li data-node><img src="journey/img/grow_2.webp" alt="ノートパソコンに向かって夢中で作る"><b>やってみる</b></li><li data-node><img src="journey/img/grow_3.webp" alt="両手を上げて喜ぶ"><b>できた！</b></li><li data-node><img src="journey/img/grow_4.webp" alt="コインと星のバッジを受け取る"><b>報酬</b></li></ol>
+      <p class="chain" data-node aria-hidden="true"><i class="fa-solid fa-lightbulb" style="--i:0"></i><i class="fa-solid fa-laptop-code" style="--i:1"></i><i class="fa-solid fa-circle-check" style="--i:2"></i><i class="fa-solid fa-coins" style="--i:3"></i><i class="fa-solid fa-lightbulb" style="--i:4"></i><i class="fa-solid fa-laptop-code" style="--i:5"></i><i class="fa-solid fa-circle-check" style="--i:6"></i><i class="fa-solid fa-coins" style="--i:7"></i><i class="fa-solid fa-lock" style="--i:8"></i></p>
+      <div class="flip fade caps"><p class="pg"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>まず、インターンで教えています</p><p class="pg"><b class="no">1</b>AIが「できそうな仕事」を提案</p><p class="pg"><b class="no">2</b>やってみる。わからなければAIに聞く</p><p class="pg"><b class="no">3</b>いつの間にか、できる事が増える</p><p class="pg"><b class="no">4</b>検収されると、その場で報酬</p><p class="pg"><b class="no">5</b>実績はブロックチェーンに記録</p></div>
+    </div>
+    <p class="hint"><i class="fa-solid fa-angles-down" aria-hidden="true"></i><span>スクロールですすむ</span><span class="dots" data-dots></span></p>
+  </div></div></div>
+</section>
+<div class="run"></div>
+<section class="stop long" id="stories" style="height:330svh" data-title="メンバーの|成長物語" aria-label="メンバーの成長物語">
+  <div class="pin"><div class="fit"><div class="panel">
+    <p class="eyebrow">メンバーの成長物語</p>
+    <h2><span class="nb">ゲーム好きが、</span><span class="nb">教える側になるまで</span></h2>
+    <div class="flip manga" data-flip aria-label="成長物語の4コマ">
+      <figure class="pg"><div class="koma"><img src="journey/img/story_1.webp" alt="夜の部屋でひとりゲームに向かう男の子"><p class="say" data-type="ゲームなら、負けない"></p><b class="rankbig r1"><i class="fa-solid fa-seedling" aria-hidden="true"></i><small>ランク1</small>ルーキー</b></div><figcaption><span>ゲームに夢中の毎日</span></figcaption></figure>
+      <figure class="pg"><div class="koma"><img src="journey/img/story_2.webp" alt="AIロボットと一緒にはじめてのアプリを作り、目をかがやかせる男の子"><p class="say" data-type="え、ぼくにも作れた！"></p><b class="rankbig r2"><i class="fa-solid fa-medal" aria-hidden="true"></i><small>ランク2</small>ブロンズ</b></div><figcaption><span>AIと、はじめてのアプリ</span></figcaption></figure>
+      <figure class="pg"><div class="koma"><img src="journey/img/story_3.webp" alt="お店の人にアプリを見せて喜ばれる男の子"><p class="say" data-type="ありがとう、助かった！"></p><b class="rankbig r3"><i class="fa-solid fa-award" aria-hidden="true"></i><small>ランク3</small>シルバー</b></div><figcaption><span>お店に納品。喜ばれた</span></figcaption></figure>
+      <figure class="pg"><div class="koma"><img src="journey/img/story_4.webp" alt="年下の子に教える、星のバッジをつけた男の子"><p class="say r" data-type="次は、きみの番だよ"></p><b class="rankbig r4"><i class="fa-solid fa-crown" aria-hidden="true"></i><small>ランク4</small>ゴールド</b></div><figcaption><span>いまは、教える側に</span></figcaption></figure>
+    </div>
+    <ol class="ranks" aria-hidden="true"><li class="r1"><i class="fa-solid fa-seedling"></i><span>ルーキー</span></li><li class="r2"><i class="fa-solid fa-medal"></i><span>ブロンズ</span></li><li class="r3"><i class="fa-solid fa-award"></i><span>シルバー</span></li><li class="r4"><i class="fa-solid fa-crown"></i><span>ゴールド</span></li></ol>
+    <p class="hint"><i class="fa-solid fa-angles-down" aria-hidden="true"></i><span>スクロールでめくる</span><span class="dots" data-dots></span></p>
+    <p class="small">メンバーたちの歩みをもとにした物語です。</p>
+  </div></div></div>
+</section>
 
-  <section class="a-chat" aria-label="アイとの会話">
-    <div class="console-head" aria-hidden="true">
-      <span class="plate">LOG</span><span class="plate-ja">会話の記録</span>
-      <span class="lamps"><i></i><i></i><i></i></span>
+<section class="stop long extra" id="comic" style="height:300svh" data-title="まんがで読む|if塾" aria-label="まんがで読む if塾">
+  <div class="pin"><div class="fit"><div class="panel">
+    <div class="cutband" aria-hidden="true"><i></i></div>
+    <h2 class="cuth"><span>まんがで読む</span>if(塾)</h2>
+    <div class="flip manga comic" data-flip aria-label="まんがの最初の3ページ">
+      <figure class="pg"><img src="journey/img/comic/p01.webp" alt="if(塾)のまんが 1ページ"></figure>
+      <figure class="pg"><img src="journey/img/comic/p02.webp" alt="if(塾)のまんが 2ページ"></figure>
+      <figure class="pg"><img src="journey/img/comic/p03.webp" alt="if(塾)のまんが 3ページ"></figure>
     </div>
-    <div class="a-log" id="chatLog"></div>
-    <div class="a-chips" id="chips"></div>
-    <form class="a-input" id="chatForm" autocomplete="off">
-      <button type="button" class="a-mic" id="micBtn" aria-label="声で話しかける"><i class="fa-solid fa-microphone"></i></button>
-      <input type="text" id="chatText" placeholder="アイに話しかける（例：アプリを作りたい）" aria-label="メッセージ">
-      <button type="submit" class="a-send" aria-label="送る"><i class="fa-solid fa-paper-plane"></i></button>
-    </form>
-  </section>
+    <p class="hint"><i class="fa-solid fa-angles-down" aria-hidden="true"></i><span>スクロールでめくる</span><span class="dots" data-dots></span></p>
+    <div class="btns" style="margin-top:6px"><button class="btn s gold" type="button" data-open="s-comic"><i class="fa-solid fa-book-open" aria-hidden="true"></i>つづきを読む</button></div>
+  </div></div></div>
+</section>
+<div class="run"></div>
+<section class="stop" id="pricing" data-nofab data-title="料金の目安" aria-label="料金">
+  <div class="pin"><div class="fit"><div class="panel">
+    <div class="hrow"><h2>料金の目安</h2><img src="journey/img/price.webp" alt="電卓を持つアイ"></div>
+    <ul class="plans">
+      <li><img src="journey/img/code.webp" alt=""><div><h3><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>つくってほしい</h3><p class="pr">10<small>万円〜</small></p><p class="it">LP 15万〜／LINE 15万〜<br>アプリ 30万〜／保守 月数千円〜</p><a class="btn s pb" href="#contact" data-go="contact"><i class="fa-solid fa-comments" aria-hidden="true"></i>相談する</a></div></li>
+      <li><img src="journey/img/listen.webp" alt=""><div><h3><i class="fa-solid fa-handshake" aria-hidden="true"></i>一緒に進めたい</h3><p class="pr">5.5<small>万円/月〜</small></p><p class="it">個別指導 月5.5万／伴走 月33万<br>研修 1人3万〜／講演 1回5.5万〜</p><a class="btn s pb" href="#contact" data-go="contact"><i class="fa-solid fa-comments" aria-hidden="true"></i>相談する</a></div></li>
+      <li><img src="journey/img/comm_sq.webp" alt="" style="object-fit:cover;border-radius:14px"><div><h3><i class="fa-solid fa-users" aria-hidden="true"></i>仲間と自分でつくる</h3><p class="pr">16,500<small>円/月</small></p><p class="it">開発キット48種／自習講座つき<br>コミュニティ会員。30日無料</p><a class="btn s gold pb" href="https://service.if-juku.net/Ashura/signup" target="_blank" rel="noopener"><i class="fa-solid fa-users" aria-hidden="true"></i>30日無料で参加</a></div></li>
+    </ul>
+    <p class="small">税込の目安。固定額でお見積もりします</p>
+  </div></div></div>
+</section>
+<div class="run"></div>
+<section class="stop long" id="company" style="height:420svh" data-title="会社概要" aria-label="会社概要">
+  <div class="pin"><div class="fit"><div class="panel">
+    <h2>会社概要</h2>
+    <ol class="way" style="--n:5" aria-hidden="true"><li data-node><i class="fa-solid fa-school" aria-hidden="true"></i>出会い</li><li data-node><i class="fa-solid fa-people-group" aria-hidden="true"></i>いま</li><li data-node><i class="fa-solid fa-user-tie" aria-hidden="true"></i>役員</li><li data-node><i class="fa-solid fa-building" aria-hidden="true"></i>会社</li><li data-node><i class="fa-solid fa-book-open" aria-hidden="true"></i>案内</li></ol>
+    <div class="flip fade" data-flip aria-label="はじまり・いま・役員・会社・会社案内">
+      <figure class="pg step meet"><div class="koma"><img src="journey/img/rc/meet_1.webp" alt="教室で、先生の高崎がパソコンの画面を生徒たちに見せている"></div><div class="mrow"><img class="ph" src="journey/img/real/story_laptop_1.webp" alt="パソコンをのぞき込む生徒たちと、笑う高崎"><div><figcaption><span><span class="nb">はじまりは、</span><span class="nb">先生と生徒</span></span></figcaption><p><span class="nb">高崎は学校の先生。</span><span class="nb">山﨑たちは生徒でした</span></p></div></div></figure>
+      <figure class="pg step meet"><div class="koma"><img src="journey/img/rc/meet_2.webp" alt="同じ机で、モニターを見ながら話し合う高崎と山﨑、作業するメンバー"></div><figcaption><span><span class="nb">いまは、</span><span class="nb">同じチームの仲間</span></span></figcaption><p><span class="nb">教え子が育ち、</span><span class="nb">一緒に仕事を受けています</span></p></figure>
+      <div class="pg"><div class="pair">
+        <figure><img src="journey/img/takasaki.webp" alt="代表取締役 高崎翔太"><img class="rc" src="journey/img/rc/taka_wave.webp" alt=""><figcaption><small>代表取締役</small><b>高崎 翔太</b><p><span class="nb">心理士出身のAI開発者</span><span class="nb">秋田クラーク</span><span class="nb">高等学院 講師</span></p><q>成果で評価される場所を、秋田に</q></figcaption></figure>
+        <figure><img src="journey/img/yamazaki.webp" alt="取締役 山﨑琢己"><img class="rc" src="journey/img/rc/taku_good.webp" alt=""><figcaption><small>取締役・現場責任者</small><b>山﨑 琢己</b><p>若手の育成と、案件の割り振りを担当</p><q>全員が伸びる仕事の振り方を</q></figcaption></figure>
+      </div></div>
+      <div class="pg corp"><img class="rc l" src="journey/img/rc/taka_teach.webp" alt=""><img class="rc r" src="journey/img/rc/taku_board.webp" alt=""><ul class="dl">
+        <li><i class="fa-solid fa-building" aria-hidden="true"></i><span><span class="nb">if塾株式会社</span><span class="nb">（2027年4月設立予定）</span></span></li>
+        <li><i class="fa-solid fa-flag" aria-hidden="true"></i>前身 if(塾)　2024年創業</li>
+        <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i>秋田県秋田市</li>
+        <li><i class="fa-solid fa-envelope" aria-hidden="true"></i>info@if-juku.net</li>
+      </ul><div class="btns three"><a class="btn s blue" href="https://service.if-juku.net/" target="_blank" rel="noopener">アシュラ</a><a class="btn s blue" href="https://kitazuna.if-juku.net/" target="_blank" rel="noopener">Kitazuna</a><a class="btn s blue" href="juku" target="_blank" rel="noopener">if(塾)</a></div></div>
+      <div class="pg"><div class="deck"><img id="deckImg" src="journey/img/slide_01.webp" alt="会社案内 1枚目"><div class="deck__c"><button class="btn s blue" type="button" id="deckPrev" aria-label="前へ"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button><span id="deckNo">1 / 10</span><button class="btn s blue" type="button" id="deckNext" aria-label="次へ"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></div></div><div class="btns" style="margin-top:6px"><a class="btn s" href="assets/doc/if-juku-company-profile.pdf" download><i class="fa-solid fa-download" aria-hidden="true"></i>PDFで保存</a></div></div>
+    </div>
+    <p class="hint"><i class="fa-solid fa-angles-down" aria-hidden="true"></i><span>スクロールですすむ</span><span class="dots" data-dots></span></p>
+  </div></div></div>
+</section>
+<div class="run"></div>
+<section class="stop" id="contact" data-title="無料で|相談する" aria-label="お問い合わせ">
+  <div class="pin"><div class="fit"><div class="panel">
+    <button class="x backx" type="button" data-back><i class="fa-solid fa-xmark" aria-hidden="true"></i>とじる</button>
+    <img class="cast5" src="journey/img/cast5.webp" alt="手を振るアイ・スグル・トシヤ・ちび高崎・志位言語郎">
+    <div class="who"><img src="journey/img/takasaki.webp" alt="代表の高崎"><img src="journey/img/yamazaki.webp" alt="現場責任者の山﨑"></div>
+    <h2>まずは無料で相談</h2>
+    <p>相談は無料。2人が直接お話を伺います</p>
+    <div class="btns" style="margin-top:10px"><a class="btn green w" href="https://lin.ee/I4dbdzC" target="_blank" rel="noopener"><i class="fa-brands fa-line" aria-hidden="true"></i>LINEで相談する</a></div>
+    <div class="btns" style="margin-top:8px"><button class="btn blue w" type="button" data-open="s-contact"><i class="fa-solid fa-envelope" aria-hidden="true"></i>メールで相談する</button></div>
+    <div class="btns" style="margin-top:8px"><button class="btn w" type="button" data-open="s-ashura"><i class="fa-solid fa-users" aria-hidden="true"></i><span><span class="nb">学習コミュニティに</span><span class="nb">30日無料で参加</span></span></button></div>
+  </div></div></div>
+</section>
+<div class="run"></div>
+<section class="stop last" id="finale" style="height:400svh" data-shade="0" data-title="「もしも」を、|かたちに。" aria-label="「もしも」を、かたちに。">
+  <div class="pin"><div class="fit"><div style="width:1px;height:1px"></div></div></div>
+</section>
 </main>
 
-<div class="a-start" id="startLayer">
-  <div class="a-start-card">
-    <img src="assets/live2d/ai/base.png" alt="" class="a-start-face">
-    <p class="a-start-hi">こんにちは！ if塾の案内役、アイです。</p>
-    <p class="a-start-sub">開発・研修・講演のご相談から、お申し込みまで。<br>話しかけるだけでご案内します。</p>
-    <button type="button" class="a-start-btn" id="startBtn"><i class="fa-solid fa-comments"></i>アイと話す</button>
-    <button type="button" class="a-start-quiet" id="startQuiet">声なしで始める</button>
-    <a href="home.html" class="a-start-link">普通のホームページで見る<i class="fa-solid fa-arrow-right"></i></a>
+<!-- 結び -->
+<div class="foot" id="foot">
+  <div class="foot__sheet">
+    <section class="end" id="end"><div class="end__stick">
+      <div class="fit"><div class="final">
+        <img src="journey/img/final.webp" alt="">
+      </div></div>
+      <div class="linepage" id="linepage" inert><div>
+        <img src="journey/img/hello.webp" alt="">
+        <i class="fa-brands fa-line" aria-hidden="true"></i>
+        <b>LINEで相談する</b>
+        <a class="btn" href="https://lin.ee/I4dbdzC" target="_blank" rel="noopener"><i class="fa-solid fa-user-plus" aria-hidden="true"></i>友だち追加</a>
+      </div></div>
+      <div class="outro" id="outro" inert><div>
+        <img class="outro__cast" src="journey/img/cast5.webp" alt="手を振るアイ・スグル・トシヤ・ちび高崎・志位言語郎">
+        <b><span class="nb">「もしも」を、</span><span class="nb">かたちに。</span></b>
+        <img class="outro__logo" src="journey/img/ifjuku-logo.webp" alt="if塾">
+        <p>またいつでも、どうぞ</p>
+        <a class="btn s blue" href="#hero" data-go="hero"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>はじめに戻る</a>
+      </div></div>
+    </div></section>
+    <footer class="foot__links">
+      <div class="ft__id"><img src="journey/img/ifjuku-logo.webp" alt=""><p><b>if塾株式会社</b><span>秋田のAI導入・研修・開発</span></p></div>
+      <div class="btns"><button class="btn w" type="button" data-open="s-contact"><i class="fa-solid fa-envelope" aria-hidden="true"></i>無料で相談する</button></div>
+      <p class="ft__c"><span class="nb">2027年4月 設立予定</span><span class="nb">&copy; 2026 if-juku</span></p>
+    </footer>
   </div>
 </div>
 
-<script src="assets/js/portal.js"></script>
-<script src="assets/js/avatar.js" type="module"></script>
+<!-- 「ひらく」で出る紙 -->
+<div class="sheets" id="sheets">
+  <div class="sheet" id="s-menu"><div class="sheet__h"><h3>メニュー</h3><button class="x" type="button" data-close><i class="fa-solid fa-xmark"></i>とじる</button></div>
+    <div class="navgrid">
+      <a class="card" href="#services" data-go="services"><i class="fa-solid fa-cubes"></i>たのめること</a>
+      <a class="card" href="#kata" data-go="kata"><i class="fa-solid fa-diagram-project"></i>相談からの流れ</a>
+      <a class="card" href="#auto" data-go="auto"><i class="fa-solid fa-store"></i>導入例</a>
+      <a class="card" href="#works" data-go="works"><i class="fa-solid fa-box-open"></i>つくったもの</a>
+      <a class="card" href="#tools" data-go="tools"><i class="fa-solid fa-users"></i>コミュニティ</a>
+      <a class="card" href="#talent" data-go="talent"><i class="fa-solid fa-seedling"></i>育つしくみ</a>
+      <a class="card" href="#pricing" data-go="pricing"><i class="fa-solid fa-yen-sign"></i>料金</a>
+      <a class="card" href="#company" data-go="company"><i class="fa-solid fa-building"></i>会社概要</a>
+      <a class="card" href="#contact" data-go="contact"><i class="fa-solid fa-envelope"></i>相談する</a>
+    </div>
+    <div class="btns"><a class="btn w blue" href="ai.html"><i class="fa-solid fa-comments"></i>アイと話して相談する</a></div>
+    <div class="btns" style="margin-top:8px"><a class="btn w" href="https://service.if-juku.net/Ashura/signup" target="_blank" rel="noopener"><i class="fa-solid fa-users"></i>学習コミュニティに参加</a></div></div>
+
+  <div class="sheet" id="s-comic"><div class="sheet__h"><h3>if(塾)のまんが</h3><button class="x" type="button" data-close><i class="fa-solid fa-xmark"></i>とじる</button></div>
+    <div class="cmx" id="cmx" dir="rtl" aria-label="まんが。横にスワイプでページをめくる"><figure><img src="journey/img/comic/p01.webp" alt="if(塾)のまんが 1ページ" width="720" height="1280" draggable="false"></figure><figure><img src="journey/img/comic/p02.webp" alt="if(塾)のまんが 2ページ" width="720" height="1280" draggable="false"></figure><figure><img src="journey/img/comic/p03.webp" alt="if(塾)のまんが 3ページ" loading="lazy" width="720" height="1280" draggable="false"></figure><figure><img src="journey/img/comic/p04.webp" alt="if(塾)のまんが 4ページ" loading="lazy" width="720" height="1280" draggable="false"></figure><figure><img src="journey/img/comic/p05.webp" alt="if(塾)のまんが 5ページ" loading="lazy" width="720" height="1280" draggable="false"></figure><figure><img src="journey/img/comic/p06.webp" alt="if(塾)のまんが 6ページ" loading="lazy" width="720" height="1280" draggable="false"></figure><figure><img src="journey/img/comic/p07.webp" alt="if(塾)のまんが 7ページ" loading="lazy" width="720" height="1280" draggable="false"></figure><figure><img src="journey/img/comic/p08.webp" alt="if(塾)のまんが 8ページ" loading="lazy" width="720" height="1280" draggable="false"></figure><figure><img src="journey/img/comic/p09.webp" alt="if(塾)のまんが 9ページ" loading="lazy" width="720" height="1280" draggable="false"></figure><figure><img src="journey/img/comic/p10.webp" alt="if(塾)のまんが 10ページ" loading="lazy" width="720" height="1280" draggable="false"></figure><figure><img src="journey/img/comic/p11.webp" alt="if(塾)のまんが 11ページ" loading="lazy" width="720" height="1280" draggable="false"></figure><figure><img src="journey/img/comic/p12.webp" alt="if(塾)のまんが 12ページ" loading="lazy" width="720" height="1280" draggable="false"></figure><figure><img src="journey/img/comic/p13.webp" alt="if(塾)のまんが 13ページ" loading="lazy" width="720" height="1280" draggable="false"></figure><figure><img src="journey/img/comic/p14.webp" alt="if(塾)のまんが 14ページ" loading="lazy" width="720" height="1280" draggable="false"></figure><figure><img src="journey/img/comic/p15.webp" alt="if(塾)のまんが 15ページ" loading="lazy" width="720" height="1280" draggable="false"></figure><figure><img src="journey/img/comic/p16.webp" alt="if(塾)のまんが 16ページ" loading="lazy" width="720" height="1280" draggable="false"></figure><figure><img src="journey/img/comic/p17.webp" alt="if(塾)のまんが 17ページ" loading="lazy" width="720" height="1280" draggable="false"></figure><figure><img src="journey/img/comic/p18.webp" alt="if(塾)のまんが 18ページ" loading="lazy" width="720" height="1280" draggable="false"></figure><figure><img src="journey/img/comic/p19.webp" alt="if(塾)のまんが 19ページ" loading="lazy" width="720" height="1280" draggable="false"></figure><figure><img src="journey/img/comic/p20.webp" alt="if(塾)のまんが 20ページ" loading="lazy" width="720" height="1280" draggable="false"></figure></div>
+    <div class="cmxnav"><button class="btn s" type="button" data-cm="1"><i class="fa-solid fa-arrow-left"></i>つぎ</button><p id="cmxN"><b>1</b> / 20</p><button class="btn s blue" type="button" data-cm="-1">まえ<i class="fa-solid fa-arrow-right"></i></button></div></div>
+
+  <div class="sheet" id="s-contact"><div class="sheet__h"><h3>無料で相談する</h3><button class="x" type="button" data-close><i class="fa-solid fa-xmark"></i>とじる</button></div>
+    <p class="lead">「何を頼めばいいかわからない」で<em>大丈夫</em>です。</p>
+    <div class="btns"><a class="btn green w" href="https://lin.ee/I4dbdzC" target="_blank" rel="noopener"><i class="fa-brands fa-line"></i>LINEで相談する</a></div>
+    <form class="form" id="contactForm" novalidate>
+      <label>お名前・会社名<input type="text" name="name" required autocomplete="name" placeholder="例）山田 太郎（株式会社サンプル）"></label>
+      <label>ご相談の種類
+        <select name="type"><option>AI導入・AX支援</option><option>社員のAI研修・講演</option><option>アシュラについて</option><option>LINEアプリ</option><option>業務システム・Web</option><option>AI担当人材</option><option>その他</option></select>
+      </label>
+      <label>ご相談内容<textarea name="body" rows="2" required placeholder="いま困っていること、やりたいことを自由にお書きください"></textarea></label>
+      <div class="btns"><button type="submit" class="btn w"><i class="fa-solid fa-envelope"></i>メールで送る</button></div>
+      <p class="note" id="formNote">メールソフトが開きます。</p>
+    </form></div>
+
+  <div class="sheet" id="s-ashura"><div class="sheet__h"><h3>AIツールを自分で使いたい方</h3><button class="x" type="button" data-close><i class="fa-solid fa-xmark"></i>とじる</button></div>
+    <div class="talk"><img src="journey/img/wave.webp" alt="手を振るアイ"><p class="bubble" style="border:1.5px solid #e2c58a">ぼくも最初は<br>初心者でした！</p></div>
+    <p style="margin-top:8px">私たちが案件で使っている開発キットが、月額16,500円（税込）で使い放題。まずは30日間、無料で全部試せます。</p>
+    <ul class="dots" style="margin-top:10px"><li>期間中の解約は無料</li><li>セットアップマニュアルと自習講座つき</li><li>会員コミュニティと公式LINEで質問できる</li></ul>
+    <div class="btns"><a class="btn w" href="https://service.if-juku.net/Ashura/signup" target="_blank" rel="noopener">アシュラを30日無料で始める</a></div>
+    <div class="btns" style="margin-top:8px"><a class="btn w green" href="https://lin.ee/vuQ0087" target="_blank" rel="noopener"><i class="fa-brands fa-line"></i>アシュラ公式LINEで質問する</a></div></div>
+</div>
+
+<script type="importmap">{ "imports": { "three": "./journey/vendor/three/build/three.module.min.js", "three/addons/": "./journey/vendor/three/examples/jsm/" } }</script>
+<script type="module" src="journey/app.js"></script>
 </body>
 </html>

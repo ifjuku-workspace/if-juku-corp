@@ -46,7 +46,7 @@ export function createJourney(canvas, { onProgress } = {}) {
   const mobile = innerWidth < 820;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' }); }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
   catch (e) { return null; }
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -81,7 +81,7 @@ export function createJourney(canvas, { onProgress } = {}) {
   const glM = new Map(), Gl = (c, o) => { const k = c + JSON.stringify(o || 0); if (!glM.has(k)) glM.set(k, new THREE.MeshBasicMaterial({ color: c, ...o })); return glM.get(k); };   // 同じ色の光る面は使いまわす
   const live = []; // 動くもの { o, spin, bob, ph, y }
   const put = (g, geo, mat, x = 0, y = 0, z = 0, r) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (r) m.rotation.set(r[0], r[1], r[2]); if (mat.isMeshStandardMaterial && !mat.transparent) { m.castShadow = true; m.receiveShadow = true; } g.add(m); return m; };
-  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), rbox = (w, h, d, r = 0.18) => new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), cyl = (a, b, h, s = 24) => new THREE.CylinderGeometry(a, b, h, s), cone = (r, h, s = 20) => new THREE.ConeGeometry(r, h, s), ball = (r, s = 22) => new THREE.SphereGeometry(r, s, Math.max(8, s - 6)), torus = (r, t, arc = Math.PI * 2, s = 40) => new THREE.TorusGeometry(r, t, 12, s, arc);
+  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), rbox = (w, h, d, r = 0.18) => new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), FINE = (s, lo) => (s <= 6 ? s : Math.max(lo, s * 2)), cyl = (a, b, h, s = 24) => new THREE.CylinderGeometry(a, b, h, Math.max(a, b) < 0.3 ? Math.max(s, 10) : FINE(s, 40)), cone = (r, h, s = 20) => new THREE.ConeGeometry(r, h, FINE(s, 40)), ball = (r, s = 22) => (s <= 8 ? new THREE.SphereGeometry(r, s, Math.max(8, s - 6)) : new THREE.SphereGeometry(r, r < 0.25 ? Math.max(16, s) : Math.max(48, s * 2), r < 0.25 ? 12 : Math.max(32, s + 10))), torus = (r, t, arc = Math.PI * 2, s = 40) => new THREE.TorusGeometry(r, t, t < 0.12 ? 10 : 16, Math.max(Math.round(s * 1.5), Math.round(64 * arc / (Math.PI * 2))), arc);
   const anim = (o, a) => { live.push({ o, y: o.position.y, ph: Math.random() * 6, ...a }); return o; };
   let seed = 20261205; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   // 写真や画面を板に貼る（cut = 切り抜きの絵）
@@ -152,7 +152,7 @@ const firG = [];
     for (let k = 0; k < 7; k++) { const m = put(g, fir(k), leaf, x, (3.5 + k * 1.3) * s, z, [0, ry + k * 0.8, 0]); m.scale.setScalar(s); }
     put(g, cone(0.5 * s, 1.8 * s, 8), leaf, x, 13 * s, z); }
   // ごつごつした岩（頂点をゆらして形をくずす）
-  function boulder(r, sy = 1) { const geo = new THREE.IcosahedronGeometry(r, 2), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + (Math.sin(p.getX(i) * 3.1 + p.getY(i) * 1.7) + Math.sin(p.getZ(i) * 2.3 + p.getX(i))) * 0.09; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * sy, p.getZ(i) * k); } geo.computeVertexNormals(); return geo; }
+  function boulder(r, sy = 1) { const geo = new THREE.IcosahedronGeometry(r, r < 0.5 ? 2 : 3), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + (Math.sin(p.getX(i) * 3.1 + p.getY(i) * 1.7) + Math.sin(p.getZ(i) * 2.3 + p.getX(i))) * 0.09; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * sy, p.getZ(i) * k); } geo.computeVertexNormals(); return geo; }
   // 浮島（芝の天面・土の層・岩の底・下がるつらら）
   function island(g, x, y, z, r) { const i = new THREE.Group(); i.position.set(x, y, z);
     put(i, cyl(r, r * 0.96, 0.7, 28), M(0xffffff, { tex: ['grass', 3, 3] }), 0, 0.2, 0); put(i, cyl(r * 0.97, r * 0.8, 1.3, 28), M(0xffffff, { tex: ['earth', 4, 1], roughness: 1 }), 0, -0.8, 0);
@@ -195,9 +195,9 @@ const firG = [];
   const Ad = (c, op = 0.5, o) => Gl(c, { transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, ...o });
   const Sm = (c = 0xffffff, op = 0.45) => Gl(c, { transparent: true, opacity: op, depthWrite: false });
   // 回転体（杯・つぼ・ロケット）、管（ケーブル・手すり・縄）、押し出し（羽・星・破風）
-  const lathe = (pts, seg = 20) => new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(p[0], p[1])), seg);
-  const tube = (pts, r = 0.1, seg = 20, rs = 6, closed = false) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(V3), closed), seg, r, rs, closed);
-  const ext = (pts, depth, bevel = 0) => { const s = new THREE.Shape(); pts.forEach((p, i) => (i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1]))); const q = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2 }); q.translate(0, 0, -depth / 2); return q; };
+  const lathe = (pts, seg = 20) => new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(p[0], p[1])), Math.max(56, seg * 2));
+  const tube = (pts, r = 0.1, seg = 20, rs = 6, closed = false) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(V3), closed), Math.round(seg * 1.5), r, Math.max(rs, 8), closed);
+  const ext = (pts, depth, bevel = 0) => { const s = new THREE.Shape(); pts.forEach((p, i) => (i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1]))); const q = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 4, curveSegments: 24 }); q.translate(0, 0, -depth / 2); return q; };
   const starG = (r, depth = 0.3, n = 5, k = 0.45) => ext(Array.from({ length: n * 2 }, (_, i) => { const a = i * Math.PI / n + Math.PI / 2, q = i % 2 ? r * k : r; return [Math.cos(a) * q, Math.sin(a) * q]; }), depth, depth * 0.25);
   const heartG = (s = 1, depth = 0.2) => { const h = new THREE.Shape(); h.moveTo(0, -0.6 * s); h.bezierCurveTo(-1.2 * s, 0.2 * s, -0.7 * s, 1.1 * s, 0, 0.5 * s); h.bezierCurveTo(0.7 * s, 1.1 * s, 1.2 * s, 0.2 * s, 0, -0.6 * s); const q = new THREE.ExtrudeGeometry(h, { depth, bevelEnabled: false }); q.translate(0, 0, -depth / 2); return q; };
   // 2点をむすぶ丸棒と角材（部品どうしをきちんと繋ぐ）
@@ -764,7 +764,7 @@ const firG = [];
       // 料金の道しるべ
       [0, 1, 2].forEach((i) => { const x = (i % 2 ? 1 : -1) * 9.4, z = 11 - i * 3;
         put(g, cyl(0.3, 0.38, 8.6, 12), WOOD(1, 3, 0x9a6a3c), x, 4.3, z); put(g, cyl(0.7, 0.9, 0.5, 8), ROCK(), x, 0.25, z);
-        const a = new THREE.Shape(); a.moveTo(-2.8, -0.9); a.lineTo(2, -0.9); a.lineTo(3.2, 0); a.lineTo(2, 0.9); a.lineTo(-2.8, 0.9); const m = put(g, new THREE.ExtrudeGeometry(a, { depth: 0.3, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 2 }), WOOD(1, 1, 0xd8a868), x, 7.2, z); m.scale.x = x < 0 ? 1 : -1;
+        const a = new THREE.Shape(); a.moveTo(-2.8, -0.9); a.lineTo(2, -0.9); a.lineTo(3.2, 0); a.lineTo(2, 0.9); a.lineTo(-2.8, 0.9); const m = put(g, new THREE.ExtrudeGeometry(a, { depth: 0.3, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 4, curveSegments: 24 }), WOOD(1, 1, 0xd8a868), x, 7.2, z); m.scale.x = x < 0 ? 1 : -1;
         putSign(g, ['16,500', '10万〜', '5.5万〜'][i], x + (x < 0 ? 0.2 : -0.2), 7.2, z + 0.42, { h: 1.25, color: '#3a2410', glow: '' }); });
     },
     city(g) { // 会社概要: いつか建てる本社 = 城とデータセンターが合わさった建物。反りのある石垣・櫓門・白壁と格子窓・サーバー棚の見える階・瓦屋根と破風・しゃちほこ。道は門の下をくぐる（門は道がまっすぐな所に置く）
@@ -875,7 +875,7 @@ const firG = [];
     for (let s = -40, k = 0; s < LEN + 120; s += 12, k++) { onPath(s, k % 2 ? 4.3 : -4.3, q); lamps.push([q.x, 0, q.z, 1, 0]); }
     const bark = M(0xffffff, { tex: ['bark', 2, 2], roughness: 1 }), leaf = M(0xffffff, { tex: ['leaves', 3, 2], roughness: 1 });
     const tg = (geo, y) => { geo.translate(0, y, 0); return geo; };
-    inst(tg(cyl(0.28, 0.46, 3.2, 8), 1.6), bark, trees); [0, 1, 2, 3].forEach((k) => inst(tg(cone(2.3 - k * 0.42, 3.4 - k * 0.3, 10), 3.6 + k * 1.75), leaf, trees));
+    inst(tg(cyl(0.28, 0.46, 3.2, 8), 1.6), bark, trees); [0, 1, 2, 3].forEach((k) => inst(tg(new THREE.ConeGeometry(2.3 - k * 0.42, 3.4 - k * 0.3, 16), 3.6 + k * 1.75), leaf, trees));
     inst(boulder(1), ROCK(2, 2), rocks);
     // 場面と場面の間をにぎやかに: しげみ・花・柵・ベンチ・背の高い街灯（背が低いか、道から離してあるのでカメラに当たらない）
     { const bush = [], flw = [[], [], []], post = [], rail = [], bench = [], tall = [];
@@ -886,7 +886,7 @@ const firG = [];
         { const h = onPath(s0 + 50, -sd * 7.6, q); bench.push([q.x, 0, q.z, 1, -h + sd * Math.PI / 2]); onPath(s0 + 44, -sd * 13.5, q); tall.push([q.x, 0, q.z, 1, 0]); onPath(s0 + 60, sd * 13.5, q); tall.push([q.x, 0, q.z, 1, 0]); } }
       const mg = (list) => mergeGeometries(list.map(([geo, x, y, z]) => { const c = geo.index ? geo.toNonIndexed() : geo.clone(); c.translate(x, y, z); return c; }), false);
       const wd = M(0xffffff, { tex: ['wood', 1, 1], roughness: 0.8 }), dk = M(0x30364f, { roughness: 0.4, metalness: 0.7 });
-      inst(new THREE.SphereGeometry(1, 9, 7), M(0xffffff, { tex: ['leaves', 2, 1], roughness: 1 }), bush);
+      inst(new THREE.SphereGeometry(1, 14, 10), M(0xffffff, { tex: ['leaves', 2, 1], roughness: 1 }), bush);
       flw.forEach((l, k) => inst(new THREE.SphereGeometry(0.2, 6, 5), M([0xff7aa8, 0xffd24a, 0xffffff][k], { roughness: 0.6 }), l, false));
       inst(mg([[box(0.22, 1.2, 0.22), 0, 0.6, 0], [box(0.3, 0.1, 0.3), 0, 1.24, 0]]), wd, post); inst(mg([[box(0.1, 0.14, 3.05), 0, 0.5, 0], [box(0.1, 0.14, 3.05), 0, 0.95, 0]]), wd, rail);
       inst(mg([[box(2.6, 0.14, 0.8), 0, 0.72, 0], [box(2.6, 0.7, 0.12), 0, 1.25, -0.4], [box(0.14, 0.7, 0.7), -1.1, 0.35, 0], [box(0.14, 0.7, 0.7), 1.1, 0.35, 0], [box(0.14, 1.5, 0.14), -1.1, 0.85, -0.42], [box(0.14, 1.5, 0.14), 1.1, 0.85, -0.42]]), wd, bench);
@@ -956,7 +956,7 @@ const firG = [];
     else { const h = Math.abs(Math.sin(s * 3.1)); c.model.position.y = h * 0.9; turn(c, 'armR_upper', 0, 0, 0.5 + h * 0.6); turn(c, 'armL_upper', 0, 0, -0.5 - h * 0.6); turn(c, 'armR_fore', 0, 0, 0.2); turn(c, 'head', -h * 0.1, 0, 0); turn(c, 'legL', h * 0.25, 0, 0); turn(c, 'legR', -h * 0.2, 0, 0); }
   }
   // 各キャラは、自分が出る場面のうちカメラにいちばん近い場面に立つ
-  const spots = {}; STAGES.forEach((s, i) => { if (s.all) names.forEach((n, k) => (spots[n] ||= []).push({ i, act: ['wave', 'hop', 'nod', 'wave', 'hop'][k], side: 0, d: [-1.5, 1.5, -3.4, 3.4, 0][k] * (mobile ? 1 : 1.7), ds: [9, 9, 12.5, 12.5, 16][k] })); if (s.who) (spots[s.who] ||= []).push({ i, act: s.act, side: s.side }); if (s.who2) (spots[s.who2] ||= []).push({ i, act: 'hop', side: -s.side }); if (s.walk) names.forEach((n, k) => (spots[n] ||= []).push({ i, walk: k + 1, d: [-1.5, 1.5, -3.3, 3.3, 0][k] * (mobile ? 1 : 1.5), ds: [5, 5, 8, 8, 10.5][k] })); });
+  const spots = {}; STAGES.forEach((s, i) => { if (s.all) names.forEach((n, k) => (spots[n] ||= []).push({ i, act: ['wave', 'hop', 'nod', 'wave', 'hop'][k], side: 0, d: [-3.3, 3.3, -1.7, 1.7, 0][k] * (mobile ? 1 : 1.6), ds: [9, 9, 13.5, 13.5, 18][k] })); if (s.who) (spots[s.who] ||= []).push({ i, act: s.act, side: s.side }); if (s.who2) (spots[s.who2] ||= []).push({ i, act: 'hop', side: -s.side }); if (s.walk) names.forEach((n, k) => (spots[n] ||= []).push({ i, walk: k + 1, d: [-3.3, 3.3, -1.7, 1.7, 0][k] * (mobile ? 1 : 1.5), ds: [5, 5, 9.5, 9.5, 14][k] })); });
   function placeCharas(camS, now) {
     for (const n in charas) {
       const c = charas[n], list = spots[n] || []; let best = null, bd = 1e9;
@@ -967,14 +967,15 @@ const firG = [];
       const h = onPath(best.i * GAP + (best.ds ?? (best.i === 0 ? 30 : mobile ? 7.5 : 8.5)), best.d ?? best.side * (mobile ? 2.7 : 4.6), c.root.position);
       c.root.rotation.y = -h - (best.d !== undefined ? Math.sign(best.d) * 0.3 : best.side * 0.42);
       if (best.walk) {   // 最後の場面: はじめは手を振り、扉がひらくと向きを変えて、ひとりずつ歩いて光の中へ入る
-        const dS = (mobile ? 12 : 20) + 15.5 * (mobile ? 0.78 : 1), q = clamp(doorP * 1.5 - 0.16 - best.walk * 0.035), e = q * q * (3 - 2 * q), t0 = clamp((doorP - 0.04) / 0.1);
-        const hh = onPath(best.i * GAP + best.ds + (dS - best.ds) * e, best.d * (1 - e * 0.8), c.root.position);
+        const dS = (mobile ? 12 : 20) + 15.5 * (mobile ? 0.78 : 1), q = clamp(doorP * 1.5 - 0.16 - [3, 4, 1, 2, 0][best.walk - 1] * 0.07), e = q * q * (3 - 2 * q), t0 = clamp((doorP - 0.04) / 0.1);
+        const hh = onPath(best.i * GAP + best.ds + (dS - best.ds) * e, best.d * (1 - e * 0.45), c.root.position);
         c.root.position.y = 0.6 * (mobile ? 0.78 : 1) * clamp((e - 0.72) / 0.2); c.root.rotation.y = -hh - Math.sign(best.d) * 0.3 * (1 - t0) + Math.PI * t0 * t0 * (3 - 2 * t0);
         c.root.visible = q < 0.985; c.root.scale.setScalar(1 - e * 0.12);
         if (!reduce) act(c, doorP < 0.1 ? 'wave' : q > 0 ? 'walk' : 'nod', now, best.walk);
         continue;
       }
       c.root.scale.setScalar(1);
+      if (Math.hypot(c.root.position.x - camera.position.x, c.root.position.z - camera.position.z) < 6) { c.root.visible = false; continue; }
       if (!reduce) act(c, best.act, now, best.i);
     }
   }
@@ -1048,7 +1049,7 @@ const firG = [];
     if (!api.hold || !drawn) { renderer.render(scene, camera); drawn = true; }   // 幕開けの間は描きつづけない（コードを打つ動きを止めないため）
     raf = requestAnimationFrame(frame);
   }
-  function resize() { renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.6 : 2)); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+  function resize() { renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
   resize(); place(0, last); raf = requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) { last = performance.now(); raf = requestAnimationFrame(frame); } else cancelAnimationFrame(raf); });
   api = { hold: false, setTarget(t) { target = clamp(t); }, jump(t) { target = cur = clamp(t); }, resize, stageT: (i) => i / (STAGES.length - 1), setDoor(p) { doorT = clamp(p); if (reduce) doorP = doorT; }, setStep(k) { stepK = k; } };

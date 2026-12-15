@@ -1018,7 +1018,9 @@ const firG = [];
   function frame(now) {
     if (!running) return;
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    cur += (target - cur) * (1 - Math.exp(-dt * 3.4)); doorP += (doorT - doorP) * (1 - Math.exp(-dt * 5));
+    if (reduce) { cur = target; now = 0; }
+    else cur += (target - cur) * (1 - Math.exp(-dt * 3.4));
+    doorP += (doorT - doorP) * (1 - Math.exp(-dt * 5));
     if (doorCtl) doorCtl(doorP, now); if (stepCtl) stepCtl(stepK, now);
     place(cur, now);
     if (!reduce) {

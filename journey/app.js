@@ -4,6 +4,8 @@ import { createJourney, STAGES } from './scene.js';
 const root = document.documentElement, body = document.body;
 const $ = (s, p = document) => p.querySelector(s), $$ = (s, p = document) => [...p.querySelectorAll(s)];
 const clamp = (v) => Math.min(1, Math.max(0, v));
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const header = $('.top');
 const began = performance.now();
 const qs = new URLSearchParams(location.search);
 const wide = () => innerWidth >= 820;
@@ -54,6 +56,7 @@ function setTitle(title) {
 let activeId = ''; const FLIP = 0.8;
 function onScroll() {
   const y = scrollY, vh = innerHeight, F = vh * 0.12;
+  header.style.setProperty('--progress', clamp(y / Math.max(1, root.scrollHeight - vh)));
   if (journey && !qs.has('t')) journey.setTarget(tAt(y));
   let shade = 0, vis = 0, title = '', p = 0, out = 0, prevEnd = 0, found = false, on = '';
   for (const s of stops) {
@@ -86,7 +89,7 @@ function onScroll() {
   const k0 = clamp((-etop - vh * 1.3) / (vh * 0.75)); foot.style.setProperty('--k', (k0 * k0 * (3 - 2 * k0)).toFixed(3)); outro.toggleAttribute('inert', k0 < 0.85);
   linePage.toggleAttribute('inert', h0 < 0.85 || k0 > 0.3);
   body.toggleAttribute('data-foot', f > 0.04); body.toggleAttribute('data-nofab', !!on && $('#' + CSS.escape(on)).hasAttribute('data-nofab'));
-  if (on !== activeId) { activeId = on; if (on) $$('[data-count]', document.getElementById(on)).forEach(countUp); $$('video[data-play]').forEach((v) => { const mine = v.closest('.stop').id === on; if (mine) v.play().catch(() => {}); else v.pause(); }); }
+  if (on !== activeId) { activeId = on; if (on) $$('[data-count]', document.getElementById(on)).forEach(countUp); $$('video[data-play]').forEach((v) => { const mine = v.closest('.stop').id === on; if (mine && !reducedMotion) v.play().catch(() => {}); else v.pause(); }); }
 }
 function countUp(el) {
   const to = +el.dataset.count, t0 = performance.now(); cancelAnimationFrame(el._c);
@@ -96,6 +99,12 @@ function countUp(el) {
 function typeOut(el) {
   if (!el.firstChild) el.innerHTML = [...el.dataset.type].map((c) => `<i>${c}</i>`).join('');
   const cs = $$('i', el); let n = 0; el.classList.remove('done');
+  if (reducedMotion) {
+    cs.forEach(c => c.classList.add('on'));
+    el.classList.add('done');
+    el._t = -1;
+    return;
+  }
   const step = () => { if (n >= cs.length) { el.classList.add('done'); el._t = 1; return; } cs[n++].classList.add('on'); el._t = setTimeout(step, /[、。！？]/.test(cs[n - 1].textContent) ? 220 : 55); };
   el._t = setTimeout(step, +el.dataset.wait || 250);
 }
@@ -141,7 +150,7 @@ document.addEventListener('click', (e) => {
   // 相談の場面の「とじる」: 来る前の場所へもどる（スクロールで来たときは、1つ前の場面へ）
   if (e.target.closest('[data-back]')) { e.preventDefault(); const i = stops.findIndex((x) => x.el.id === 'contact'), pv = stops[i - 1]; const y = backY ?? (pv ? pv.ys + (pv.ye - pv.ys) * 0.5 : 0); backY = null; scrollTo({ top: y, behavior: 'instant' }); if (journey) journey.jump(tAt(y)); onScroll(); return; }
   const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); return; }
-  const fl = e.target.closest('[data-flip]'); if (fl && !e.target.closest('a, button')) { const s = stops.find((x) => x.el.contains(fl)); if (s) scrollBy({ top: (s.ye - s.ys) * FLIP / $$('.pg', fl).length + 2, behavior: 'smooth' }); return; }
+  const fl = e.target.closest('[data-flip]'); if (fl && !e.target.closest('a, button')) { const s = stops.find((x) => x.el.contains(fl)); if (s) scrollBy({ top: (s.ye - s.ys) * FLIP / $$('.pg', fl).length + 2, behavior: reducedMotion ? 'instant' : 'smooth' }); return; }
   if (e.target.closest('[data-close]') || e.target === sheets) closeSheet();
 });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
@@ -224,8 +233,8 @@ $$('.pin img').forEach((im) => { if (!im.complete) im.addEventListener('load', (
     // 3Dの最初の描画（重い）を先に済ませてから、モニターとアイの演出を始める。演出の途中で止まらないように
     if (journey) journey.hold = false;
     const open = () => { const r = $('#crew').getBoundingClientRect(); $('#stg').style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height * 0.5}px`; body.classList.add('ready'); setTimeout(() => { warpOn = false; }, 1700); measure(); onScroll(); setTimeout(() => { introLock.off(); measure(); onScroll(); }, reduce ? 0 : 1500); };
-    const hello = () => { body.classList.add('hello'); if (!fast && !reduce) warp(); else body.classList.add('opened'); setTimeout(open, fast ? 60 : reduce ? 1200 : 5000); };
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (fast) return hello(); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(hello)), 300); });
+    const hello = () => { body.classList.add('hello'); if (!fast && !reduce) warp(); else body.classList.add('opened'); setTimeout(open, fast ? 60 : reduce ? 0 : 3600); };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (fast || reduce) return hello(); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(hello)), 300); });
   };
   if (reduce || fast) finish();
   else { const step = () => { if (done) return; n += 1; paint(); if (n >= total) return finish(); const ch = [...SRC.map((s) => s[1]).join('')][n - 1]; setTimeout(step, ch === '\n' ? 90 : ch === ' ' ? 6 : 15); }; setTimeout(step, 350); $('#loading').addEventListener('pointerdown', finish, { once: true }); }

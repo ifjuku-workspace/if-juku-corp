@@ -146,3 +146,14 @@
   .kata .kata-layer, .kata .k-hand, .kata .k-chat p, .kata .k-dash, .kata .k-bg, .kata .led, .kata .k-engine > img { animation: none !important; opacity: 1 !important; }
   .kata .k-steam { display: none; }
 }
+
+/* 短い画面では舞台の縦横比を保ってタブと注記のスペースを確保 */
+@media (max-width:768px) {
+  .m-kata .kata-stage { width:min(100%, max(40svh, calc(80svh - 272px))); margin-inline:auto; }
+  .m-kata .kata-steps { gap:6px; }
+  .m-kata .kata-steps button { min-height:100%; }
+}
+@media (max-width:768px) and (max-height:660px) {
+  .m-kata .kata-stage { width:min(100%,40svh); }
+  body[data-page="home"] .m-kata .kata-steps button { padding:6px 3px; }
+}

@@ -326,7 +326,7 @@
     const mark = rot.querySelector('.rot-mark');
     let k = 0;
     const fit = () => rot.style.setProperty('--mw', `${words[k].getBoundingClientRect().width}px`);
-    setTimeout(() => { fit(); rot.classList.add('is-live'); }, 1300);
+    setTimeout(() => { fit(); rot.classList.add('is-live'); }, reduce ? 0 : 900);
     window.addEventListener('resize', fit);
     if (!reduce) {
       setInterval(() => {
@@ -379,6 +379,7 @@
 
 /* ---------- mobile deck: active slide, dots, counters, cron, nav ---------- */
 (() => {
+  const staticDeck = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const deck = document.getElementById('mDeck');
   if (!deck) return;
   const mq = window.matchMedia('(max-width: 768px)');
@@ -394,14 +395,16 @@
 
   const countUp = (el) => {
     if (el.dataset.done) return; el.dataset.done = '1';
-    const target = Number(el.dataset.count); const t0 = performance.now();
+    const target = Number(el.dataset.count);
+    const t0 = performance.now();
+    if (staticDeck) { el.textContent = target; return; }
     const tick = (t) => { const p = Math.min(1, (t - t0) / 1200); el.textContent = Math.round(target * (1 - Math.pow(1 - p, 4))); if (p < 1) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   };
   const runCron = (slide) => {
     if (slide.dataset.cron) return; slide.dataset.cron = '1';
     const items = slide.querySelectorAll('.m-cron li'); const bar = slide.querySelector('.m-cron-bar');
-    items.forEach((li, i) => setTimeout(() => { li.classList.add('is-done'); if (bar) bar.style.width = `${((i + 1) / items.length) * 100}%`; }, 300 + i * 450));
+    items.forEach((li, i) => setTimeout(() => { li.classList.add('is-done'); if (bar) bar.style.width = `${((i + 1) / items.length) * 100}%`; }, staticDeck ? 0 : 300 + i * 450));
   };
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
@@ -418,7 +421,7 @@
 
   // hero slideshow (mobile)
   const ms = Array.from(deck.querySelectorAll('.m-hero .slides img'));
-  if (ms.length > 1) { let n = 0; setInterval(() => { ms[n].classList.remove('is-active'); n = (n + 1) % ms.length; ms[n].classList.add('is-active'); }, 3800); }
+  if (!staticDeck && ms.length > 1) { let n = 0; setInterval(() => { ms[n].classList.remove('is-active'); n = (n + 1) % ms.length; ms[n].classList.add('is-active'); }, 3800); }
 
   // menu links → mobile slides
   const map = { approach: 'm-approach', services: 'm-services', works: 'm-works', field: 'm-field', talent: 'm-talent', pricing: 'm-pricing', company: 'm-company', contact: 'm-contact', ashura: 'm-tools', top: 'm-top' };
@@ -427,7 +430,7 @@
       if (!mq.matches) return;
       const id = (a.getAttribute('href') || '#top').slice(1);
       const target = document.getElementById(map[id] || id);
-      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: staticDeck ? 'instant' : 'smooth' }); }
     });
   });
 })();

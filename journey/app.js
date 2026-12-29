@@ -8,6 +8,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const header = $('.top');
 const began = performance.now();
 const qs = new URLSearchParams(location.search);
+if (window.__swCame) qs.set('fast', '1');   // インターンのページからタブで戻ってきたときは、幕開けを省いてすぐ見せる
 const wide = () => innerWidth >= 820;
 
 /* ---------- 背景の 3D ---------- */

@@ -31,5 +31,13 @@
   $('#tA').addEventListener('click', () => answer(true)); $('#tB').addEventListener('click', () => answer(false));
   // 書いた3つを、LINEにそのまま貼れるようにコピーする
   $('#rCopy').addEventListener('click', async () => { const text = 'インターンの適性チェックをやりました。\nAIに作らせたいもの:\n' + ideas.map((v, i) => `${i + 1}. ${v}`).join('\n'); try { await navigator.clipboard.writeText(text); $('#rCopy span').textContent = 'コピーした'; } catch (e) { $('#rCopy span').textContent = 'コピーできなかった'; } });
-  document.querySelectorAll('a[href="#check"]').forEach((a) => a.addEventListener('click', () => { clearInterval(timer); go(0); }));
+  // 4コマ: 縦にスワイプ。上下の矢印・下の印・キーボードでも送れる
+  const main = $('#koma'), scs = [...main.querySelectorAll('.sc')], dots = [...document.querySelectorAll('.kdots button')], prev = $('#kPrev'), next = $('#kNext'); let cur = -1;
+  scs.forEach((n, i) => { n.dataset.no = i + 1; });
+  const to = (i) => { i = Math.max(0, Math.min(scs.length - 1, i)); main.scrollTo({ top: i * main.clientHeight }); };
+  const mark = () => { const i = Math.round(main.scrollTop / main.clientHeight); if (i === cur) return; cur = i; scs.forEach((n, k) => n.classList.toggle('now', k === i)); dots.forEach((d, k) => { d.classList.toggle('on', k === i); if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); }); prev.disabled = i === 0; next.disabled = i === scs.length - 1; };
+  main.addEventListener('scroll', mark, { passive: true }); addEventListener('resize', () => { main.scrollTo({ top: Math.max(0, cur) * main.clientHeight, behavior: 'instant' }); }); mark();
+  prev.addEventListener('click', () => to(cur - 1)); next.addEventListener('click', () => to(cur + 1)); dots.forEach((d, i) => d.addEventListener('click', () => to(i)));
+  addEventListener('keydown', (e) => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); to(cur + 1); } else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); to(cur - 1); } });
+  const h = scs.findIndex((n) => '#' + n.id === location.hash); if (h > 0) main.scrollTo({ top: h * main.clientHeight, behavior: 'instant' });
 })();

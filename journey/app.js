@@ -146,6 +146,8 @@ function closeSheet() {
   lastFocus?.focus?.({ preventScroll: true });
 }
 document.addEventListener('click', (e) => {
+  // 3D の中の屋台などをタップしたら、そのデモへ（パネルやボタンの上ではない所だけ）
+  if (journey && journey.pick && !e.target.closest('a,button,.panel,.pg,.top,.sheet,[data-open],input,label')) { const h = journey.pick(e.clientX, e.clientY); if (h) { if (/^https?:/.test(h)) window.open(h, '_blank', 'noopener'); else location.href = h; return; } }
   const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); openSheet(o.dataset.open); return; }
   const nx = e.target.closest('[data-next]'); if (nx) { const ts = $$('.tab', nx.closest('[data-tabs]')), k = ts.findIndex((t) => t.getAttribute('aria-selected') === 'true'); ts[(k + 1) % ts.length].click(); return; }
   // 相談の場面の「とじる」: 来る前の場所へもどる（スクロールで来たときは、1つ前の場面へ）

@@ -123,7 +123,7 @@ export default function (g, kit) {
     { x: -8.8, z: -17, ry: 0.6, c: 0x7a5cff, img: 'wk_coach.webp', w: 4.6, asp: 780 / 1400, icon: 'pad', theme: 'coach' },
     { x: 9.2, z: -22, ry: -0.6, c: 0xe8a81c, img: 'kitazuna-play-1.webp', w: 4.6, asp: 506 / 900, icon: 'sword', theme: 'game' },
   ];
-  AP.forEach(stand);
+  { const HREF = { salon: 'demo/salon/index.html', inn: 'demo/shift/index.html', dental: 'demo/order/index.html', coach: 'https://e-bridge.if-juku.net/' }; AP.forEach((a, k) => { const S = stand(a, k); if (S && HREF[a.theme]) { S.userData.href = HREF[a.theme]; const t = putSign(S, 'タップでデモ', 0, a.w / a.asp + 3.4, 0.9, { h: 1.0, color: '#321805', bg: '#ffb04aee' }); anim(t, { bob: 0.12 }); } }); }
 
   // 頭上の輪と、まんなかのアプリのしるし（ゆっくり回る）
   { const [hx, hy, hz] = HUB; put(g, torus(RING, 0.2, Math.PI * 2, 48), GOLDE, hx, hy, hz, [Math.PI / 2, 0, 0]); put(g, torus(RING + 0.55, 0.07, Math.PI * 2, 48), Gl(0xfff3b0), hx, hy, hz, [Math.PI / 2, 0, 0]);

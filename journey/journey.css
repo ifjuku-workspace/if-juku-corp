@@ -899,3 +899,13 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 #hero .pg:first-child .h1 { position:relative; isolation:isolate; }
 #hero .pg:first-child .h1::before { content:""; position:absolute; inset:-34% -12% -18%; z-index:-1; pointer-events:none; background:radial-gradient(ellipse,rgba(6,10,36,.86) 22%,rgba(6,10,36,.6) 48%,transparent 72%); }
 @media (min-width:960px) { #hero .pg:first-child { display:block; width:48%; text-align:left; } #hero .pg:first-child .cue2 { text-align:left; padding-left:200px; } }
+
+/* ---------- デモへの入口・アシュラのバナー（2026-12-29）---------- */
+.btn.demo { margin-top:8px; min-height:44px; padding:4px 14px; font-size:16px; justify-self:start; }
+.swap .af a.try { position:relative; display:block; border-radius:14px; box-shadow:0 5px 0 var(--main-d); transition:transform .12s, box-shadow .12s; }
+.swap .af a.try:active { transform:translateY(4px); box-shadow:0 1px 0 var(--main-d); }
+.swap .af a.try em { position:absolute; right:-6px; bottom:-8px; display:flex; align-items:center; gap:5px; min-height:34px; padding:2px 11px; border-radius:10px; background:linear-gradient(115deg,#ffbd70,#ff9148); color:#321805; font-style:normal; font-size:15px; line-height:1.4; }
+.ash.ban img { height:min(29svh,224px); object-position:50% 38%; box-shadow:0 0 0 2.5px #ffd24a, 0 0 34px rgba(255,170,40,.6); }
+.ash.ban p { position:absolute; left:0; right:0; bottom:0; margin:0; padding:26px 10px 7px; display:grid; justify-items:center; border-radius:0 0 16px 16px; background:linear-gradient(transparent,rgba(40,6,4,.92) 62%); }
+.ash.ban b { font:900 30px/1.1 Georgia,'Times New Roman',serif; letter-spacing:.08em; color:#ffe08a; text-shadow:0 2px 0 #6a1206, 0 0 14px rgba(255,150,40,.9); }
+.ash.ban span { font-size:15px; line-height:1.5; color:#fff; letter-spacing:.06em; }

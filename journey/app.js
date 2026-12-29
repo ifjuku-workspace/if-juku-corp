@@ -188,56 +188,28 @@ addEventListener('resize', () => { journey?.resize(); measure(); onScroll(); });
 new ResizeObserver(() => { measure(); onScroll(); }).observe($('main'));
 $$('.pin img').forEach((im) => { if (!im.complete) im.addEventListener('load', () => { measure(); onScroll(); }, { once: true }); });
 
-/* ---------- 幕開け: 黒い画面にコードが打たれ、Hello, if(塾) が出て、左右にひらく ---------- */
+/* ---------- 幕開け: 黒い画面にコードが打たれ、5人がドット絵から3Dへ進化しながら歩いて、本物のページがあらわれる（intro.js）---------- */
 { // ぱっと見はふつうの英語のコード。よく読むと if(塾) の考え方になっている
-  const TEXT = 'import { you } from "if(juku)";\n\nlet wish = you.dream("what if");\nfor (const step of wish.steps) {\n  if (!step.doable) continue;\n  try { step.start(); }\n  catch (e) { step.retry(); }\n  while (step.works) {\n    you.reward += step.keepOn();\n  }\n}\nreturn you.life.open();';
+  const TEXT = 'import { you } from "if(juku)";\n\nlet wish = you.dream("what if");\nfor (const step of wish.steps) {\n  if (!step.doable) continue;\n  try { step.start(); }\n  catch (e) { step.retry(); }\n}\nreturn you.life.open();';
   const SRC = []; TEXT.replace(/("[^"]*")|\b(import|from|let|const|for|of|if|continue|try|catch|while|return)\b|([A-Za-z_]\w*)(?=\()|([\s\S])/g, (m, str, kw, fn) => { const c = str ? 's' : kw ? 'k' : fn ? 'f' : ''; const l = SRC[SRC.length - 1]; if (l && l[0] === c && !c) l[1] += m; else SRC.push([c, m]); return m; });
-  { const cf = $('#cfs'), cols = ['#ffb52e', '#ffe27a', '#ff8a3c', '#7fe3ff', '#ffffff']; let h = ''; for (let i = 0; i < 66; i++) { const a = (i / 66) * Math.PI * 2 + (i % 3) * 0.2, d = 26 + (i * 37 % 44); h += `<i style="--x:${(Math.cos(a) * d).toFixed(1)}vmin;--y:${(Math.sin(a) * d * 0.9 - 6).toFixed(1)}vmin;--r:${i * 67 % 360}deg;--w:${i % 3 ? 2.6 : 1.4}vmin;--h:${i % 3 ? 1.3 : 4}vmin;--c:${cols[i % 5]};--d:${((i % 3) * 0.6 + (i % 5) * 0.03).toFixed(2)}s"></i>`; } cf.innerHTML = h; }
-  { // 「Hello, if(塾)」を1文字ずつ判子のように出す
-    let k = 0; const wrap = (t) => [...t].map((ch) => `<span style="--i:${k++}">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join(''); const hb = $('#stg > b'); hb.innerHTML = [...hb.childNodes].map((nd) => nd.nodeType === 3 ? wrap(nd.textContent) : `<i>${wrap(nd.textContent)}</i>`).join(''); }
   const code = $('#code'), bar = $('#bar'), total = SRC.reduce((a, s) => a + [...s[1]].length, 0);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, fast = qs.has('fast') || qs.has('bg') || qs.has('t');
   let n = 0, done = false;
-  // 世界につながる: コードがうにゃうにゃと歪んで吸いこまれ、空間のうずがひらいて、みんなが飛び出す
-  let warpOn = false;
-  const warp = () => {
-    const cv = $('#vortex'), g = cv.getContext('2d'), wT = $('#wobT'), wD = $('#wobD'), box = $('#crew'); if (!g) { body.classList.add('opened'); return; }
-    const dpr = Math.min(1.5, devicePixelRatio || 1); let W = 0, H = 0; const size = () => { W = cv.width = Math.round(innerWidth * dpr); H = cv.height = Math.round(innerHeight * dpr); }; size(); addEventListener('resize', size);
-    const t0 = performance.now(), OPEN = 1.55; let opened = false; warpOn = true;
-    const draw = (now) => { if (!warpOn) return; const t = (now - t0) / 1000, w = Math.min(1, t / OPEN), o = Math.max(0, Math.min(1, (t - OPEN) / 0.5));
-      const r = box.getBoundingClientRect(), cx = (r.left + r.width / 2) * dpr, cy = (r.top + r.height * 0.5) * dpr, R = Math.hypot(W, H) * 0.62;
-      // 文字のゆがみ（だんだん強く）
-      if (t < OPEN + 0.1) { wD.setAttribute('scale', (w * w * 130).toFixed(1)); wT.setAttribute('baseFrequency', `${(0.006 + w * 0.02).toFixed(4)} ${(0.012 + w * 0.03 + Math.sin(t * 9) * 0.004).toFixed(4)}`); }
-      g.globalCompositeOperation = 'source-over'; g.fillStyle = o > 0 ? `rgba(${Math.round(10 + o * 20)},${Math.round(13 + o * 40)},${Math.round(44 + o * 90)},0.5)` : `rgba(0,0,6,${0.34 - w * 0.12})`; g.fillRect(0, 0, W, H);
-      g.globalCompositeOperation = 'lighter';
-      // うねる輪: 奥から手前へ流れ、波うち、ねじれる
-      const N = 22, amp = (0.05 + w * 0.3) * (1 - o * 0.75), tw = t * (1.2 + w * 3);
-      for (let i = 0; i < N; i++) { const f = ((i / N + t * (0.16 + w * 0.5)) % 1), rad = Math.pow(f, 1.7) * R + 4 * dpr, k = 3 + (i % 4); g.beginPath();
-        for (let a = 0; a <= 64; a++) { const th = a / 64 * Math.PI * 2, rr = rad * (1 + amp * Math.sin(th * k + tw + i * 0.9) + amp * 0.5 * Math.sin(th * (k + 3) - tw * 1.7 + i)), x = cx + Math.cos(th + f * 2.5 * w + tw * 0.15) * rr, y = cy + Math.sin(th + f * 2.5 * w + tw * 0.15) * rr * 0.92; a ? g.lineTo(x, y) : g.moveTo(x, y); }
-        g.closePath(); g.lineWidth = (1 + f * 7) * dpr; g.strokeStyle = `hsla(${(190 + i * 11 + t * 150) % 360},95%,${58 + o * 14}%,${(0.16 + f * 0.6) * (0.35 + w * 0.65)})`; g.stroke(); }
-      // うずの腕
-      for (let s = 0; s < 4; s++) { g.beginPath(); for (let q = 0; q <= 60; q++) { const f = q / 60, th = s * Math.PI / 2 + f * (2.5 + w * 5) + t * (1 + w * 4), rr = f * R * (0.25 + w * 0.75); const x = cx + Math.cos(th) * rr, y = cy + Math.sin(th) * rr * 0.92; q ? g.lineTo(x, y) : g.moveTo(x, y); } g.lineWidth = (2 + w * 5) * dpr; g.strokeStyle = `hsla(${(40 + s * 70 + t * 90) % 360},100%,70%,${0.1 + w * 0.3 - o * 0.2})`; g.stroke(); }
-      // 中心の光（ひらくと、まぶしい入口になる）
-      const cr = (0.03 + w * w * 0.1 + o * 0.42) * R, gr = g.createRadialGradient(cx, cy, 0, cx, cy, cr); gr.addColorStop(0, `rgba(255,255,255,${0.5 + w * 0.5})`); gr.addColorStop(0.35, `rgba(255,226,122,${0.5 + o * 0.3})`); gr.addColorStop(0.7, `rgba(127,227,255,${0.25 + o * 0.2})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, cr, 0, 7); g.fill();
-      if (o > 0) { const n = 18; for (let k = 0; k < n; k++) { const th = k / n * Math.PI * 2 + t * 0.5; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R * 1.2, th, th + 0.09); g.closePath(); g.fillStyle = `hsla(${k % 2 ? 44 : 195},100%,72%,${0.11 * o})`; g.fill(); } }
-      if (!opened && t >= OPEN) { opened = true; body.classList.add('opened'); }
-      requestAnimationFrame(draw); };
-    requestAnimationFrame(draw);
-  };
   // 幕開けのアニメの間はスクロールを止め、終わったら必ず一番上から始める
   const introLock = (() => { const stop = (e) => { if (e.cancelable) e.preventDefault(); }, keys = (e) => { if ([' ', 'PageDown', 'PageUp', 'End', 'Home', 'ArrowDown', 'ArrowUp'].includes(e.key)) e.preventDefault(); }, pin = () => { if (scrollY > 0) scrollTo(0, 0); }; let on = false; return { on() { if (on) return; on = true; try { history.scrollRestoration = 'manual'; } catch (e) {} scrollTo(0, 0); root.style.overflow = 'hidden'; addEventListener('wheel', stop, { passive: false }); addEventListener('touchmove', stop, { passive: false }); addEventListener('keydown', keys); addEventListener('scroll', pin); }, off() { if (!on) return; on = false; root.style.overflow = ''; scrollTo(0, 0); removeEventListener('wheel', stop); removeEventListener('touchmove', stop); removeEventListener('keydown', keys); removeEventListener('scroll', pin); } }; })();
   if (!fast) introLock.on();
   const paint = () => { let left = n, h = ''; for (const [c, s] of SRC) { if (left <= 0) break; const part = [...s].slice(0, left).join(''); left -= [...s].length; h += c ? `<span class="${c}">${esc(part)}</span>` : esc(part); } code.innerHTML = h + '<span class="c"></span>'; bar.style.width = Math.min(100, (n / total) * 78 + glbP * 22) + '%'; };
   const finish = () => {
     if (done) return; done = true; n = total; paint(); bar.style.width = '100%';
-    // 3Dの最初の描画（重い）を先に済ませてから、モニターとアイの演出を始める。演出の途中で止まらないように
+    // 3Dの最初の描画（重い）を先に済ませておく。演出の途中で止まらないように
     if (journey) journey.hold = false;
-    const open = () => { const r = $('#crew').getBoundingClientRect(); $('#stg').style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height * 0.5}px`; body.classList.add('ready'); setTimeout(() => { warpOn = false; }, 1700); measure(); onScroll(); setTimeout(() => { introLock.off(); measure(); onScroll(); }, reduce ? 0 : 1500); };
-    const hello = () => { body.classList.add('hello'); if (!fast && !reduce) warp(); else body.classList.add('opened'); setTimeout(open, fast ? 60 : reduce ? 0 : 3600); };
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (fast || reduce) return hello(); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(hello)), 300); });
+    const open = () => { body.classList.add('hello', 'opened', 'ready'); measure(); onScroll(); };
+    const start = () => { if (fast || reduce) { open(); introLock.off(); return; }
+      import('./intro.js').then(({ playIntro }) => playIntro({ onReveal: open, onDone: () => { introLock.off(); measure(); onScroll(); } }), () => { open(); introLock.off(); }); };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (fast || reduce) return start(); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(start)), 250); });
   };
   if (reduce || fast) finish();
-  else { const step = () => { if (done) return; n += 1; paint(); if (n >= total) return finish(); const ch = [...SRC.map((s) => s[1]).join('')][n - 1]; setTimeout(step, ch === '\n' ? 90 : ch === ' ' ? 6 : 15); }; setTimeout(step, 350); $('#loading').addEventListener('pointerdown', finish, { once: true }); }
+  else { const step = () => { if (done) return; n += 1; paint(); if (n >= total) return finish(); const ch = [...SRC.map((s) => s[1]).join('')][n - 1]; setTimeout(step, ch === '\n' ? 70 : ch === ' ' ? 5 : 12); }; setTimeout(step, 300); $('#loading').addEventListener('pointerdown', finish, { once: true }); }
 }
 
 /* ---------- 終幕（追記）: スクロールで扉がひらき、みんなが歩いて入り、光が広がって結びへつながる。流れの場面では、今の段を背景へ伝える ---------- */

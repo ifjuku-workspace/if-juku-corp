@@ -34,3 +34,15 @@ python3 -m http.server 8765
 
 - CSP などのヘッダーは新しいサイトのパス（`/`・`home`・`ai`・`journey/`・`assets/`・`api/`）にだけ付けている。それ以外のパスは古い塾サイト（Vercel の `if-juku` プロジェクト）へ転送していて、そちらのページにこのヘッダーを付けると動かなくなるため（2026-12-07）
 - トップの3D（three.js の GLB 読みこみ）は、モデルに入っている絵を blob: で読むので、CSP の connect-src に `blob: data:` を入れている（2026-12-07）
+
+## 若者インターンのページ（2026-12-29）
+
+- `intern.html`（公開の URL は `/intern`）。見た目は `journey/intern.css`、適性チェック（30秒で3つ → 二択3問 → 結果）は `journey/intern.js`。3D は使わない軽いページ
+- 会社のページとは、ヘッダーのタブ（会社 / インターン）と、「若手が育つしくみ」の場面のバナーで行き来する
+- 歩くドット絵は `journey/img/walk16.png`（`walk.webp` を小さくして色数を落としたもの）
+- `vercel.json` に `/intern` の行き先とヘッダーを足してある。このページに inline の script は置かない
+
+## 幕開け・場面のファイル（2026-12-29）
+
+- 幕開けは `journey/intro.js`（単色ドット → 8bit → 16bit → 32bit → 3D）。`window.__introT` に秒を入れると、その時刻で止めて確認できる
+- キャラは `journey/chara/`（部品から組んだモデル）と `journey/toon.js`。場面は `journey/scenes/`（kata・works・devzone）

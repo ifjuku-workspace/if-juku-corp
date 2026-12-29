@@ -1,0 +1,87 @@
+/* 若者インターンのページ。会社ページと同じ色・書体で、ゲーム画面の見た目にする */
+:root { --ink:#0c1030; --ink2:#161c48; --line:rgba(127,227,255,.42); --cream:#fff8ea; --main:#ff7a2f; --main-d:#b34a0c; --sub:#2f8fe0; --sub-d:#195a9c; --gold:#ffd24a; --green:#06c755; --green-d:#04853a; --hd:58px; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html { font-size:17px; scroll-behavior:smooth; scroll-snap-type:y proximity; scroll-padding-top:var(--hd); }
+body { background:#070a22; color:var(--cream); font-family:'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif; font-weight:700; line-height:1.85; letter-spacing:.04em; overflow-x:clip; -webkit-text-size-adjust:100%; }
+ul, ol { list-style:none; } img { max-width:100%; } a { color:inherit; }
+.nb { display:inline-block; } em { font-style:normal; color:var(--gold); }
+
+/* ヘッダーと、ページを切り替えるタブ（会社 / インターン） */
+.top { position:fixed; z-index:20; top:0; left:0; right:0; height:var(--hd); display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 10px; background:rgba(7,10,34,.94); border-bottom:1.5px solid var(--line); }
+.top a.logo { display:flex; align-items:center; text-decoration:none; } .top a.logo img { height:38px; width:auto; padding:3px 6px; border-radius:8px; background:#fff; }
+.tabs2 { display:flex; gap:6px; }
+.tabs2 a { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:4px 12px; border-radius:12px; background:var(--sub); color:#fff; font-size:16px; line-height:1.4; text-decoration:none; white-space:nowrap; box-shadow:0 4px 0 var(--sub-d); transition:transform .12s, box-shadow .12s; }
+.tabs2 a:active { transform:translateY(3px); box-shadow:0 1px 0 var(--sub-d); }
+.tabs2 a.on { background:var(--gold); color:#33230a; box-shadow:none; transform:translateY(3px); cursor:default; }
+
+/* 押せるもの: 色つき・下に影。押すと沈む */
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:54px; padding:8px 24px; border:0; border-radius:14px; background:linear-gradient(115deg,#ffbd70,#ff9148); color:#321805; font:inherit; font-size:19px; line-height:1.4; text-decoration:none; white-space:nowrap; cursor:pointer; box-shadow:0 5px 0 var(--main-d); transition:transform .12s, box-shadow .12s, filter .2s; }
+.btn:hover { filter:brightness(1.07); } .btn:active { transform:translateY(4px); box-shadow:0 1px 0 var(--main-d); }
+.btn.blue { background:var(--sub); color:#fff; box-shadow:0 5px 0 var(--sub-d); } .btn.blue:active { box-shadow:0 1px 0 var(--sub-d); }
+.btn.green { background:var(--green); color:#fff; box-shadow:0 5px 0 var(--green-d); } .btn.green:active { box-shadow:0 1px 0 var(--green-d); }
+.btn.s { min-height:46px; font-size:17px; padding:6px 18px; }
+.btn[hidden] { display:none; }
+
+/* 1 場面 = 1 画面 */
+.sc { position:relative; min-height:100svh; padding:calc(var(--hd) + 14px) 16px 20px; display:grid; place-items:center; scroll-snap-align:start; overflow:hidden; }
+.sc .in { position:relative; z-index:2; width:min(100%,560px); display:grid; justify-items:center; gap:12px; text-align:center; }
+.sc:nth-of-type(even) { background:linear-gradient(180deg,#0b1034,#101a4c); } .sc:nth-of-type(odd):not(.hero) { background:linear-gradient(180deg,#101a4c,#0b1034); }
+.eyebrow { display:flex; align-items:center; gap:8px; font-size:15px; line-height:1.6; letter-spacing:.1em; color:var(--gold); }
+h1, h2 { font-weight:900; line-height:1.45; letter-spacing:.05em; color:#fff; }
+h1 { font-size:clamp(25px,7.2vw,40px); text-shadow:0 3px 0 rgba(20,10,60,.55); } h2 { font-size:clamp(26px,7.6vw,42px); }
+.fact { display:flex; align-items:center; justify-content:center; gap:8px; font-size:18px; line-height:1.6; white-space:nowrap; } .fact > i { color:var(--gold); } .fact b { font-size:24px; color:var(--gold); margin-inline:2px; }
+.cue { position:absolute; z-index:3; left:50%; bottom:10px; width:44px; height:44px; margin-left:-22px; display:grid; place-items:center; color:#fff; font-size:20px; text-decoration:none; animation:bob 1.4s ease-in-out infinite; } @keyframes bob { 50% { transform:translateY(6px); } }
+
+/* 適性チェックの場面: 16bit ゲームの夕空と地面。キャラが歩く */
+.hero { background:linear-gradient(180deg,#2c3c96 0%,#6a5aa0 46%,#f8b090 78%,#f8b090 100%); padding-bottom:230px; }
+.sky .cl { position:absolute; top:var(--y); left:0; width:96px; height:30px; background:#fff8ea; opacity:.4; clip-path:polygon(18% 40%,18% 20%,36% 20%,36% 0,70% 0,70% 20%,86% 20%,86% 40%,100% 40%,100% 100%,0 100%,0 40%); animation:drift var(--d) linear infinite; }
+.sky .a { --y:calc(var(--hd) + 14px); --d:46s; } .sky .b { --y:22%; --d:70s; animation-delay:-30s; transform:scale(.7); } .sky .c { --y:34%; --d:58s; animation-delay:-44s; }
+@keyframes drift { from { translate:-120px 0; } to { translate:110vw 0; } }
+.ground { position:absolute; z-index:1; left:0; right:0; bottom:0; height:112px; background:linear-gradient(#58b858 0 12px,#3a9048 12px 20px,transparent 20px), repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 4px,transparent 4px 32px), #8a5a30; image-rendering:pixelated; }
+.walk { position:absolute; bottom:102px; left:0; width:72px; height:96px; background:url(img/walk16.png) 0 var(--row) / 576px 480px; image-rendering:pixelated; animation:step .8s steps(8) infinite, cross var(--t) linear infinite; animation-delay:0s, var(--dl); }
+.walk.w1 { --row:0; --t:19s; --dl:-3s; } .walk.w2 { --row:-96px; --t:19s; --dl:-1.4s; } .walk.w3 { --row:-288px; --t:19s; --dl:0.2s; }
+@keyframes step { to { background-position-x:-576px; } } @keyframes cross { from { translate:-120px 0; } to { translate:105vw 0; } }
+
+/* ゲームのメッセージ窓。中の入力欄は白くへこませ、ボタンとは別の見た目にする */
+.win { position:relative; width:100%; min-height:272px; padding:14px 16px; display:grid; align-items:center; border:4px solid #fff; border-radius:10px; outline:4px solid #0c1030; background:#101650; font-family:'DotGothic16','Zen Maru Gothic',sans-serif; font-weight:400; }
+.win .st { display:none; justify-items:center; gap:12px; } .win[data-step="0"] .s0, .win[data-step="1"] .s1, .win[data-step="2"] .s2, .win[data-step="3"] .s3 { display:grid; animation:pop .25s both; } @keyframes pop { from { opacity:0; transform:translateY(8px); } }
+.win .btn { font-family:'Zen Maru Gothic',sans-serif; font-weight:700; }
+.win .q { font-size:19px; line-height:1.6; color:#cfe0ff; } .win .q b, .win .big b { color:var(--gold); font-weight:400; font-size:1.25em; }
+.win .big { font-size:clamp(22px,6.4vw,30px); line-height:1.5; color:#fff; } .win .note { font-size:17px; line-height:1.7; color:#cfe0ff; }
+.win .count { font-size:16px; color:var(--gold); }
+.timer { position:relative; width:100%; height:26px; border:3px solid #fff; background:#0c1030; } .timer span { position:absolute; inset:0; background:var(--gold); transform-origin:0 50%; transition:transform 1s linear; } .timer b { position:absolute; inset:0; display:grid; place-items:center; font-size:17px; line-height:1; font-weight:400; color:#fff; mix-blend-mode:difference; }
+.win label { display:grid; grid-template-columns:34px 1fr; align-items:center; gap:8px; width:100%; }
+.no { display:grid; place-items:center; width:32px; height:32px; background:var(--gold); color:#33230a; font-size:18px; line-height:1; font-weight:400; }
+.win input { width:100%; min-height:48px; padding:6px 12px; border:2px solid #0c1030; border-radius:8px; background:#fff; color:#1a1840; font:inherit; font-size:18px; letter-spacing:.03em; box-shadow:inset 0 3px 5px rgba(0,0,0,.28); }
+.win input:focus { outline:3px solid var(--gold); outline-offset:1px; }
+.win .two { display:grid; gap:14px; width:100%; } .win .two .btn { width:100%; white-space:normal; font-size:18px; }
+.stars { display:flex; gap:10px; font-size:34px; color:#39437e; } .stars .on { color:var(--gold); animation:star .4s cubic-bezier(.2,1.8,.4,1) both; } .stars .on:nth-child(2) { animation-delay:.15s; } .stars .on:nth-child(3) { animation-delay:.3s; } @keyframes star { from { transform:scale(0) rotate(-40deg); } }
+
+/* つくるもの: 本物の画面を 4 枚 */
+.shots { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; width:100%; } .shots li { display:grid; justify-items:center; gap:6px; }
+.shots img { display:block; width:100%; aspect-ratio:3/4.4; object-fit:cover; object-position:top; border-radius:10px; box-shadow:0 0 0 2.5px var(--gold), 0 10px 20px rgba(0,0,0,.5); } .shots li:nth-child(odd) img { transform:rotate(-2deg); } .shots li:nth-child(even) img { transform:rotate(2deg); }
+.shots p { display:flex; align-items:center; gap:6px; font-size:16px; line-height:1.5; white-space:nowrap; } .shots p i { color:var(--gold); }
+@media (max-width:620px) { .shots { grid-template-columns:repeat(2,1fr); gap:10px 14px; width:min(100%,330px); } .shots img { aspect-ratio:3/3.1; } }
+
+/* つくりかた: 聞く→動かす→直す の輪と、レベル 4 段 */
+.loop3 { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; width:100%; } .loop3 li { position:relative; display:grid; justify-items:center; gap:2px; }
+.loop3 li > i { display:grid; place-items:center; width:62px; height:62px; border-radius:50%; background:#1c2a78; color:var(--gold); font-size:26px; } .loop3 b { font-size:20px; line-height:1.5; color:#fff; } .loop3 span { font-size:15px; line-height:1.5; color:#cfd8f6; }
+.loop3 li + li::before { content:""; position:absolute; left:-15px; top:24px; width:10px; height:10px; border-top:3px solid var(--gold); border-right:3px solid var(--gold); transform:rotate(45deg); }
+.lv { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; width:100%; margin-top:4px; } .lv li { display:grid; justify-items:center; gap:0; } .lv img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:10px; } .lv b { font-family:'DotGothic16',sans-serif; font-weight:400; font-size:16px; line-height:1.5; color:var(--gold); } .lv span { font-size:16px; line-height:1.4; color:#fff; }
+
+/* 先輩: 写真 3 枚を重ねる */
+.pics { position:relative; width:min(100%,430px); aspect-ratio:1.5; } .pics img { position:absolute; width:58%; aspect-ratio:4/3; object-fit:cover; border:4px solid #fff; border-radius:8px; box-shadow:0 10px 20px rgba(0,0,0,.5); }
+.pics .a { left:0; top:0; transform:rotate(-5deg); } .pics .b { right:0; top:8%; transform:rotate(4deg); } .pics .c { left:21%; bottom:0; transform:rotate(-1deg); z-index:1; }
+.paths { display:grid; grid-template-columns:1fr 1fr; gap:4px 22px; text-align:left; } .paths li { display:flex; align-items:center; gap:8px; font-size:17px; line-height:1.7; white-space:nowrap; } .paths i { width:22px; text-align:center; color:var(--gold); }
+
+/* 話す */
+.crew { width:min(92%,430px); height:auto; filter:drop-shadow(0 10px 16px rgba(0,0,0,.4)); }
+.btns { display:grid; gap:14px; width:min(100%,340px); } .btns .btn { width:100%; }
+.foot { font-size:15px; line-height:1.7; color:#b9c4ea; }
+
+@media (min-width:900px) { html { font-size:20px; } .sc .in { width:min(100%,820px); gap:18px; } .win { width:min(100%,600px); min-height:300px; } h1 { font-size:46px; } h2 { font-size:48px; } .shots { gap:18px; } .loop3 { width:min(100%,560px); } .lv { width:min(100%,640px); gap:14px; } .pics { width:520px; } .walk { width:108px; height:144px; background-size:864px 720px; } .walk.w2 { --row:-144px; } .walk.w3 { --row:-432px; } @keyframes step { to { background-position-x:-864px; } } }
+@media (max-height:700px) { .win { min-height:270px; } h1 { font-size:clamp(22px,6.4vw,34px); } .sc { padding-top:calc(var(--hd) + 8px); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } .walk, .sky .cl, .cue, .stars .on { animation:none; } .walk.w1 { translate:8vw 0; } .walk.w2 { translate:38vw 0; } .walk.w3 { translate:68vw 0; } }
+
+.hero .in { gap:10px; }
+@media (min-height:900px) { .hero { padding-bottom:260px; } }

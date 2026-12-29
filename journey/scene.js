@@ -6,10 +6,14 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { toonify } from './toon.js';
+import buildKata from './scenes/kata.js';
+import buildWorks from './scenes/works.js';
+import buildDevzone from './scenes/devzone.js';
 
 // 場面の表: 空の色・地面の色・目印・登場キャラクター（who）とその動き（act）・立つ側（side）
 export const STAGES = [   // cam = その場面を出たあとの走り方（0 上から / 1 低く速く / 2 右へ回りこむ / 3 傾いて曲がる / 4 空から / 5 左から寄る）
-  { id: 'hero', sky: 0x070a22, ground: 0x10163a, kind: 'gate',      cam: 0, who: 'ai',       act: 'wave', side: -1 },
+  { id: 'hero', sky: 0x070a22, ground: 0x10163a, kind: 'gate',      cam: 3, who: 'ai',       act: 'wave', side: -1 },
   { id: 'services', sky: 0x161b52, ground: 0x1a2050, kind: 'islands',   cam: 1, who: 'ai',       act: 'wave', side: 1 },
   { id: 'kata', sky: 0x8a4a78, ground: 0x4a3a5a, kind: 'stairs',    cam: 3, who: 'suguru',   act: 'hop',  side: 1 },
   { id: 'auto', sky: 0xf09a62, ground: 0x7a5a48, kind: 'screen',    cam: 4, who: 'toshiya',  act: 'nod',  side: -1 },
@@ -49,6 +53,7 @@ export function createJourney(canvas, { onProgress } = {}) {
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
   catch (e) { return null; }
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+  renderer.localClippingEnabled = true;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(STAGES[0].sky, 40, 190);
@@ -259,17 +264,26 @@ const firG = [];
   const flowLine = (g, pts, closed = false, n = 6, sp = 0.07, c = 0xfff3b0, cones = 16) => { const cv3 = new THREE.CatmullRomCurve3(pts.map(V3), closed); put(g, new THREE.TubeGeometry(cv3, 100, 0.1, 6, closed), Gl(c)); put(g, new THREE.TubeGeometry(cv3, 100, 0.34, 6, closed), Ad(c, 0.2));
     for (let k = closed ? 0 : 1; k < cones; k++) { const t = k / cones, p = cv3.getPointAt(t), m = put(g, cone(0.36, 0.95, 8), Gl(0xffe27a), p.x, p.y, p.z); m.quaternion.setFromUnitVectors(UP, cv3.getTangentAt(t)); }
     for (let k = 0; k < n; k++) anim(glow(g, 0, 0, 0, 2.6, 0xffffff, 0.95), { along: cv3, sp, ph: k / n / sp }); return cv3; };
-  const build = {
+  const ticks = [];   // 場面ごとの毎フレームの処理（その場面が見えている間だけ呼ぶ）
+  const kit = { setStepCtl(f) { stepCtl = f; }, onFrame(g, f) { ticks.push([g, f]); }, renderer }; let build = null;
+  build = {
     gate(g) { // ロゴの「2台のモニター」が門になっている。基板の台座と、光る柱の並木
       put(g, rbox(26, 0.8, 12, 0.2), M(0xffffff, { tex: ['circuit', 4, 2], lit: 0.55, roughness: 0.5 }), 0, 0.2, -1).position.x = 0;
-      for (const s of [-1, 1]) {
-        monitor(g, s * 7.6, 8, 0, 7.2, 5.4, s < 0 ? 0xff8a3c : 0x39d0ff);
-        putSign(g, s < 0 ? 'if' : '塾', s * 7.6, 8, 0.5, { h: 3.6, color: '#0b1030', glow: '' });
-        put(g, rbox(4.6, 0.25, 1.6, 0.1), DARK, s * 7.6, 0.85, 2.6, [0.12, 0, 0]);
+      // 本物のロゴ（「IF」と「塾」の2台のモニター）をそのまま立体にして、道をまたぐ門にする。下をくぐって走る
+      { const L = new THREE.Group(), u = 8.6 / 501, BK = M(0x121216, { roughness: 0.35, metalness: 0.3 }), CIR = M(0xffffff, { tex: ['circuit', 1, 3], lit: 0.7, roughness: 0.4 }); L.position.set(0, 10.6, 0); g.add(L);
+        for (const s of [-1, 1]) { const x = s * 261 * u;
+          put(L, rbox(501 * u, 345 * u, 1.1, 0.34), BK, x, 318.5 * u, 0);
+          for (const f of [1, -1]) put(L, new THREE.PlaneGeometry(396 * u, 262 * u), new THREE.MeshBasicMaterial({ map: I((s * f < 0) ? 'logo_if.webp' : 'logo_juku.webp'), toneMapped: false }), x, 318.5 * u, f * 0.56, [0, f < 0 ? Math.PI : 0, 0]);
+          put(L, rbox(68 * u, 84 * u, 0.7, 0.1), BK, x, 106 * u, 0); put(L, rbox(50 * u, 11 * u, 0.1, 0.04), Gl(0xffffff), x, 75 * u, 0.62);
+          put(L, rbox(448 * u, 74 * u, 1.3, 0.3), BK, x, 37 * u, 0); put(L, ball(0.11, 8), Gl(0xff7a00), x + 190 * u, 37 * u, 0.66);
+          glow(g, x, 10.6 + 318.5 * u, 1.2, 16, s < 0 ? 0xff9a4a : 0xbfe6ff, 0.22);
+          // 門の柱（基板の質感）と、ロゴをのせる梁
+          put(g, rbox(1.7, 10.2, 1.7, 0.2), CIR, s * 8.6, 5.1, 0); put(g, rbox(2.3, 0.5, 2.3, 0.1), Gl(s < 0 ? 0xff9a4a : 0x7fe3ff), s * 8.6, 0.55, 0); put(g, rbox(2.1, 0.4, 2.1, 0.1), Gl(s < 0 ? 0xff9a4a : 0x7fe3ff), s * 8.6, 10.0, 0);
         for (let i = 0; i < (s > 0 ? 3 : 6); i++) { const z = -12 - i * 9, h = 7 + (i % 3) * 3;   /* 右の列は、道が右へ曲がる手前まで（柱が道に立たないように） */ put(g, rbox(1.5, h, 1.5, 0.2), M(0xffffff, { tex: ['circuit', 1, 3], lit: 0.7, roughness: 0.4 }), s * (13 + (i % 2) * 5), h / 2, z); put(g, rbox(1.8, 0.4, 1.8, 0.1), Gl(s < 0 ? 0xff9a4a : 0x7fe3ff), s * (13 + (i % 2) * 5), h + 0.2, z); }
       }
-      putSign(g, '(   )', 0, 8, 0.3, { h: 6.4, color: '#ffffff', glow: '#ffb24a' });
+        put(g, rbox(19.6, 0.5, 2.4, 0.15), M(0xffffff, { tex: ['circuit', 6, 1], lit: 0.6, roughness: 0.45 }), 0, 10.35, 0); put(g, rbox(19.8, 0.12, 2.5, 0.05), Gl(0x7fe3ff), 0, 10.05, 0); }
       for (let i = 0; i < 14; i++) anim(putSign(g, ['{ }', '< >', '0 1', '( )', '=>', '+ +'][i % 6], (rnd() - 0.5) * 44, 3 + rnd() * 16, -8 - rnd() * 40, { h: 1.6 + rnd() * 1.6, color: '#bfeaff', font: '700 190px ui-monospace, Menlo, monospace' }), { bob: 1.2 });
+      buildDevzone(g, kit);
     },
     podium(g) { // 数字と受賞歴・メディア出演: 赤じゅうたんの両わきに、月桂冠つきのトロフィー・メダル・賞状・テレビカメラ・マイクとラジオ・新聞の束。奥に 48・20・55 の柱
       const silver = M(0xf4f8ff, { roughness: 0.25, metalness: 0.8, emissive: 0x6a7a9a, emissiveIntensity: 0.5 }), bronze = M(0xe09a5a, { roughness: 0.3, metalness: 0.75, emissive: 0x7a3a10, emissiveIntensity: 0.5 }), dkw = WOOD(1, 1, 0x4a2c1c), leafG = ball(0.3, 8); leafG.scale(0.42, 1.25, 0.18);
@@ -350,70 +364,7 @@ const firG = [];
         for (const s of [-1, 1]) rod(d, jt, [s * 0.4, -0.25, 0], [s * 0.55, -0.95, 0], 0.04); put(d, rbox(1.3, 1, 0.3, 0.14), M(c, { roughness: 0.4 }), 0, -1.45, 0); g.add(d); anim(d, { bob: 1.2, sway: 0.5 }); });
       for (let i = 0; i < 9; i++) anim(put(g, rbox(0.8, 0.8, 0.8, 0.15), M([0xff8a3c, 0x39d0ff, 0xffe27a][i % 3], { roughness: 0.3, metalness: 0.3 }), -6 - rnd() * 22, 6 + rnd() * 16, -16 - rnd() * 18), { spin: 0.6, bob: 0.9 });
     },
-    stairs(g) { // 相談から、時間が生まれるまで: 手前から奥へ7つの場所が左右交互にならび、光の線と矢じりでつながる（1 相談 2 つくる 3 業務の棚卸し 4 つなげる業務を選ぶ 5 つなぎ方を設計 6 全部つなげる 7 余白の時間）。今の段は光の柱で示す
-      const P = [[7.4, 10, 3.2, 0.5, 0x7fe3ff], [-9.8, 4.5, 4.2, 1.2, 0xff9a4a], [9.6, -1.5, 3.6, 2, 0xffd24a], [-10.2, -7.5, 3.6, 2.9, 0xb08cff], [10.6, -13.5, 3.7, 3.8, 0x39d0ff], [-10.8, -20, 4.2, 4.8, 0x6ad36a], [11.8, -27.5, 4.8, 5.9, 0xff7aa8]];
-      const IMG = ['flow_1.webp', 'flow_2.webp', 'flow_n3.webp', 'flow_n4.webp', 'flow_n5.webp', 'flow_3.webp', 'flow_4.webp'], hls = [];
-      const at = (k) => { const [x, z, r, h, c] = P[k]; dais(g, x, z, r, h, c); const o = new THREE.Group(); o.position.set(x, h + 0.11, z); g.add(o);
-        putSign(g, String(k + 1), x + (x < 0 ? r * 0.72 : -r * 0.72), h + 1.1, z + r * 0.72, { h: 1.1, color: '#ffffff', glow: '', bg: '#' + c.toString(16).padStart(6, '0') + 'ee', font: '900 190px ui-monospace, Menlo, monospace' });
-        if (IMG[k]) { const ry = x < 0 ? 0.5 : -0.5, bx = x < 0 ? -r * 0.55 : r * 0.55, B = new THREE.Group(); B.position.set(bx, 0, -r * 0.72); B.rotation.y = ry; for (const s of [-1, 1]) put(B, cyl(0.07, 0.09, 4.2, 8), WOOD(1, 2, 0x8a5a34), s * 1.5, 2.1, -0.08); put(B, rbox(3.3, 2.3, 0.16, 0.06), WOOD(2, 1, 0x9a6a3c), 0, 3.2, 0); pic(B, IMG[k], 3, 2, 0, 3.2, 0.09); put(B, rbox(3.7, 0.12, 0.44, 0.04), TILE(3, 1), 0, 4.44, 0); o.add(B); }
-        // 今の段のしるし: 光の柱と大きな輪（スクロールに合わせて出す）
-        const hl = new THREE.Group(); hl.position.set(x, h, z); hl.visible = false; pillar(hl, 0, 0.1, 0, r * 0.98, 16, c, 0.2, r * 1.25); put(hl, torus(r * 1.08, 0.2, Math.PI * 2, 40), Gl(0xffffff), 0, 0.2, 0, [Math.PI / 2, 0, 0]); glow(hl, 0, 3, 0, r * 4, c, 0.28); g.add(hl); anim(hl, {}); hls.push(hl);
-        return o; };
-      stepCtl = (k) => { hls.forEach((h, i) => { h.visible = i === k; }); };
-      // 1 相談（話を聞く）: 丸テーブル・いす2脚・湯のみと急須・メモとえんぴつ・日よけの傘・ふきだし
-      { const o = at(0), wd = WOOD(1, 1, 0x8a5a34), top = WOOD(2, 2, 0xd8a868);
-        put(o, lathe([[0.01, 0], [0.6, 0], [0.54, 0.1], [0.13, 0.22], [0.11, 1.2], [0.34, 1.3]], 16), wd); put(o, cyl(1.15, 1.15, 0.1, 28), top, 0, 1.35, 0); put(o, torus(1.15, 0.05, Math.PI * 2, 28), wd, 0, 1.35, 0, [Math.PI / 2, 0, 0]);
-        for (const s of [-1, 1]) { const c = new THREE.Group(); c.position.set(s * 1.85, 0, 0.2); c.rotation.y = s * -Math.PI / 2 + s * 0.2; put(c, rbox(0.9, 0.1, 0.9, 0.04), top, 0, 0.85, 0); put(c, rbox(0.8, 0.12, 0.8, 0.05), M(s < 0 ? 0xff8a3c : 0x39a0e0, { tex: ['cloth', 1, 1], roughness: 0.9 }), 0, 0.95, 0); for (const a of [-1, 1]) for (const b of [-1, 1]) rod(c, wd, [a * 0.38, 0, b * 0.38], [a * 0.36, b < 0 ? 2 : 0.82, b * 0.36 - (b < 0 ? 0.12 : 0)], 0.05); for (let k = 0; k < 3; k++) put(c, rbox(0.8, 0.16, 0.06, 0.02), wd, 0, 1.3 + k * 0.3, -0.45 - k * 0.02); o.add(c); }
-        const cup = lathe([[0.01, 0], [0.13, 0], [0.17, 0.3], [0.15, 0.3]], 12); for (const s of [-1, 1]) { put(o, cup, M(0x4a7a9a, { roughness: 0.4, side: THREE.DoubleSide }), s * 0.62, 1.41, 0.3); put(o, cyl(0.14, 0.14, 0.02, 12), M(0x8ab84a, { roughness: 0.2 }), s * 0.62, 1.66, 0.3); put(o, cyl(0.2, 0.2, 0.03, 12), wd, s * 0.62, 1.405, 0.3); }
-        put(o, ball(0.26, 14), M(0x7a4a2a, { roughness: 0.4 }), 0, 1.6, -0.45).scale.y = 0.8; put(o, cyl(0.1, 0.12, 0.06, 10), M(0x5a3418, { roughness: 0.4 }), 0, 1.82, -0.45); put(o, ball(0.05, 6), GOLDE, 0, 1.88, -0.45); rod(o, M(0x7a4a2a, { roughness: 0.4 }), [0.2, 1.62, -0.45], [0.46, 1.76, -0.45], 0.04, 0.03); rod(o, M(0x5a3418, { roughness: 0.4 }), [0, 1.62, -0.25], [0, 1.72, 0.04], 0.035);
-        put(o, rbox(0.5, 0.03, 0.66, 0.01), M(0xffe27a, { tex: ['paper', 1, 1] }), 0.1, 1.42, 0.72, [0, 0.3, 0]); for (let k = 0; k < 3; k++) put(o, box(0.32, 0.012, 0.03), INK, 0.1, 1.44, 0.56 + k * 0.14, [0, 0.3, 0]); rod(o, M(0xffb21a, { roughness: 0.5 }), [0.5, 1.44, 0.5], [0.72, 1.44, 0.98], 0.03); put(o, cone(0.03, 0.08, 6), INK, 0.74, 1.44, 1.02, [Math.PI / 2, 0, -0.4]);
-        rod(o, wd, [0, 1.4, 0], [0, 4.7, 0], 0.06); put(o, new THREE.ConeGeometry(2.7, 0.9, 16, 1, true), M(0xd8341f, { tex: ['cloth', 6, 1], roughness: 0.9, side: THREE.DoubleSide }), 0, 4.5, 0); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; rod(o, wd, [0, 4.1, 0], [Math.cos(a) * 2.6, 4.08, Math.sin(a) * 2.6], 0.025); } put(o, ball(0.1, 8), GOLDE, 0, 4.98, 0);
-        [[-2, 5.9, 0.6, 0xffffff], [1.6, 6.6, -0.4, 0xffe2c0]].forEach(([x, y, z, c], k) => { const b = new THREE.Group(); b.position.set(x, y, z); put(b, rbox(1.7, 1.1, 0.24, 0.5), M(c, { roughness: 0.6 })); put(b, cone(0.22, 0.5, 4), M(c, { roughness: 0.6 }), k ? -0.4 : 0.4, -0.7, 0, [0, 0, Math.PI + (k ? -0.4 : 0.4)]); for (let j = -1; j <= 1; j++) put(b, ball(0.12, 8), M(k ? 0xff8a3c : 0x39a0e0, { roughness: 0.5 }), j * 0.4, 0, 0.14); o.add(b); anim(b, { bob: 0.4 }); }); }
-      // 2 つくる: スマホを人とAIのロボットが組み立てる（「つくり方」の場面をそのまま小さくして置く）
-      { const o = at(1), sub = new THREE.Group(); sub.position.set(0.2, 0, 1.9); sub.scale.setScalar(0.27); o.add(sub); build.brackets(sub); }
-      // 3 業務の棚卸し: 今やっている仕事を全部書き出す。ふせんで埋まった大きなボード・書類の山・クリップボード・虫めがね
-      { const o = at(2), wd = WOOD(1, 2, 0x8a5a34), cols = [0xffe27a, 0xff9ab8, 0x9ae0ff, 0xb8f09a, 0xffc48a];
-        const B = new THREE.Group(); B.position.set(0.3, 0, -1.5); B.rotation.y = -0.35; o.add(B); for (const s of [-1, 1]) { rod(B, wd, [s * 2.3, 0, 0.5], [s * 2.3, 5, -0.1], 0.09); rod(B, wd, [s * 2.3, 0, -0.9], [s * 2.3, 3.4, -0.02], 0.07); } put(B, rbox(5, 3.5, 0.16, 0.06), M(0xf4f0e6, { roughness: 0.9 }), 0, 3.3, 0.1, [-0.12, 0, 0]); put(B, rbox(5.2, 0.16, 0.3, 0.04), wd, 0, 1.5, 0.36); put(B, rbox(5.2, 0.14, 0.24, 0.04), wd, 0, 5.08, -0.1);
-        const notes = cols.map(() => []); for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) { if ((r * 3 + c * 5) % 11 === 0) continue; notes[(r * 2 + c * 3) % 5].push([-2.05 + c * 0.585, 4.55 - r * 0.6, 0.06 + r * 0.073, -0.12, 0, ((r + c * 7) % 5 - 2) * 0.05]); } notes.forEach((l, k) => scatter(B, box(0.46, 0.46, 0.03), M(cols[k], { roughness: 0.8, emissive: cols[k], emissiveIntensity: 0.12 }), l));
-        [[-1.9, 0.9, 9], [-1.2, 1.3, 6], [-2.3, 1.7, 4]].forEach(([x, z, n], k) => { for (let j = 0; j < n; j++) put(o, rbox(0.9, 0.09, 1.2, 0.02), M(j % 3 ? 0xffffff : cols[(j + k) % 5], { tex: ['paper', 1, 1], roughness: 0.9 }), x + ((j * 7) % 5 - 2) * 0.03, 0.05 + j * 0.09, z, [0, k * 0.4 + ((j * 3) % 5 - 2) * 0.06, 0]); });
-        { const c = new THREE.Group(); c.position.set(1.6, 0.9, 1.5); c.rotation.set(-0.9, 0.5, 0); put(c, rbox(1.3, 1.8, 0.08, 0.06), WOOD(1, 1, 0xb8864a)); put(c, rbox(1.1, 1.5, 0.03, 0.02), WHITE, 0, -0.06, 0.05); put(c, rbox(0.5, 0.2, 0.1, 0.04), STEEL, 0, 0.84, 0.06); for (let j = 0; j < 5; j++) { put(c, box(0.14, 0.14, 0.02), Gl(j < 3 ? 0x06c755 : 0xc8d4ea), -0.38, 0.5 - j * 0.26, 0.075); put(c, box(0.62, 0.05, 0.02), INK, 0.08, 0.5 - j * 0.26, 0.075); } o.add(c); rod(o, WOOD(1, 1, 0x8a5a34), [1.6, 0, 1.9], [1.6, 0.9, 1.5], 0.05); }
-        { const m = new THREE.Group(); m.position.set(-0.4, 2.9, 0.9); m.rotation.set(0, -0.3, 0.5); put(m, torus(0.62, 0.09, Math.PI * 2, 24), GOLDE); put(m, cyl(0.6, 0.6, 0.04, 24), M(0xcfe8ff, { roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.4 }), 0, 0, 0, [Math.PI / 2, 0, 0]); rod(m, wd, [0, -0.66, 0], [0, -1.6, 0], 0.1, 0.08); o.add(m); anim(m, { bob: 0.5 }); } }
-      // 4 つなげる業務を選ぶ: 棚にならんだ仕事の箱のうち、つなげる3つだけが光って持ち上がる。上からつかむ手（アーム）
-      { const o = at(3), wd = WOOD(2, 1, 0x9a6a3c), cols = [0x8a93b0, 0x6ad36a, 0x8a93b0, 0x8a93b0, 0xffb24a, 0x8a93b0, 0x39d0ff, 0x8a93b0];
-        const S = new THREE.Group(); S.position.set(0, 0, -0.6); S.rotation.y = 0.35; o.add(S); for (let r = 0; r < 2; r++) { put(S, rbox(5.4, 0.16, 1.3, 0.04), wd, 0, 1.1 + r * 1.75, 0); } for (const s of [-1, 1]) put(S, rbox(0.18, 3.2, 1.3, 0.04), wd, s * 2.7, 1.6, 0); put(S, rbox(5.5, 0.14, 1.4, 0.04), wd, 0, 3.26, 0);
-        cols.forEach((c, k) => { const pick = c !== 0x8a93b0, x = -1.95 + (k % 4) * 1.3, y = 1.62 + Math.floor(k / 4) * 1.75, b = new THREE.Group(); b.position.set(x, y + (pick ? 0.5 : 0), pick ? 0.5 : 0); put(b, rbox(0.95, 0.85, 0.95, 0.08), M(pick ? c : 0xb8bcc8, { tex: ['paper', 1, 1], roughness: 0.8, ...(pick ? { emissive: c, emissiveIntensity: 0.35 } : {}) })); put(b, box(0.97, 0.16, 0.97), M(pick ? 0xffffff : 0x9aa0b0, { roughness: 0.5 }), 0, 0.1, 0); if (pick) { put(b, cyl(0.26, 0.26, 0.05, 16), Gl(0xffffff), 0, 0, 0.5, [Math.PI / 2, 0, 0]); put(b, torus(0.3, 0.05, Math.PI * 2, 16), GOLDE, 0, 0, 0.5); } S.add(b); if (pick) { anim(b, { bob: 0.35 }); glow(S, x, y + 0.5, 0.6, 2.6, c, 0.6); } });
-        { const a = new THREE.Group(); a.position.set(-0.65, 5.9, -0.1); rod(a, STEEL, [0, 0, 0], [0, 2.4, 0], 0.09); put(a, rbox(0.7, 0.3, 0.5, 0.06), M(0xffb21a, { roughness: 0.4, metalness: 0.4 }), 0, 0, 0); for (const d of [-1, 1]) { rod(a, STEEL, [d * 0.3, -0.1, 0], [d * 0.62, -0.6, 0], 0.06); rod(a, STEEL, [d * 0.62, -0.6, 0], [d * 0.45, -1.1, 0], 0.05); } S.add(a); anim(a, { bob: 0.35 }); }
-        for (let k = 0; k < 3; k++) put(o, starG(0.22, 0.06), Gl(0xfff3b0), -1.6 + k * 1.7, 5.2 + (k % 2) * 0.6, 0.9); }
-      // 5 どうつなぐか設計する: 製図台の青い設計図・定規・コンパス・えんぴつ。図の上に、点と線の模型が浮かぶ
-      { const o = at(4), wd = WOOD(1, 2, 0x8a5a34), bpT = cv(256, 192, (x) => { x.fillStyle = '#1f4fa8'; x.fillRect(0, 0, 256, 192); x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 1; for (let i = 0; i < 256; i += 16) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 192); x.stroke(); } for (let i = 0; i < 192; i += 16) { x.beginPath(); x.moveTo(0, i); x.lineTo(256, i); x.stroke(); }
-          const n = [[40, 50], [40, 140], [128, 96], [216, 50], [216, 140]]; x.strokeStyle = '#ffffff'; x.lineWidth = 3; [[0, 2], [1, 2], [2, 3], [2, 4]].forEach(([a, b]) => { x.beginPath(); x.moveTo(...n[a]); x.lineTo(...n[b]); x.stroke(); }); n.forEach(([px, py], i) => { x.fillStyle = '#1f4fa8'; x.beginPath(); i === 2 ? x.arc(px, py, 22, 0, 7) : x.rect(px - 22, py - 16, 44, 32); x.fill(); x.stroke(); }); });
-        for (const s of [-1, 1]) { rod(o, wd, [s * 1.9, 0, 0.9], [s * 1.9, 1.5, 0.5], 0.09); rod(o, wd, [s * 1.9, 0, -1], [s * 1.9, 2.5, -0.6], 0.09); rod(o, wd, [s * 1.9, 0.4, 0.8], [s * 1.9, 0.4, -0.9], 0.06); } const T = new THREE.Group(); T.position.set(0, 2.05, -0.05); T.rotation.x = -0.72; o.add(T); put(T, rbox(4.4, 0.14, 3.1, 0.05), WOOD(2, 2, 0xd8b98a)); put(T, new THREE.PlaneGeometry(3.9, 2.7), new THREE.MeshBasicMaterial({ map: bpT, toneMapped: false }), 0, 0.08, 0, [-Math.PI / 2, 0, 0]); put(T, rbox(4.5, 0.2, 0.16, 0.04), wd, 0, 0.1, 1.58);
-        put(T, rbox(2.6, 0.04, 0.2, 0.01), M(0xffe27a, { roughness: 0.4 }), -0.4, 0.12, 1.1, [0, 0.2, 0]); { const c = new THREE.Group(); c.position.set(1.3, 0.1, 0.5); for (const d of [-1, 1]) rod(c, STEEL, [0, 1.1, 0], [d * 0.34, 0, 0], 0.035, 0.015); put(c, ball(0.08, 8), GOLDE, 0, 1.12, 0); T.add(c); } rod(T, M(0xffb21a, { roughness: 0.5 }), [-1.6, 0.13, 0.3], [-1.1, 0.13, 0.9], 0.04);
-        // 浮かぶ模型: 4つの箱がまん中の球へつながる
-        { const N = new THREE.Group(); N.position.set(0, 5, -0.4); o.add(N); anim(N, { spinY: 0.5, bob: 0.4 }); const c4 = [0xff6b6b, 0x7fe3ff, 0xffb24a, 0x6ad36a]; put(N, ball(0.5, 14), GOLDE); [[-1.6, 0.7, 0.6], [1.6, 0.7, -0.6], [-1.3, -0.8, -1], [1.3, -0.8, 1]].forEach(([x, y, z], k) => { put(N, rbox(0.7, 0.7, 0.7, 0.1), M(c4[k], { roughness: 0.4, emissive: c4[k], emissiveIntensity: 0.3 }), x, y, z); rod(N, Gl(0xffffff), [0, 0, 0], [x, y, z], 0.03); }); glow(o, 0, 5, -0.4, 5, 0x7fe3ff, 0.4); } }
-      // 6 AIでできる所を全部つなげる: カレンダー・レジ・在庫の箱・手紙の4つが、光るケーブルでまん中の歯車につながる
-      { const o = at(5), hub = [0, 4.2, 0]; put(o, cyl(0.5, 0.7, 2.6, 12), DARK, 0, 1.3, 0); put(o, cyl(0.26, 0.26, 1.7, 10), STEEL, 0, 3.4, -0.3); rod(o, STEEL, [0, 4.2, -0.3], [0, 4.2, 0.1], 0.14); gear(o, 0, 4.2, 0.1, 1.15, 0xd9a441, 0.6, 12); gear(o, 1.75, 5.3, 0.1, 0.6, 0x9fb0c8, -1.15, 8); rod(o, STEEL, [1.75, 5.3, -0.3], [1.75, 5.3, 0.1], 0.09); beam(o, DARK, [0, 3.6, -0.3], [1.75, 5.3, -0.3], 0.2, 0.14); glow(o, 0, 4.2, 0.6, 5, 0xffd24a, 0.5);
-        const cols = [0xff6b6b, 0x7fe3ff, 0xffb24a, 0x6ad36a]; [[-2.5, 1.9], [2.5, 1.9], [-2.5, -1.7], [2.5, -1.7]].forEach(([x, z], k) => { const b = new THREE.Group(); b.position.set(x, 0, z); b.rotation.y = x < 0 ? 0.4 : -0.4; o.add(b); put(b, rbox(1.5, 1.2, 1.5, 0.1), PLAST(1, 1), 0, 0.6, 0); put(b, rbox(1.56, 0.14, 1.56, 0.05), M(cols[k], { roughness: 0.4, emissive: cols[k], emissiveIntensity: 0.3 }), 0, 1.2, 0);
-          if (k === 0) { const c = new THREE.Group(); c.position.set(0, 1.3, 0); c.rotation.x = -0.25; put(c, rbox(1.2, 1.3, 0.14, 0.06), WHITE, 0, 0.7, 0); put(c, rbox(1.2, 0.34, 0.16, 0.06), M(0xd8341f, { roughness: 0.5 }), 0, 1.2, 0); for (const s of [-1, 1]) put(c, torus(0.09, 0.03, Math.PI * 2, 10), STEEL, s * 0.34, 1.38, 0, [0, Math.PI / 2, 0]); const l = []; for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) l.push([-0.4 + q * 0.27, 0.86 - r * 0.27, 0.08]); scatter(c, box(0.2, 0.2, 0.03), M(0xc8d4ea, { roughness: 0.6 }), l); put(c, box(0.2, 0.2, 0.04), Gl(0x06c755), -0.13, 0.59, 0.085); put(c, box(0.2, 0.2, 0.04), Gl(0xff8a3c), 0.41, 0.86, 0.085); rod(c, WOOD(1, 1, 0x8a5a34), [0, 1, -0.06], [0, 0, -0.7], 0.04); b.add(c); }
-          if (k === 1) { put(b, rbox(1.1, 0.5, 0.9, 0.06), INK, 0, 1.52, 0); put(b, rbox(1, 0.1, 0.6, 0.03), M(0x3a4270, { roughness: 0.4 }), 0, 1.86, 0.16, [0.35, 0, 0]); const l = []; for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) l.push([-0.33 + q * 0.22, 1.9 - r * 0.062 + 0.04, 0.02 + r * 0.17, 0.35, 0, 0]); scatter(b, rbox(0.16, 0.06, 0.12, 0.02), WHITE, l); put(b, rbox(0.8, 0.34, 0.14, 0.04), INK, 0, 2.1, -0.34, [-0.2, 0, 0]); put(b, box(0.66, 0.2, 0.02), Gl(0x7df0a0), 0, 2.1, -0.26, [-0.2, 0, 0]); put(b, rbox(1, 0.22, 0.7, 0.04), M(0x3a4270, { roughness: 0.4 }), 0, 1.38, 0.62); scatter(b, cyl(0.12, 0.12, 0.04, 10), GOLDE, [[-0.3, 1.5, 0.75], [0, 1.5, 0.8], [0.28, 1.5, 0.72], [-0.1, 1.54, 0.74]]); put(b, box(0.3, 0.6, 0.01), M(0xffffff, { tex: ['paper', 1, 1], side: THREE.DoubleSide }), 0.3, 2.3, -0.1, [0.2, 0, 0]); }
-          if (k === 2) [[0, 1.6, 0, 0.9, 0.1], [0.1, 2.36, 0.05, 0.7, 0.5], [-0.9, 0.4, 1.1, 0.8, 0.3]].forEach(([bx, by, bz, s, r]) => { put(b, rbox(s, s * 0.8, s, 0.04), M(0xc9a070, { tex: ['paper', 1, 1], roughness: 1 }), bx, by, bz, [0, r, 0]); put(b, box(s * 0.2, s * 0.81, s + 0.02), M(0xe8d8b0, { roughness: 0.4 }), bx, by, bz, [0, r, 0]); });
-          if (k === 3) [[0, 1.75, 0.1, -0.5, 0.2], [0.2, 1.62, -0.25, -0.9, -0.3]].forEach(([ex, ey, ez, rx, ry]) => { const e = new THREE.Group(); e.position.set(ex, ey, ez); e.rotation.set(rx, ry, 0); put(e, rbox(1.2, 0.8, 0.06, 0.03), M(0xffffff, { tex: ['paper', 1, 1], roughness: 0.9 })); const f = new THREE.Shape(); f.moveTo(-0.6, 0.4); f.lineTo(0.6, 0.4); f.lineTo(0, -0.05); put(e, new THREE.ShapeGeometry(f), M(0xf0e2c0, { side: THREE.DoubleSide }), 0, 0, 0.04); put(e, cyl(0.12, 0.12, 0.04, 12), M(0xd8281f, { roughness: 0.4 }), 0, 0, 0.06, [Math.PI / 2, 0, 0]); b.add(e); });
-          const top = [x * 0.98, 1.3, z * 0.98], pts = [top, [x * 0.8, 2.6, z * 0.8], [x * 0.35, 3.7, z * 0.4], [hub[0], hub[1], hub[2] - 0.1]]; put(o, tube(pts, 0.07, 16, 5), Gl(cols[k])); const cv3 = new THREE.CatmullRomCurve3(pts.map(V3)); for (let j = 0; j < 2; j++) anim(glow(o, 0, 0, 0, 1.3, cols[k], 0.95), { along: cv3, sp: 0.5, ph: j + k * 0.5 }); }); }
-      // 7 余白の時間が生まれる: 大きな目ざまし時計と、羽のはえた小さな時計が飛び立つ
-      { const o = at(6), teal = M(0x2fa8a0, { roughness: 0.3, metalness: 0.5 }), face = (p, r) => { put(p, cyl(r, r, 0.06, 28), WHITE, 0, 0, 0.02, [Math.PI / 2, 0, 0]); put(p, torus(r, r * 0.09, Math.PI * 2, 28), GOLDE, 0, 0, 0.03); scatter(p, box(r * 0.06, r * 0.18, 0.02), INK, Array.from({ length: 12 }, (_, k) => [Math.sin(k * Math.PI / 6) * r * 0.8, Math.cos(k * Math.PI / 6) * r * 0.8, 0.06, 0, 0, -k * Math.PI / 6])); const h = new THREE.Group(); h.position.z = 0.08; put(h, rbox(r * 0.1, r * 0.75, 0.03, 0.02), INK, 0, r * 0.3, 0); p.add(h); anim(h, { spinZ: -1.6 }); put(p, rbox(r * 0.12, r * 0.5, 0.03, 0.02), M(0xd8341f, { roughness: 0.5 }), r * 0.16, r * 0.14, 0.07, [0, 0, -0.9]); put(p, cyl(r * 0.08, r * 0.08, 0.1, 10), GOLDE, 0, 0, 0.08, [Math.PI / 2, 0, 0]); };
-        const c = new THREE.Group(); c.position.set(0, 2.5, 0); c.rotation.y = 0.45; o.add(c); put(c, cyl(1.9, 1.9, 0.8, 32), teal, 0, 0, -0.4, [Math.PI / 2, 0, 0]); face(c, 1.75); for (const s of [-1, 1]) { rod(c, teal, [s * 0.9, -1.5, -0.4], [s * 1.5, -2.5, -0.4], 0.14, 0.1); put(c, ball(0.16, 8), teal, s * 1.5, -2.5, -0.4); put(c, new THREE.SphereGeometry(0.75, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), GOLDE, s * 1.15, 1.75, -0.4, [0, 0, s * -0.5]); rod(c, STEEL, [s * 0.9, 1.5, -0.4], [s * 1.1, 1.8, -0.4], 0.06); } rod(c, STEEL, [0, 1.9, -0.4], [0, 2.7, -0.4], 0.05); put(c, ball(0.2, 10), STEEL, 0, 2.75, -0.4); put(c, torus(0.5, 0.06, Math.PI, 12), STEEL, 0, 2.3, -0.4);
-        const wing = (s) => ext([[0, 0], [s * 0.5, 0.5], [s * 1.5, 0.75], [s * 1.25, 0.3], [s * 1.35, 0], [s * 0.95, -0.1], [s * 1, -0.3], [s * 0.5, -0.3]], 0.06); const wg = [wing(-1), wing(1)];
-        for (let k = 0; k < 4; k++) { const f = new THREE.Group(); put(f, cyl(0.62, 0.62, 0.3, 20), M([0xff8a3c, 0x39a0e0, 0xff7aa8, 0x6ad36a][k], { roughness: 0.35 }), 0, 0, -0.15, [Math.PI / 2, 0, 0]); face(f, 0.56); for (const s of [-1, 1]) anim(put(f, wg[s < 0 ? 0 : 1], WHITE, s * 0.55, 0.1, -0.15), { flapS: s, ph: k }); o.add(f); anim(f, { go: 0.11, a: [0.8, 4.4, 0], b: [14 + k * 2, 13 - k * 1.5, -9 + k], arc: 4, fade: 1.5, ph: k * 2.3 }); }
-        for (let k = 0; k < 6; k++) anim(put(o, starG(0.22, 0.06), Gl(0xfff3b0), -2.6 + rnd() * 5.2, 4.6 + rnd() * 3, -1 + rnd() * 2), { pulse: 1, spinY: 2 }); }
-      // 余白の時間でやりたかった事を: 時計の台のとなりの、花のある小さなお店と人
-      { const o = new THREE.Group(); o.position.set(19.5, 0, -19); o.rotation.y = -0.5; g.add(o); prop(o, 'Stall.glb', 0.2, 0, -0.6, 0.25, 5.2); [[-2.9, 1.4, 0xff7aa8], [-1.8, 2.2, 0xffd24a], [2.6, 1.6, 0xff5a5a], [3.3, 0.2, 0xb08cff], [-3.5, 0.1, 0xffffff]].forEach(([x, z, c], k) => flowers(o, x, 0, z, 1 + (k % 2) * 0.25, c));
-        const m = mii(o, 0.9, 2.6, { ry: -0.2, style: 'pony', hair: 0x5a3a22, shirt: 0xffffff, pants: 0x2f4a8a, wave: 1, s: 1.15 }); m.position.y = 0; put(m, cyl(0.24, 0.34, 0.6, 12), M(0x3f8f4a, { tex: ['cloth', 1, 1], roughness: 0.9 }), 0, 0.92, 0.06); pawn(o, -1.2, 0, 3, 0xff8a3c, 0.75); pawn(o, -2, 0, 2.5, 0x39a0e0, 0.55);
-        for (let k = 0; k < 5; k++) anim(put(o, heartG(0.36, 0.1), Gl([0xff7aa8, 0xffb2c8][k % 2]), -2 + k * 1.1, 6 + (k % 3) * 0.9, 0.5 - (k % 2)), { bob: 0.8, pulse: 1 }); prop(g, 'Sakura.glb', 20.5, 0, -30, 0.6, 12.5); glow(o, 0, 3, 1, 9, 0xffd0e0, 0.35); }
-      // ---- 7つをむすぶ光の線・矢じり・流れる光 ----
-      { const pts = []; P.forEach(([x, z, r, h], k) => { const top = [x * 0.7, h + 7.6, z]; if (k) { const q = P[k - 1], cross = q[0] * x < 0; pts.push([(q[0] * 0.7 + x * 0.7) / 2, Math.max(q[3], h) + (cross ? 12.5 : 9.6), (q[1] + z) / 2]); } pts.push(top); rod(g, Gl(P[k][4]), [x * 0.7, h + 5.4, z], top, 0.05); put(g, new THREE.OctahedronGeometry(0.5), Gl(P[k][4]), ...top); glow(g, ...top, 3.4, P[k][4], 0.8); });
-        flowLine(g, pts); }
-      for (let i = 0; i < 10; i++) glow(g, (rnd() - 0.5) * 36, 4 + rnd() * 16, -4 - rnd() * 28, 1, 0xfff3b0, 0.8);
-    },
+    stairs(g) { buildKata(g, kit); },
     islands(g) { // 浮島3つ = たのめること3つ。左: AI導入・アプリ開発の工房 / 奥: 社員のAI研修の教室 / 右: アシュラ（自分で作る道具）の発射台。吊り橋でつながり、いっしょに浮き沈みする
       const W = new THREE.Group(); g.add(W); anim(W, { bob: 0.5 });
       const ix = mobile ? 10.4 : 12.6, PA = [-ix, 7, mobile ? -11 : -5, 5.8], PB = [0, 13.6, -27, 6.6], PC = [ix, 7.6, mobile ? -13 : -7, 5.8];
@@ -622,14 +573,7 @@ const firG = [];
       [['kenta', mobile ? -2.7 : -3.6, 13.4, 0.35, 'hi'], ['torio', mobile ? -5.8 : -6.4, 10.4, 0.5, 'look'], ['akita', 3.6, 11, -0.4, 'hop'], ['kanto', 4.8, 4.6, -0.4, 'cheer'], ['komachi', -5.6, 2.4, 0.4, 'bow'], ['nagisa', 5.8, 1, -0.4, 'step'], ['tatsuko', -4.4, -1.8, 0.35, 'clap'], ['inaniwa', 4.4, -2.6, -0.35, 'point'], ['tanpo', -6.6, -5.4, 0.3, 'wave2'], ['hachiro', -4.8, -10, 0.25, 'stretch'], ['suginoou', -7.4, -15, 0.3, 'nod']].forEach(([n, x, z, ry, k]) => guest(g, `kz/${n}.glb`, x, z, ry, n === 'suginoou' ? 6.4 : n === 'hachiro' ? 4.8 : 3.9, k));
       for (let i = 0; i < 16; i++) anim(glow(g, (rnd() - 0.5) * 50, 1 + rnd() * 5, 22 - rnd() * 50, 0.9, 0xd8ff8a, 0.9), { bob: 1.4 });
     },
-    board(g) { // 実績: 屋根つきの掲示板に実際の画面、足もとに納品の箱。道が下をくぐれる高さにかける（カメラが板に当たらないように）
-      for (const s of [-1, 1]) { put(g, rbox(0.8, 17.4, 0.8, 0.1), WOOD(1, 5, 0xa87848), s * 8.2, 8.7, -12); put(g, rbox(1.4, 0.6, 1.4, 0.1), ROCK(), s * 8.2, 0.3, -12); }
-      put(g, rbox(17.6, 9, 0.6, 0.12), WOOD(4, 2, 0x9a6a3c), 0, 14, -12); put(g, rbox(16.2, 7.8, 0.2, 0.05), M(0xd9b98a, { tex: ['paper', 4, 2], roughness: 1 }), 0, 14, -11.62);
-      for (const s of [-1, 1]) put(g, rbox(10.4, 0.5, 3.2, 0.1), M(0xffffff, { tex: ['tile', 4, 1], roughness: 0.5 }), s * 4.7, 19.8, -12, [0, 0, s * -0.3]); put(g, rbox(1, 0.6, 3.4, 0.2), M(0x1a1a1e, { roughness: 0.5 }), 0, 21.3, -12);
-      ['wk_salon.webp', 'wk_shift.webp', 'wk_order.webp', 'wk_coach.webp', 'wk_care.webp', 'kitazuna-play-1.webp'].forEach((im, i) => { const x = -6.75 + i * 2.7; put(g, rbox(2.5, 4.5, 0.16, 0.2), M(0x1a1e36, { roughness: 0.3, metalness: 0.5 }), x, 14, -11.5, [0, 0, ((i * 7) % 5 - 2) * 0.012]); pic(g, im, 2.26, 4.06, x, 14, -11.4, [0, 0, ((i * 7) % 5 - 2) * 0.012]); put(g, ball(0.16, 10), M([0xff5a5a, 0x39d0ff, 0xffd24a][i % 3], { roughness: 0.3 }), x, 16.45, -11.36); });
-      [[-13, 1.3, -4, 2.6], [-12.4, 3.7, -4.2, 2.2], [-15.4, 1, -2, 2], [13, 1.5, -5, 3], [14.2, 4, -5.2, 2], [11, 1, -2.4, 2]].forEach(([x, y, z, s], i) => { const b = new THREE.Group(); b.position.set(x, y, z); b.rotation.y = i * 0.5; put(b, rbox(s, s, s, 0.06), M(0xc9a070, { tex: ['paper', 1, 1], roughness: 1 })); put(b, box(s + 0.02, 0.02, s * 0.2), M(0xe8d8b0, { roughness: 0.4 }), 0, s / 2 + 0.01, 0); put(b, box(s * 0.2, s + 0.02, s + 0.02), M(0xe8d8b0, { roughness: 0.4 })); g.add(b); });
-      for (let i = 0; i < 12; i++) anim(put(g, box(1.5, 0.03, 2), M(0xffffff, { tex: ['paper', 1, 1], side: THREE.DoubleSide }), (4.5 + rnd() * 13) * (i % 2 ? 1 : -1), 5 + rnd() * 14, -rnd() * 30, [rnd(), rnd(), rnd()]), { spin: 0.9, bob: 1.2 });   // 紙は道の上には飛ばさない
-    },
+    board(g) { buildWorks(g, kit); },
     stage(g) { // 秋田での活動: お祭りの広場。道の上に吊るした写真の列・写真の壁・立て看板・屋台・桜・奥の舞台の大きな写真。みんなが写っている写真をたくさん
       const PH = ['ekimaiku-1', 'lecture-group', 'minecraft-1', 'yokote-2', 'esports-1', 'work-1', 'ekimaiku-2', 'yokote-1', 'minecraft-2', 'award-1', 'talk', 'lecture-3'].map((n) => n + '.webp'), cols = [0xff6b6b, 0xffb24a, 0x6ad36a, 0x39d0ff, 0xb08cff, 0xff7aa8], wd = WOOD(1, 3, 0x9a6a3c);
       // 白ふちの写真（上の木ばさみで吊るす。原点 = 吊り点）
@@ -863,6 +807,7 @@ const firG = [];
       for (let i = 0; i < 22; i++) { const x = (rnd() - 0.5) * 26, z = DZ + 2 + rnd() * 24; anim(glow(g, 0, 0, 0, 0.8 + rnd() * 0.8, 0xfff3b0, 0.9), { go: 0.05 + rnd() * 0.05, a: [x, 0.5, z], b: [x * 0.6, 18, z - 3], fade: 1.3, ph: rnd() * 20 }); }
     },
   };
+  Object.assign(kit, { THREE, mobile, reduce, clamp, T, I, M, Gl, Ad, Sm, put, box, rbox, cyl, cone, ball, torus, anim, rnd, pic, cut, framed, monitor, flag, coin, sign, putSign, WOOD, ROCK, TILE, GRAN, VERM, PLAST, INK, WHITE, GLASS, COPPER, DARK, STEEL, GOLDE, tree, boulder, island, lantern, gear, scatter, mii, V3, UP, lathe, tube, ext, starG, heartG, rod, beam, frust, cv, glow, pillar, arrow, prop, phoneObj, dais, flowers, pawn, stripe, flowLine, build, live, onPath, GAP, STAGES });
   const groups = STAGES.map((s, i) => { const g = new THREE.Group(); const h = onPath(i * GAP + (mobile ? 12 : 20), 0, g.position); g.rotation.y = -h; g.userData.s = i * GAP + (mobile ? 12 : 20); if (mobile) g.scale.setScalar(0.78); g.userData.i = i; build[s.kind](g); scene.add(g); return g; });
   // ---- 道ばたの景色（場面と場面の間もさびしくしない）: 杉・岩・基板の柱・街灯。数が多いのでまとめて描く ----
   { const dm = new THREE.Object3D(), q = { x: 0, z: 0 };
@@ -894,8 +839,8 @@ const firG = [];
       inst(mg([[new THREE.SphereGeometry(0.32, 10, 8), -0.9, 5.75, 0], [new THREE.SphereGeometry(0.32, 10, 8), 0.9, 5.75, 0]]), Gl(0xffe9b0), tall, false); }
     inst(box(1.3, 1, 1.3), M(0xffffff, { tex: ['circuit', 1, 3], lit: 0.7, roughness: 0.4 }), pillars, false);
     inst(tg(cyl(0.07, 0.1, 2.6, 8), 1.3), M(0x30364f, { roughness: 0.4, metalness: 0.7 }), lamps); inst(tg(cyl(0.22, 0.3, 0.3, 8), 0.15), ROCK(), lamps); inst(tg(new THREE.SphereGeometry(0.24, 12, 8), 2.75), Gl(0xffe9b0), lamps, false); }
-  // 曲がり角の光の門（くぐる走りの回だけ置く）
-  for (let i = 0; i < STAGES.length - 1; i++) if ((STAGES[i].cam === 1 || STAGES[i].cam === 3) && STAGES[i + 1].kind !== 'mountains') for (let j = 0; j < 4; j++) {
+  // 曲がり角の光の門（くぐる走りの回だけ置く。最初の区間は古民家の建て替えを見せるので置かない）
+  for (let i = 1; i < STAGES.length - 1; i++) if ((STAGES[i].cam === 1 || STAGES[i].cam === 3) && STAGES[i + 1].kind !== 'mountains') for (let j = 0; j < 4; j++) {
     const a = new THREE.Mesh(new THREE.TorusGeometry(7.5, 0.22, 6, 22, Math.PI), Gl(j % 2 ? 0xff9a4a : 0x7fe3ff, { fog: true })); a.rotation.y = -onPath(i * GAP + 36 + j * 7, 0, a.position); scene.add(a); }
   live.forEach((l) => { let p = l.o; while (p && p.userData.i === undefined) p = p.parent; l.g = p; });
   // 動かない部品は、場面ごと（動くかたまりはその中で）材質ごとに1つへまとめる。細かく作りこんでも描く回数が増えない
@@ -913,14 +858,16 @@ const firG = [];
     groups.forEach(fuse); live.forEach((l) => { if (l.o.isGroup && l.o.children.length > 3) fuse(l.o); }); fuseRoots.forEach(fuse); }
 
   // ---- キャラクター: 骨を少しだけ動かす（手を振る・うなずく・跳ねる）----
-  const charas = {}; let loaded = 0; const names = ['ai', 'suguru', 'toshiya', 'getabako', 'gengoro'];
+  const charas = {}; let loaded = 0; const names = ['ai', 'suguru', 'toshiya', 'getabako', 'gengoro']; const CH = 2.7;   // キャラの身長
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const qT = new THREE.Quaternion(), qR = new THREE.Quaternion(), eul = new THREE.Euler();
-  names.forEach((n) => loader.load(new URL(`./${n}.glb`, import.meta.url).href, (gltf) => {
-    const root = new THREE.Group(), model = gltf.scene; model.scale.setScalar(4.3); root.add(model); root.visible = false;
+  // 立体は部品から組んだ版（身長 1・足もとが 0）。絵の色はそのままに、立体の影と輪郭線を足す（toon.js）
+  names.forEach((n) => loader.load(new URL(`./chara/${n}.glb`, import.meta.url).href, (gltf) => {
+    const root = new THREE.Group(), model = gltf.scene; model.scale.setScalar(CH); root.add(model); root.visible = false;
     const bones = {};
+    toonify(model, 0.0072, false);
     model.traverse((o) => {
-      if (o.isMesh) { const map = o.material.map; if (map) map.anisotropy = 4; o.material = new THREE.MeshBasicMaterial({ map, toneMapped: false }); o.frustumCulled = false; o.castShadow = true; }
+      if (o.isMesh) { o.frustumCulled = false; o.castShadow = o.material.side !== THREE.BackSide; }
       if (o.isBone) bones[o.name] = { b: o, rest: o.quaternion.clone() };
     });
     model.updateMatrixWorld(true);
@@ -932,8 +879,8 @@ const firG = [];
     scene.add(root); charas[n] = { root, model, bones, stage: -1 };
     loaded++; onProgress && onProgress(loaded / names.length);
   }, undefined, () => { loaded++; onProgress && onProgress(loaded / names.length); }));
-  guests.forEach((q) => loader.load(new URL(`./${q.file}`, import.meta.url).href, (gltf) => { const model = gltf.scene, bones = {}; model.scale.setScalar(q.sc);
-    model.traverse((o) => { if (o.isMesh) { const map = o.material.map; if (map) map.anisotropy = 4; o.material = new THREE.MeshBasicMaterial({ map, toneMapped: false }); o.frustumCulled = false; } if (o.isBone) bones[o.name] = { b: o, rest: o.quaternion.clone() }; });
+  guests.forEach((q) => loader.load(new URL(`./chara/${q.file}`, import.meta.url).href, (gltf) => { const model = gltf.scene, bones = {}; model.scale.setScalar(q.sc * 1.1); toonify(model, 0.0072, false);
+    model.traverse((o) => { if (o.isMesh) o.frustumCulled = false; if (o.isBone) bones[o.name] = { b: o, rest: o.quaternion.clone() }; });
     q.holder.add(model); q.holder.updateMatrixWorld(true); const inv = model.getWorldQuaternion(new THREE.Quaternion()).invert();
     Object.values(bones).forEach((e) => { e.pm = e.b.parent.getWorldQuaternion(new THREE.Quaternion()).premultiply(inv); e.pmi = e.pm.clone().invert(); });
     const sh = new THREE.Mesh(new THREE.CircleGeometry(q.sc * 0.34, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.05; q.holder.add(sh); q.c = { model, bones }; }));
@@ -1045,6 +992,7 @@ const firG = [];
         if (l.flapS) o.rotation.z = Math.sin(u * 7) * 0.45 * l.flapS;
         if (l.fly) { o.position.x += dt * l.fly * 1.2; if (o.position.x > 20) o.position.x = -20; }
       }
+      for (const [tg, f] of ticks) if (tg.visible) f(s, dt);
       dust.position.y = Math.sin(s / 4) * 1.2;
     }
     glowK.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360));

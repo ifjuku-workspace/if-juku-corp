@@ -823,3 +823,9 @@ body :is(.btn,.card,.tab,.row,.menu-btn,.fab):active {
     background:radial-gradient(ellipse at 53% 44%,#060c24 12%,#060c24eb 34%,transparent 68%);
   }
 }
+
+/* メディア欄: 4 ページ目（新聞の切り抜き＋講演）。切り抜きは左に縦長で置く */
+#stats .way { width:min(100%,318px); } #stats .way li { font-size:13px; }
+.tiles.press2 li.clip { grid-row:span 3; aspect-ratio:auto; background:#f3eee1; border:3px solid #f3eee1; transform:rotate(-1.6deg); }
+.tiles.press2 li.clip img { position:absolute; inset:0; object-position:0 0; }
+.tiles.press2 li:not(.clip) { transform:rotate(calc((var(--i) - 2) * .5deg)); }

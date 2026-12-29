@@ -878,3 +878,24 @@ body :is(.btn,.card,.tab,.row,.menu-btn,.fab):active {
 .ibn:active { transform:translateY(4px); box-shadow:0 1px 0 var(--main-d); }
 .ibn .px { width:36px; height:48px; background:url(img/walk16.png) 0 0 / 288px 240px; image-rendering:pixelated; animation:ibnstep .8s steps(8) infinite; } @keyframes ibnstep { to { background-position-x:-288px; } } @media (prefers-reduced-motion: reduce) { .ibn .px { animation:none; } } .ibn span { display:grid; } .ibn b { font-size:17px; line-height:1.4; white-space:nowrap; } .ibn small { font-size:14px; line-height:1.4; }
 .ibn em { display:flex; align-items:center; gap:5px; font-style:normal; font-size:15px; white-space:nowrap; }
+
+/* ---------- トップ: 絵は置かず、3D の舞台を見せる。カメラが止まってから言葉が空間に出る（2026-12-29）---------- */
+#hero .pg:first-child::before { display:none; }
+#hero .h1 .hl { display:inline-block; } #hero .h1 .hl.rot { display:inline-grid; }
+#hero .pg:first-child .h1, #hero .pg:first-child .eyebrow { text-shadow:0 2px 0 #060a24, 0 0 18px #060a24, 0 0 34px rgba(6,10,36,.9); }
+#hero .heroGap { height:39svh; }
+@media (min-width:960px) { #hero .heroGap { display:none; } }
+body:not(.landed) #hero .pg:first-child > * { opacity:0; }
+@media (prefers-reduced-motion:no-preference) {
+  .landed #hero .pg:first-child.on > .eyebrow { animation:air-in .7s cubic-bezier(.18,.75,.21,1) backwards; }
+  .landed #hero .pg:first-child.on > .h1 { animation:none; perspective:700px; }
+  .landed #hero .pg:first-child.on > .h1 .hl { animation:air-word .9s cubic-bezier(.16,.9,.24,1) backwards; transform-origin:50% 60%; }
+  .landed #hero .pg:first-child.on > .h1 .hl:nth-of-type(1) { animation-delay:.15s; } .landed #hero .pg:first-child.on > .h1 .hl:nth-of-type(2) { animation-delay:.5s; } .landed #hero .pg:first-child.on > .h1 .hl:nth-of-type(3) { animation-delay:.85s; }
+  .landed #hero .pg:first-child.on > .btns { animation:air-in .7s 1.35s cubic-bezier(.18,.75,.21,1) backwards; }
+  .landed #hero .pg:first-child.on > .cue2 { animation:air-in .6s 1.7s backwards; }
+}
+@keyframes air-word { from { opacity:0; transform:translateZ(-420px) rotateX(38deg); filter:blur(10px); letter-spacing:.4em; } 60% { filter:blur(0); } }
+@keyframes air-in { from { opacity:0; transform:translateY(14px); } }
+#hero .pg:first-child .h1 { position:relative; isolation:isolate; }
+#hero .pg:first-child .h1::before { content:""; position:absolute; inset:-34% -12% -18%; z-index:-1; pointer-events:none; background:radial-gradient(ellipse,rgba(6,10,36,.86) 22%,rgba(6,10,36,.6) 48%,transparent 72%); }
+@media (min-width:960px) { #hero .pg:first-child { display:block; width:48%; text-align:left; } #hero .pg:first-child .cue2 { text-align:left; padding-left:200px; } }

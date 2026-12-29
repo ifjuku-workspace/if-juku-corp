@@ -15,6 +15,7 @@ let glbP = 0;
 const journey = createJourney($('#bg'), { onProgress: (p) => { glbP = p; } });
 if (!journey) root.classList.add('nogl');
 if (journey && !qs.has('fast') && !qs.has('bg') && !qs.has('t')) journey.hold = true;
+if (journey && !qs.has('fast') && !qs.has('bg') && !qs.has('t')) journey.flyPrep();   // 幕開けのあと、遠くから舞台の前へ飛びこむ
 if (qs.has('bg')) root.classList.add('bgonly');
 
 /* ---------- スクロールと中身 ---------- */
@@ -203,7 +204,7 @@ $$('.pin img').forEach((im) => { if (!im.complete) im.addEventListener('load', (
     if (done) return; done = true; n = total; paint(); bar.style.width = '100%';
     // 3Dの最初の描画（重い）を先に済ませておく。演出の途中で止まらないように
     if (journey) journey.hold = false;
-    const open = () => { body.classList.add('hello', 'opened', 'ready'); measure(); onScroll(); };
+    const open = () => { body.classList.add('hello', 'opened', 'ready'); measure(); onScroll(); if (journey && !fast && !reduce) { journey.flyIn(); setTimeout(() => body.classList.add('landed'), 1750); } else body.classList.add('landed'); };   // カメラが止まってから、言葉が空間に出る
     const start = () => { if (fast || reduce) { open(); introLock.off(); return; }
       import('./intro.js').then(({ playIntro }) => playIntro({ onReveal: open, onDone: () => { introLock.off(); measure(); onScroll(); } }), () => { open(); introLock.off(); }); };
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (fast || reduce) return start(); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(start)), 250); });

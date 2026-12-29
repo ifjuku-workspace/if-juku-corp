@@ -13,7 +13,7 @@ import buildDevzone from './scenes/devzone.js';
 
 // 場面の表: 空の色・地面の色・目印・登場キャラクター（who）とその動き（act）・立つ側（side）
 export const STAGES = [   // cam = その場面を出たあとの走り方（0 上から / 1 低く速く / 2 右へ回りこむ / 3 傾いて曲がる / 4 空から / 5 左から寄る）
-  { id: 'hero', sky: 0x070a22, ground: 0x10163a, kind: 'gate',      cam: 3, who: 'ai',       act: 'wave', side: -1 },
+  { id: 'hero', sky: 0x070a22, ground: 0x10163a, kind: 'gate',      cam: 3, hero: 1 },
   { id: 'services', sky: 0x161b52, ground: 0x1a2050, kind: 'islands',   cam: 1, who: 'ai',       act: 'wave', side: 1 },
   { id: 'kata', sky: 0x8a4a78, ground: 0x4a3a5a, kind: 'stairs',    cam: 3, who: 'suguru',   act: 'hop',  side: 1 },
   { id: 'auto', sky: 0xf09a62, ground: 0x7a5a48, kind: 'screen',    cam: 4, who: 'toshiya',  act: 'nod',  side: -1 },
@@ -858,6 +858,21 @@ const firG = [];
     groups.forEach(fuse); live.forEach((l) => { if (l.o.isGroup && l.o.children.length > 3) fuse(l.o); }); fuseRoots.forEach(fuse); }
 
   // ---- キャラクター: 骨を少しだけ動かす（手を振る・うなずく・跳ねる）----
+  // ---- 最初の場面: 宙に浮く舞台に 5 人が並び、まわりに実写の写真が浮かぶ（写真は光の影響を受けない面なので暗くならない）----
+  const HERO = mobile ? { s: 9, d: 0, y: 2.5, sc: 1.42, gap: 1.75 } : { s: 13, d: 7.4, y: 1.7, sc: 1.5, gap: 2.3 };
+  { const hg = new THREE.Group(), h0 = onPath(HERO.s, HERO.d, hg.position); hg.rotation.y = -h0; hg.position.y = HERO.y; scene.add(hg); hg.userData.s = HERO.s; 
+    const W = HERO.gap * 5.4, glow = new THREE.MeshBasicMaterial({ color: 0x7fe3ff, toneMapped: false }), deck = M(0x1a2466, { roughness: 0.4, metalness: 0.3, lit: 0.25 });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(W / 2, W / 2 - 0.7, 0.5, 48), deck); base.scale.z = 0.42; base.position.y = -0.26; hg.add(base);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(W / 2, 0.07, 8, 64), glow); rim.rotation.x = Math.PI / 2; rim.scale.y = 0.42; rim.position.y = -0.02; hg.add(rim);
+    const rim2 = new THREE.Mesh(new THREE.TorusGeometry(W / 2 - 0.62, 0.05, 8, 64), new THREE.MeshBasicMaterial({ color: 0xffb265, toneMapped: false })); rim2.rotation.x = Math.PI / 2; rim2.scale.y = 0.42; rim2.position.y = -0.5; hg.add(rim2);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(W / 2 - 0.9, 0.3, 3.2, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0x7fe3ff, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); beam.scale.z = 0.42; beam.position.y = -2.1; hg.add(beam);
+    const frameM = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+    const pics = mobile ? [['hero_group_3.webp', 1000 / 647, -2.25, 4.75, -1.5, 0.2, -0.06, 4.3], ['hero_group_1.webp', 1000 / 630, 2.3, 4.5, -1.5, -0.2, 0.05, 4.3], ['hero_group_2.webp', 1000 / 585, 0, 6.55, -2.4, 0, -0.02, 4.0]]
+      : [['hero_group_3.webp', 1000 / 647, -3.6, 5.4, -1.8, 0.24, -0.06, 5.6], ['hero_group_1.webp', 1000 / 630, 3.5, 5.2, -1.8, -0.24, 0.05, 5.6], ['hero_group_2.webp', 1000 / 585, 0, 7.6, -2.8, 0, -0.02, 5.0]];
+    for (const [f, ar, x, y, z, ry, rz, w] of pics) { const P = new THREE.Group(); P.position.set(x, y, z); P.rotation.set(0, ry, rz);
+      const fr = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.3, w / ar + 0.3), frameM); P.add(fr);
+      const ph = new THREE.Mesh(new THREE.PlaneGeometry(w, w / ar), new THREE.MeshBasicMaterial({ map: I('real/' + f), toneMapped: false })); ph.position.z = 0.02; P.add(ph); hg.add(P); anim(P, { bob: 0.14 }); }
+    }
   const charas = {}; let loaded = 0; const names = ['ai', 'suguru', 'toshiya', 'getabako', 'gengoro']; const CH = 2.7;   // キャラの身長
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const qT = new THREE.Quaternion(), qR = new THREE.Quaternion(), eul = new THREE.Euler();
@@ -903,7 +918,7 @@ const firG = [];
     else { const h = Math.abs(Math.sin(s * 3.1)); c.model.position.y = h * 0.9; turn(c, 'armR_upper', 0, 0, 0.5 + h * 0.6); turn(c, 'armL_upper', 0, 0, -0.5 - h * 0.6); turn(c, 'armR_fore', 0, 0, 0.2); turn(c, 'head', -h * 0.1, 0, 0); turn(c, 'legL', h * 0.25, 0, 0); turn(c, 'legR', -h * 0.2, 0, 0); }
   }
   // 各キャラは、自分が出る場面のうちカメラにいちばん近い場面に立つ
-  const spots = {}; STAGES.forEach((s, i) => { if (s.all) names.forEach((n, k) => (spots[n] ||= []).push({ i, act: ['wave', 'hop', 'nod', 'wave', 'hop'][k], side: 0, d: [-3.3, 3.3, -1.7, 1.7, 0][k] * (mobile ? 1 : 1.6), ds: [9, 9, 13.5, 13.5, 18][k] })); if (s.who) (spots[s.who] ||= []).push({ i, act: s.act, side: s.side }); if (s.who2) (spots[s.who2] ||= []).push({ i, act: 'hop', side: -s.side }); if (s.walk) names.forEach((n, k) => (spots[n] ||= []).push({ i, walk: k + 1, d: [-3.3, 3.3, -1.7, 1.7, 0][k] * (mobile ? 1 : 1.5), ds: [5, 5, 9.5, 9.5, 14][k] })); });
+  const spots = {}; STAGES.forEach((s, i) => { if (s.all) names.forEach((n, k) => (spots[n] ||= []).push({ i, act: ['wave', 'hop', 'nod', 'wave', 'hop'][k], side: 0, d: [-3.3, 3.3, -1.7, 1.7, 0][k] * (mobile ? 1 : 1.6), ds: [9, 9, 13.5, 13.5, 18][k] })); if (s.hero) names.forEach((n, k) => (spots[n] ||= []).push({ i, act: ['hi', 'wave2', 'cheer', 'wave', 'step'][k], d: HERO.d + [0, -1, 1, -2, 2][k] * HERO.gap, ds: HERO.s + [0.9, 0.3, 0.3, -0.5, -0.5][k], y: HERO.y, sc: HERO.sc, turn: -[0, -1, 1, -2, 2][k] * 0.13 })); if (s.who) (spots[s.who] ||= []).push({ i, act: s.act, side: s.side }); if (s.who2) (spots[s.who2] ||= []).push({ i, act: 'hop', side: -s.side }); if (s.walk) names.forEach((n, k) => (spots[n] ||= []).push({ i, walk: k + 1, d: [-3.3, 3.3, -1.7, 1.7, 0][k] * (mobile ? 1 : 1.5), ds: [5, 5, 9.5, 9.5, 14][k] })); });
   function placeCharas(camS, now) {
     for (const n in charas) {
       const c = charas[n], list = spots[n] || []; let best = null, bd = 1e9;
@@ -912,7 +927,7 @@ const firG = [];
       c.root.visible = true;
       // 最初の場面は入れ物のない文字が多いので、道の先に立たせて文字に重ねない（走り出すと近づいてくる）
       const h = onPath(best.i * GAP + (best.ds ?? (best.i === 0 ? 30 : mobile ? 7.5 : 8.5)), best.d ?? best.side * (mobile ? 2.7 : 4.6), c.root.position);
-      c.root.rotation.y = -h - (best.d !== undefined ? Math.sign(best.d) * 0.3 : best.side * 0.42);
+      c.root.rotation.y = -h - (best.turn !== undefined ? best.turn : best.d !== undefined ? Math.sign(best.d) * 0.3 : best.side * 0.42); c.root.position.y = best.y || 0;
       if (best.walk) {   // 最後の場面: はじめは手を振り、扉がひらくと向きを変えて、ひとりずつ歩いて光の中へ入る
         const dS = (mobile ? 12 : 20) + 15.5 * (mobile ? 0.78 : 1), q = clamp(doorP * 1.5 - 0.16 - [3, 4, 1, 2, 0][best.walk - 1] * 0.07), e = q * q * (3 - 2 * q), t0 = clamp((doorP - 0.04) / 0.1);
         const hh = onPath(best.i * GAP + best.ds + (dS - best.ds) * e, best.d * (1 - e * 0.45), c.root.position);
@@ -921,19 +936,19 @@ const firG = [];
         if (!reduce) act(c, doorP < 0.1 ? 'wave' : q > 0 ? 'walk' : 'nod', now, best.walk);
         continue;
       }
-      c.root.scale.setScalar(1);
+      c.root.scale.setScalar(best.sc || 1);
       if (Math.hypot(c.root.position.x - camera.position.x, c.root.position.z - camera.position.z) < 6) { c.root.visible = false; continue; }
       if (!reduce) act(c, best.act, now, best.i);
     }
   }
 
   // ---- 進行 ----
-  let doorP = 0, doorT = 0, stepK = -1;
+  let doorP = 0, doorT = 0, stepK = -1, fly = 0, flyT0 = 0;
   let api = { hold: false }, drawn = false; let target = 0, cur = 0, raf = 0, running = true, last = performance.now();
   const look = { x: 0, z: 0 }, baseFov = mobile ? 78 : 56;
   const cA = new THREE.Color(), cB = new THREE.Color(), gA = new THREE.Color(), gB = new THREE.Color();
   function place(t, now) {
-    const s = t * LEN - 8 + doorP * (mobile ? 9 : 12) * clamp((t - 0.985) / 0.015), w = t * (STAGES.length - 1);   // 最後は扉へ寄っていく
+    const s = t * LEN - 8 + doorP * (mobile ? 9 : 12) * clamp((t - 0.985) / 0.015) - fly * 64, w = t * (STAGES.length - 1);   // 最後は扉へ寄っていく
     const i = Math.max(0, Math.min(STAGES.length - 2, Math.floor(w))), k = clamp(w - i), e = k * k * (3 - 2 * k);
     // 走っている間だけ、区間ごとにカメラの動きを変える（止まる場面では必ず同じ正面の構図に戻る）
     const b = reduce ? 0 : Math.pow(Math.sin(Math.PI * Math.pow(k, 1.25)), 2), kind = STAGES[i].cam;
@@ -944,7 +959,7 @@ const firG = [];
     else if (kind === 3) { bank = 13; dfov = 9; up = -1; }         // 少し傾いて曲がる
     else if (kind === 4) { up = 26; lookY = -13; ahead = 40; dfov = -6; } // 空から道を見わたす
     else { side = -9; up = 2; dfov = -12; ahead = 26; }            // 左から寄って次の場面をねらう
-    const h = onPath(s, side * b + Math.sin(w * 1.3) * 1.1, camera.position); camera.position.y = 5.2 + up * b + Math.sin(w * 2.1) * 0.5;
+    const h = onPath(s, side * b + Math.sin(w * 1.3) * 1.1, camera.position); camera.position.y = 5.2 + up * b + Math.sin(w * 2.1) * 0.5 + fly * 15;
     onPath(s + ahead, Math.sin(w * 1.3 + 0.6) * 0.8, look); camera.lookAt(look.x, (mobile ? 8.4 : 7) + lookY * b, look.z);
     const curv = (samp(PH, s + 7) - samp(PH, s - 7)) / 14; if (!reduce) camera.rotateZ(Math.max(-0.17, Math.min(0.17, -curv * bank)));   // 傾けすぎない（題名が読めなくなるため）
     const fov = baseFov + dfov * b; if (Math.abs(fov - camera.fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
@@ -967,7 +982,7 @@ const firG = [];
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     if (reduce) { cur = target; now = 0; }
     else cur += (target - cur) * (1 - Math.exp(-dt * 3.4));
-    doorP += (doorT - doorP) * (1 - Math.exp(-dt * 5));
+    doorP += (doorT - doorP) * (1 - Math.exp(-dt * 5)); if (flyT0) { const q = clamp((now - flyT0) / 2300); fly = Math.pow(1 - q, 3); if (q >= 1) { flyT0 = 0; fly = 0; } }
     if (doorCtl) doorCtl(doorP, now); if (stepCtl) stepCtl(stepK, now);
     place(cur, now);
     if (!reduce) {
@@ -1002,7 +1017,7 @@ const firG = [];
   function resize() { renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
   resize(); place(0, last); raf = requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) { last = performance.now(); raf = requestAnimationFrame(frame); } else cancelAnimationFrame(raf); });
-  api = { hold: false, setTarget(t) { target = clamp(t); }, jump(t) { target = cur = clamp(t); }, resize, stageT: (i) => i / (STAGES.length - 1), setDoor(p) { doorT = clamp(p); if (reduce) doorP = doorT; }, setStep(k) { stepK = k; } };
+  api = { hold: false, setTarget(t) { target = clamp(t); }, jump(t) { target = cur = clamp(t); }, resize, stageT: (i) => i / (STAGES.length - 1), setDoor(p) { doorT = clamp(p); if (reduce) doorP = doorT; }, setStep(k) { stepK = k; }, flyPrep() { if (!reduce) fly = 1; }, flyIn() { if (fly > 0) flyT0 = performance.now(); } };
   if (/[?&]dbg\b/.test(location.search)) window.__journey = { THREE, scene, camera, renderer, groups, place, api };   // 確認用
   return api;
 }

@@ -12,10 +12,10 @@ const near = (pal, r, g, b) => { let k = 0, bd = 1e9; for (let i = 0; i < pal.le
 
 // 時代ごとの決まり: px = 1ドットの大きさ（画面のピクセル）、q = 色の落とし方、line = ふちどりの色
 const ERAS = [
-  { id: 'mono', px: 6, label: 'MONO', fr: [2, 6], line: GB[0], q: (r, g, b) => { const l = r * 0.4 + g * 0.45 + b * 0.15; return GB[l > 168 ? 3 : l > 96 ? 2 : l > 44 ? 1 : 0]; } },
-  { id: '8bit', px: 4, label: '8bit', fr: [0, 2, 4, 6], cols: 3, line: [0, 0, 0], q: (r, g, b) => { const m = (r + g + b) / 3, f = (v) => Math.max(0, Math.min(255, (m + (v - m) * 1.7) * 1.12 + 6)); return near(FC, f(r), f(g), f(b)); } },
+  { id: 'mono', px: 8, label: 'MONO', fr: [2, 6], line: GB[0], q: (r, g, b) => { const l = r * 0.4 + g * 0.45 + b * 0.15; return GB[l > 168 ? 3 : l > 96 ? 2 : l > 44 ? 1 : 0]; } },
+  { id: '8bit', px: 6, label: '8bit', fr: [0, 2, 4, 6], cols: 4, line: [0, 0, 0], q: (r, g, b) => { const m = (r + g + b) / 3, f = (v) => Math.max(0, Math.min(255, (m + (v - m) * 1.7) * 1.12 + 6)); return near(FC, f(r), f(g), f(b)); } },
   { id: '16bit', px: 3, label: '16bit', fr: [0, 1, 2, 3, 4, 5, 6, 7], cols: 15, line: [34, 22, 40], q: (r, g, b) => [r & 0xf0 | 8, g & 0xf0 | 8, b & 0xf0 | 8] },
-  { id: '32bit', px: 2, label: '32bit', fr: [0, 1, 2, 3, 4, 5, 6, 7], line: null, q: (r, g, b, x, y) => { const d = (BAYER[(x & 3) + (y & 3) * 4] - 7.5) * 1.1; const f = (v) => Math.max(0, Math.min(255, Math.round((v + d) / 8) * 8)); return [f(r), f(g), f(b)]; } },
+  { id: '32bit', px: 2, lp: 1, label: '32bit', fr: [0, 1, 2, 3, 4, 5, 6, 7], line: null, q: (r, g, b, x, y) => { const d = (BAYER[(x & 3) + (y & 3) * 4] - 7.5) * 1.1; const f = (v) => Math.max(0, Math.min(255, Math.round((v + d) / 8) * 8)); return [f(r), f(g), f(b)]; } },
 ];
 
 // 歩くコマを、その時代の解像度と色に作り直す
@@ -78,15 +78,17 @@ export function playIntro({ onReveal, onDone } = {}) {
   const cv = document.createElement('canvas'); cv.className = 'evo'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
   const g = cv.getContext('2d'); let W = 0, H = 0, dpr = 1, U = 1, built = null, done = false, revealed = false, raf = 0, t0 = 0;
   const sheet = new Image(); sheet.src = new URL('./img/walk.webp', import.meta.url).href;
+  const sheetLP = new Image(); sheetLP.src = new URL('./img/walk_lp.webp', import.meta.url).href;   // 初期の3Dの時代は、面の少ないカクカクの立体の絵
+  const ready = () => sheet.complete && sheet.naturalWidth && sheetLP.complete && sheetLP.naturalWidth;
   const finish = () => { if (done) return; done = true; cancelAnimationFrame(raf); if (!revealed) { revealed = true; onReveal && onReveal(); } cv.remove(); removeEventListener('resize', size); onDone && onDone(); };
   // 画面の大きさから、時代ごとの画面（小さな canvas）とキャラの絵を作る
   function build() {
     U = Math.max(1, Math.round(Math.min(W / 412, H / 820))); const hc = Math.min(H * (W > H ? 0.27 : 0.19), W * 0.36);
     built = ERAS.map((e) => { const px = e.px * U, w = Math.ceil(W / px), h = Math.ceil(H / px), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: e.id === '32bit' }); x.imageSmoothingEnabled = false;
-      return { e, px, w, h, c, x, gy: Math.round(h * 0.6), sp: makeSprites(sheet, e, Math.max(14, Math.round(hc / px))), im: e.id === '32bit' ? x.createImageData(w, h) : null }; });
+      return { e, px, w, h, c, x, gy: Math.round(h * 0.6), sp: makeSprites(e.lp ? sheetLP : sheet, e, Math.max(14, Math.round(hc / px))), im: e.id === '32bit' ? x.createImageData(w, h) : null }; });
     built.hc = hc;
   }
-  function size() { vig = null; dpr = Math.min(2, devicePixelRatio || 1); W = cv.width = Math.round(innerWidth * dpr); H = cv.height = Math.round(innerHeight * dpr); if (sheet.complete && sheet.naturalWidth) build(); }
+  function size() { vig = null; dpr = Math.min(2, devicePixelRatio || 1); W = cv.width = Math.round(innerWidth * dpr); H = cv.height = Math.round(innerHeight * dpr); if (ready()) build(); }
   // 5人の位置（画面のピクセル）: はじめに左から歩いて入り、最後は右へ歩き去る
   const ORDER = [4, 2, 0, 1, 3];   // 左から 志位言語郎・トシヤ・アイ・スグル・ちび高崎
   function spots(t, out) { const gap = Math.min(W * 0.19, built.hc * 0.7), inn = 1 - Math.pow(1 - clamp(t / 1.1), 3), off = -(1 - inn) * W * 0.95 + out * out * W * 1.25; return ORDER.map((who, i) => ({ who, x: W / 2 + (i - 2) * gap + off, ph: t * 9 + i * 3 })); }
@@ -138,7 +140,7 @@ export function playIntro({ onReveal, onDone } = {}) {
     if (t < 0.35) { g.fillStyle = `rgba(155,188,15,${1 - t / 0.35})`; g.fillRect(0, 0, W, H); }
   }
   size(); addEventListener('resize', size);
-  sheet.decode ? sheet.decode().then(build, finish) : (sheet.onload = build); sheet.onerror = finish;
+  const go = () => { if (ready() && !built) build(); }; sheet.onload = go; sheetLP.onload = go; sheet.onerror = sheetLP.onerror = finish; go();
   // 画面を押すと、すぐ本物のページへ進む
   cv.addEventListener('pointerdown', () => { if (t0 && (performance.now() - t0) / 1000 < ERA_AT[4]) t0 = performance.now() - ERA_AT[4] * 1000; });
   raf = requestAnimationFrame(frame);

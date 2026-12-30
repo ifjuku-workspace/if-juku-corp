@@ -63,9 +63,9 @@
   const toss = (r, good) => {
     const others = runners.filter((o) => o !== r && !o.done), ahead = others.filter((o) => o.x > r.x).sort((a, b) => a.x - b.x), back = others.filter((o) => o.x <= r.x).sort((a, b) => b.x - a.x);
     const to = ahead[0] || back[0]; r.toss = false; if (!to) return; r.hold = false;
-    if (!good) { shots.push({ fx: r.x, fl: r.lane, to: { x: r.x + 14, lane: r.lane, miss: true }, by: r, t: 0, dur: 0.6, miss: true }); if (r === me) pop('はずれ', '#cfd8ff'); return; }
+    if (!good) { shots.push({ fx: r.x, fl: r.lane, to: { x: r.x + 22, lane: r.lane, miss: true }, by: r, t: 0, dur: 0.4, miss: true }); if (r === me) pop('はずれ', '#cfd8ff'); return; }
     if (r === me) pop('えいっ');
-    shots.push({ fx: r.x, fl: r.lane, to, by: r, t: 0, dur: 0.7 + Math.min(0.5, Math.abs(to.x - r.x) / 40) });
+    shots.push({ fx: r.x, fl: r.lane, to, by: r, t: 0, dur: 0.3 + Math.min(0.22, Math.abs(to.x - r.x) / 70) });   // まっすぐ・速く
   };
   const step = (r, dt) => {
     if (r.done) { r.v = Math.max(3, r.v - 6 * dt); r.x += r.v * dt; return; }
@@ -188,8 +188,11 @@
     for (const q of bursts) { const bx = X(q.x), by = laneY(q.lane) + gap * 0.25 - S * 0.5, k = q.t / 0.35; ctx.strokeStyle = `rgba(255,236,150,${1 - k})`; ctx.lineWidth = 4; for (let i = 0; i < 8; i += 1) { const a = i * Math.PI / 4; ctx.beginPath(); ctx.moveTo(bx + Math.cos(a) * S * (0.2 + k * 0.4), by + Math.sin(a) * S * (0.2 + k * 0.4)); ctx.lineTo(bx + Math.cos(a) * S * (0.45 + k * 0.7), by + Math.sin(a) * S * (0.45 + k * 0.7)); ctx.stroke(); } ctx.globalAlpha = 1 - k; text('ドカッ', bx, by - S * 0.7 - k * 14, Math.round(S * 0.42), '#fff'); ctx.globalAlpha = 1; }
     // 飛んでいるハードル。自分に向かって来るときは、頭の上に「！」
     for (const s of shots) {
-      const u = s.t / s.dur, sx = X(s.fx + (s.to.x - s.fx) * u), sy = (laneY(s.fl) + (laneY(s.to.lane) - laneY(s.fl)) * u) + gap * 0.25 - S * 0.5 - Math.sin(u * Math.PI) * S * 0.9;
-      hurdle(sx, sy + hh * 0.25, hh * 0.55, s.t * 14, true);
+      // 山なりにせず、相手へ一直線。後ろに流れ線を引いて速さを出す
+      const u = s.t / s.dur, x0 = X(s.fx), y0 = laneY(s.fl) + gap * 0.25 - S * 0.75, x1 = X(s.to.x), y1 = laneY(s.to.lane) + gap * 0.25 - S * 0.5;
+      const sx = x0 + (x1 - x0) * u, sy = y0 + (y1 - y0) * u, len = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / len, uy = (y1 - y0) / len;
+      for (let i = 0; i < 4; i += 1) { const o = (i - 1.5) * 5, l = S * (1.1 - i * 0.12); ctx.strokeStyle = `rgba(255,255,255,${0.75 - i * 0.12})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx - ux * S * 0.3 - uy * o, sy - uy * S * 0.3 + ux * o); ctx.lineTo(sx - ux * (S * 0.3 + l) - uy * o, sy - uy * (S * 0.3 + l) + ux * o); ctx.stroke(); }
+      hurdle(sx, sy + hh * 0.3, hh * 0.6, s.t * 30, true);
       if (s.to === me && !s.miss) text('！', X(me.x), foot(me) - lift(me) - S - 16, Math.round(S * 0.5), '#ff8f8f');
     }
     ctx.restore();

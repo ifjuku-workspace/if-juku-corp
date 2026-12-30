@@ -36,7 +36,7 @@
       $('#wTitle').textContent = fixing ? '家のAIが直してる' : '家のAIが作ってる';
       const step = s === 'queued' ? 0 : 1;
       [...$('#wSteps').children].forEach((li, i) => { li.classList.toggle('on', i < step); li.classList.toggle('now', i === step); });
-      $('#wNote').textContent = !data.workerOn ? '家のAIがお休み中。起きたら作りはじめる' : s === 'queued' && data.ahead > 0 ? `前に${data.ahead}人。閉じても、続きはここで見られる` : '3〜10分。閉じても、続きはここで見られる';
+      $('#wNote').textContent = !data.workerOn ? '家のAIがお休み中。起きたら作りはじめる' : s === 'queued' && data.ahead > 0 ? `前に${data.ahead}人。閉じても続きは見られる` : '3〜10分。閉じても続きは見られる';
       state('wait');
     } else if (s === 'ready' || peek) {
       $('#mine').hidden = !(mine && s === 'ready'); $('#other').hidden = mine; document.querySelector('.st.ready').classList.toggle('own-on', mine && s === 'ready');

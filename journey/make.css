@@ -18,8 +18,10 @@
 .seg { display:flex; gap:8px; } .seg button { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:4px 16px; border:0; border-radius:10px; background:#3d63e0; color:#fff; font:700 17px/1.4 'Zen Maru Gothic',sans-serif; letter-spacing:.03em; box-shadow:0 4px 0 #1f3a9c; cursor:pointer; } .seg button.on { background:var(--gold); color:#33230a; box-shadow:none; transform:translateY(3px); }
 .stage { position:relative; height:100%; min-height:0; aspect-ratio:390/760; max-width:100%; border:3px solid #fff; border-radius:14px; background:#000; overflow:hidden; }
 .stage video { position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff; object-fit:contain; }
-/* さわる: アプリは横 390px のつもりで作ってあるので、その大きさで開いて枠に合わせて縮める */
-.stage iframe { position:absolute; left:0; top:0; width:390px; height:760px; border:0; background:#fff; transform-origin:0 0; transform:scale(var(--z,1)); } .stage [hidden] { display:none; }
+/* さわる: アプリを画面いっぱいに開く（埋め込みだと小さくて押しにくい）。上の帯に「もどる」 */
+.full { position:fixed; z-index:60; inset:0; display:grid; grid-template-rows:auto minmax(0,1fr); background:#070a22; }
+.fbar { display:flex; align-items:center; gap:12px; padding:6px 10px; border-bottom:1.5px solid var(--line); font-size:16px; line-height:1.5; color:#cfe0ff; }
+.full iframe { width:100%; height:100%; border:0; background:#fff; }
 .mk .sum { font-family:'Zen Maru Gothic',sans-serif; font-size:15px; line-height:1.6; color:#cfe0ff; text-align:left; width:100%; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .mine { display:grid; gap:10px; width:100%; justify-items:center; } .mine[hidden], .mk .win a[hidden] { display:none; }
 .mk .win .own { grid-template-columns:1fr auto; }

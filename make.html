@@ -41,13 +41,13 @@
       <!-- できた: 動画 / さわる を切り替えて見る。本人には、直しと完成のボタン -->
       <div class="st ready">
         <div class="seg" role="tablist"><button type="button" class="on" id="tVideo" role="tab"><i class="fa-solid fa-play" aria-hidden="true"></i>動画</button><button type="button" id="tApp" role="tab"><i class="fa-solid fa-hand-pointer" aria-hidden="true"></i>さわる</button></div>
-        <div class="stage"><video id="mVideo" muted loop playsinline autoplay></video><iframe id="mApp" title="AIが作ったアプリ" sandbox="allow-scripts allow-forms allow-modals" hidden></iframe></div>
+        <div class="stage"><video id="mVideo" muted loop playsinline autoplay></video></div>
         <p class="sum" id="mSum"></p>
         <div class="mine" id="mine" hidden>
           <div class="own"><input id="fText" type="text" maxlength="200" autocomplete="off" aria-label="直してほしいところ" placeholder="直す所 例: ボタンを大きく"><button class="btn s blue" type="button" id="fGo"><i class="fa-solid fa-wrench" aria-hidden="true"></i>直す</button></div>
           <button class="btn" type="button" id="dOpen"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i>これで完成</button>
         </div>
-        <a class="btn s" href="/intern" id="other" hidden><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>じぶんのも作る</a>
+        <a class="btn s" href="/intern" id="other" hidden><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>わたしも作ってみる</a>
       </div>
 
       <!-- 完成の前に: よびなと学年 -->
@@ -86,6 +86,11 @@
   </div>
 </section>
 </main>
+<!-- さわる: アプリを画面いっぱいに開く。上の「もどる」で動画の画面へ戻る -->
+<div class="full" id="full" hidden>
+  <div class="fbar"><button class="btn s blue" type="button" id="fClose"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>もどる</button><span>AIが作ったアプリ</span></div>
+  <iframe id="mApp" title="AIが作ったアプリ" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+</div>
 <script src="/journey/make.js" defer></script>
 </body>
 </html>

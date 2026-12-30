@@ -9,8 +9,7 @@
   let key = hk || ''; try { key = key || localStorage.getItem('make:' + id) || ''; } catch (e) { /* なし */ }
   let data = null, tab = 'video', shown = '', grade = '', timer = 0, peek = false;
   const state = (s) => { win.dataset.state = s; document.body.classList.toggle('is-ready', s === 'ready'); fit(); };
-  const fit = () => { const st = document.querySelector('.stage'); if (st && st.clientWidth) $('#mApp').style.setProperty('--z', st.clientWidth / 390); };
-  addEventListener('resize', () => fit());
+  const fit = () => {};
   const msg = (t) => { $('#mMsg').textContent = t || ''; };
   const ERR = { rate: 'ちょっと待ってから、もう一回', state: 'いまは送れないみたい', max: '直しは3回まで', key: 'この端末からは送れない', missing: '書いてから押してね' };
   const post = async (body) => {
@@ -21,11 +20,12 @@
     const v = data.versions.filter((x) => x.status === 'ready').pop();
     if (!v) return;
     const k = `${v.v}:${tab}`; if (k === shown) return; shown = k;
-    const video = $('#mVideo'), app = $('#mApp');
-    $('#tVideo').classList.toggle('on', tab === 'video'); $('#tApp').classList.toggle('on', tab === 'app');
-    video.hidden = tab !== 'video'; app.hidden = tab !== 'app';
-    if (tab === 'video') { if (video.dataset.src !== v.video_url) { video.dataset.src = v.video_url; video.src = v.video_url; video.poster = v.shot_url || ''; } video.play().catch(() => {}); app.removeAttribute('src'); }
-    else { video.pause(); app.src = `/intern-app/${id}/${v.v}`; fit(); }
+    const video = $('#mVideo'), app = $('#mApp'), full = $('#full');
+    // 動画は枠の中で流す。「さわる」はアプリを画面いっぱいに開く
+    full.hidden = tab !== 'app';
+    if (video.dataset.src !== v.video_url) { video.dataset.src = v.video_url; video.src = v.video_url; video.poster = v.shot_url || ''; }
+    if (tab === 'video') { video.play().catch(() => {}); app.removeAttribute('src'); }
+    else { video.pause(); app.src = `/intern-app/${id}/${v.v}`; }
     $('#mSum').textContent = v.summary || '';
   };
   const draw = () => {
@@ -64,6 +64,7 @@
 
   $('#tVideo').addEventListener('click', () => { tab = 'video'; show(); });
   $('#tApp').addEventListener('click', () => { tab = 'app'; show(); });
+  $('#fClose').addEventListener('click', () => { tab = 'video'; show(); });
   $('#wCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname); $('#wCopy span').textContent = 'リンクをコピーした'; } catch (e) { $('#wCopy span').textContent = 'コピーできなかった'; } });
   $('#fGo').addEventListener('click', async () => {
     const text = $('#fText').value.trim(); if (!text) { msg(ERR.missing); $('#fText').focus(); return; }

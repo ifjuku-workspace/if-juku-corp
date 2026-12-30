@@ -335,3 +335,16 @@ h1 .boshu { display:block; width:max-content; margin:2px auto 4px; font:400 2em/
 
 /* エレベーターの中のキャラは出さない（箱と階の数字だけ） */
 .lift i { display:none; }
+
+/* ---------- 階数表示: エレベーターの表示板ふう（左上・押せない）。各階の左上の札はやめる ---------- */
+.sc::before { display:none !important; }
+.find { position:fixed; z-index:6; left:8px; top:calc(var(--hd) + 6px); display:grid; grid-template-columns:auto auto; align-items:center; column-gap:6px; row-gap:3px; padding:5px 10px 6px; background:linear-gradient(#23252c,#0b0c10); border:2px solid #8d8f98; border-radius:6px; outline:2px solid #0b0c10; }
+.find i { font-size:18px; color:#ff9a2e; text-shadow:0 0 8px rgba(255,140,30,.9); }
+.find b { min-width:2.1ch; font:400 28px/1 'DotGothic16',monospace; letter-spacing:.04em; text-align:center; color:#ffb347; text-shadow:0 0 10px rgba(255,150,40,.95), 0 0 2px #fff3; }
+.find .lamps { grid-column:1 / -1; display:flex; justify-content:space-between; gap:5px; } .find u { flex:1; height:5px; background:#3a2a16; border-radius:2px; text-decoration:none; } .find u.on { background:#ffb347; box-shadow:0 0 8px rgba(255,150,40,.95); }
+body.lifting .find i { animation:findGo .35s linear infinite; } @keyframes findGo { 50% { opacity:.25; } }
+.find.tick b { animation:findTick .3s steps(3) both; } @keyframes findTick { from { opacity:0; transform:translateY(40%); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce) { body.lifting .find i, .find.tick b { animation:none; } }
+
+/* 階数表示にかからないよう、左上に来る札と帯の中身を右へ寄せる */
+@media (max-width:899px) { #check .eyebrow { transform:translateX(34px); } .reco { padding-left:64px; } }

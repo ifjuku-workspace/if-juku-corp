@@ -108,6 +108,8 @@
 <!-- 上の階に着いた瞬間に横から走りぬける「レベルアップ」の帯（その階でなれる姿の絵・レベル・呼び名） -->
 <div class="lvup" id="lvup" aria-hidden="true"><div><img id="lvImg" src="journey/img/grow_1.webp" alt=""><b id="lvNo">Lv1</b><span id="lvName">練習</span></div></div>
 <!-- エレベーター: 画面の同じ場所にいて、階のほうが流れていく -->
+<!-- 階数表示: エレベーターの表示板ふう（黒い板・光る数字・進む向きの三角・階ごとのランプ）。押せない -->
+<div class="find" id="find" aria-hidden="true"><i class="fa-solid fa-caret-up" id="findDir"></i><b id="findNo">B1</b><span class="lamps"><u></u><u></u><u></u><u></u></span></div>
 <div class="lift" id="lift" aria-hidden="true"><b id="liftNo">B1</b><i></i></div>
 <!-- 挑戦の入口: どの階にいても左下に出ている。押すと、その場で問題の小窓がひらく（階を移動しない） -->
 <button class="dare" id="dare" type="button" data-quiz aria-label="問題に挑戦する"><i class="fa-solid fa-bolt" aria-hidden="true"></i>挑戦</button>

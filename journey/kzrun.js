@@ -69,6 +69,12 @@
   };
   const step = (r, dt) => {
     if (r.done) { r.v = Math.max(3, r.v - 6 * dt); r.x += r.v * dt; return; }
+    // 画面の外（後ろ）へ置いていかれた相手は、空を飛んで画面の中へ戻ってくる
+    if (r.fly) {
+      const f = r.fly; f.t += dt; const u = Math.min(1, f.t / f.dur), to = me.x - f.back; r.x = f.from + (to - f.from) * (1 - (1 - u) * (1 - u));
+      if (u >= 1) { r.fly = null; r.flew = clock; r.v = Math.max(me.v, 8); r.boost = 3; /* 戻った直後は少し粘る */ r.air = 0; r.tackle = 0; r.plan = undefined; r.next = HUR.findIndex((h) => h > r.x + 1); if (r.next < 0) r.next = HUR.length; }
+      return;
+    }
     const before = r.x, top = r.top + r.boost;
     if (r.fall > 0) { r.fall = Math.max(0, r.fall - dt); r.v = r.ko ? r.v * Math.max(0, 1 - 4 * dt) : Math.max(2, r.v - 20 * dt); if (!r.fall) r.ko = false; }   // 0 で止める（負の数が残ると「転んだまま」扱いになり、走る絵もジャンプも止まる）
     else if (r.air > 0) { r.air += dt; if (r.ai && r.hold && r.air / JT > 0.5) toss(r, Math.random() < 0.45); r.v *= 1 - 0.22 * dt; if (r.air >= JT) r.air = 0; }
@@ -97,9 +103,11 @@
   const update = (dt) => {
     clock += dt; shake = Math.max(0, shake - dt);
     for (const r of runners) step(r, dt);
+    const edge = me.x - (W * 0.26) / ppm - 2;                        // 画面の左はしより 2m 後ろ
+    if (!me.done) for (const r of runners) if (r.ai && !r.done && !r.fly && !(r.fall > 0) && r.x < edge && clock - (r.flew || -9) > 2) r.fly = { t: 0, dur: 0.95, from: r.x, back: 1.5 + Math.random() * 2.5 };
     for (const s of shots) {
       s.t += dt; if (s.t < s.dur || s.miss) continue; const o = s.to;
-      if (o.air > 0 || o.tackle > 0) { if (o === me) pop('よけた！'); }
+      if (o.air > 0 || o.tackle > 0 || o.fly) { if (o === me) pop('よけた！'); }
       else if (!o.done && o.fall <= 0) {
         // 命中: 一瞬止めて、後ろへ吹っ飛ばす → ダウン → 起き上がる
         o.fall = o.fallMax = 1.15; o.ko = true; o.air = 0; o.tackle = 0; o.v = -6; stop = 0.09; shake = 0.35;
@@ -138,6 +146,7 @@
     const foot = (r) => laneY(r.lane) + gap * 0.25, hh = S * 0.72;
     // 転んでいる間の動き: u = 0→1。ko は 前半で宙を舞って回り、落ちて寝て、最後に起き上がる。つまずきは前に 1 回転
     const pose = (r) => {
+      if (r.fly) { const u = Math.min(1, r.fly.t / r.fly.dur); return { up: Math.sin(u * Math.PI) * S * 1.7 + (1 - u) * S * 0.4, rot: u * Math.PI * 4, fly: true }; }
       if (r.air > 0) return { up: Math.sin(r.air / JT * Math.PI) * S * 0.62, rot: 0 };
       if (!(r.fall > 0)) return { up: 0, rot: r.tackle > 0 ? 0.45 : 0 };
       const u = 1 - r.fall / (r.fallMax || 0.55);
@@ -172,6 +181,7 @@
       if (r.tackle > 0) { ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 2; for (let i = 0; i < 3; i += 1) { ctx.beginPath(); ctx.moveTo(rx - size * 0.45 - i * 7, y - size * (0.25 + i * 0.2)); ctx.lineTo(rx - size * 0.9 - i * 7, y - size * (0.25 + i * 0.2)); ctx.stroke(); } }
       if (r === me) { ctx.fillStyle = '#ffd86a'; const ay = y - up - size - (r.hold ? hh * 0.55 : 0) - 4; ctx.beginPath(); ctx.moveTo(rx - 6, ay - 9); ctx.lineTo(rx + 6, ay - 9); ctx.lineTo(rx, ay); ctx.fill(); }
       spr(r.id, rx + (r.tackle > 0 ? size * 0.12 : 0), y - up - (ps.down ? size * 0.12 : 0), size, fr, ps.rot);
+      if (ps.fly) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; for (let i = 0; i < 3; i += 1) { ctx.beginPath(); ctx.moveTo(rx - size * 0.5 - i * 8, y - up - size * (0.3 + i * 0.18)); ctx.lineTo(rx - size * 1.1 - i * 8, y - up - size * (0.2 + i * 0.18)); ctx.stroke(); } }
       if (ps.down) { ctx.fillStyle = '#ffd86a'; for (let i = 0; i < 3; i += 1) { const a = t * 6 + i * 2.1; ctx.fillRect(rx + Math.cos(a) * size * 0.3 - 2, y - size * 0.62 + Math.sin(a) * 4 - 2, 4, 4); } }   // ダウン中: 頭の上で星が回る
       if (r.hold) { hurdle(rx, y - up - size * 0.92, hh * 0.5, -0.25, true); if (r === me && r.air > 0) { const on = inWin(r); ctx.strokeStyle = on ? '#ffd86a' : 'rgba(255,255,255,.45)'; ctx.lineWidth = on ? 4 : 2; ctx.beginPath(); ctx.arc(rx, y - up - size * 0.92 - hh * 0.25, hh * (on ? 0.5 : 0.62), 0, 7); ctx.stroke(); } }
     }
@@ -219,5 +229,5 @@
   requestAnimationFrame(loop);
   // 点検用: 自分のすぐ前の相手から、自分に向けて 1 個投げさせる
   const testShot = () => { if (mode !== 'run') return; const by = runners.find((r) => r !== me); by.x = me.x + 7; shots.push({ fx: by.x, fl: by.lane, to: me, by, t: 0, dur: 0.5 }); };
-  window.KZ = { test: testShot, playing: () => mode === 'run' || mode === 'count', peek: () => (me ? { air: me.air > 0, tackle: me.tackle > 0, hold: me.hold, shots: shots.length, x: Math.round(me.x) } : null) };
+  window.KZ = { test: testShot, playing: () => mode === 'run' || mode === 'count', peek: () => (me ? { air: me.air > 0, tackle: me.tackle > 0, hold: me.hold, shots: shots.length, x: Math.round(me.x), fly: runners.filter((r) => r.fly).length, gaps: runners.filter((r) => r !== me).map((r) => Math.round(r.x - me.x)) } : null) };
 })();

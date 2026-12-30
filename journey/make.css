@@ -34,3 +34,4 @@
 .mk .win .ready.own-on .sum { display:none; }
 @media (max-height:720px) { .mk.is-ready .in > .sent { display:none; } .mk.is-ready .sc .in { grid-template-rows:auto minmax(0,1fr) auto; } .mk .win .ready .sum { display:none; } }
 .mk [hidden] { display:none !important; }
+.mk .in > .sent:empty { display:none; }

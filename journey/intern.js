@@ -28,7 +28,10 @@
     if (!parts[dig]) { $('#dIn').focus({ preventScroll: true }); return; }
     if (dig < DIG.length - 1) { dig += 1; draw(); } else { $('#rSent').textContent = sentence(); $('#rNote').textContent = '3〜10分でできる'; go(3); }
   };
-  $('#qStart').addEventListener('click', () => { dig = 0; parts = ['', '', '', '']; draw(); go(1); });
+  // 問題の小窓: どの階からでも、その場でひらく（左下の「挑戦」と、3階の「やってみる」）。とじても、答えた所までは残る
+  const sheet = $('#qsheet'), shut = () => { sheet.hidden = true; };
+  document.querySelectorAll('[data-quiz]').forEach((b) => b.addEventListener('click', () => { if (quiz.dataset.step !== '3') { draw(); go(1); } sheet.hidden = false; }));
+  $('#qClose').addEventListener('click', shut); sheet.addEventListener('click', (e) => { if (e.target === sheet) shut(); }); addEventListener('keydown', (e) => { if (e.key === 'Escape') shut(); });
   $('#dChips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) step(b.textContent); });
   $('#dNext').addEventListener('click', () => step($('#dIn').value.trim()));
   $('#dBack').addEventListener('click', () => { if (dig > 0) { dig -= 1; draw(); } });
@@ -46,15 +49,16 @@
   });
   // 4つの階: 地下から始まり、上へ登っていく（並びは CSS で下から上へ積んである。上へ進むほど scrollTop は負に増える）
   const main = $('#koma'), scs = [...main.querySelectorAll('.sc')], dots = [...document.querySelectorAll('.kdots button')], prev = $('#kPrev'), next = $('#kNext'); let cur = -1;
-  scs.forEach((n, i) => { n.dataset.no = ['B1', '1F', '2F', '3F'][i] || i + 1; });
+  const LV = ['練習', '担当', '広がる', '報酬'];   // 階 = レベル（地下 Lv1 → 3階 Lv4）
+  scs.forEach((n, i) => { n.dataset.no = `${['B1', '1F', '2F', '3F'][i] || i + 1}・Lv${i + 1}`; }); for (let i = 1; i <= 4; i += 1) new Image().src = `journey/img/grow_${i}.webp`;
   const lift = $('#lift'), liftNo = $('#liftNo'); let idle = 0;
   const to = (i) => { i = Math.max(0, Math.min(scs.length - 1, i)); main.scrollTo({ top: -i * main.clientHeight }); };
   const mark = () => { const i = Math.round(Math.abs(main.scrollTop) / main.clientHeight);
     if (lift) { lift.classList.add('moving'); document.body.classList.add('lifting'); clearTimeout(idle); idle = setTimeout(() => { lift.classList.remove('moving'); document.body.classList.remove('lifting'); }, 220); }   /* 動いている間はエレベーターが光る */
     if (i === cur) return; if (cur >= 0) document.body.classList.add('moved');
-    if (cur >= 0 && i > cur) { const r = $('#rankup'); $('#rankStars').innerHTML = '<i class="fa-solid fa-star"></i>'.repeat(i + 1); r.classList.remove('show'); void r.offsetWidth; r.classList.add('show'); }   /* 上の階へ着いたらランクアップ */ cur = i; document.body.classList.toggle('attop', i === scs.length - 1); document.body.dataset.floor = i; if (liftNo) liftNo.textContent = scs[i].dataset.no; scs.forEach((n, k) => n.classList.toggle('now', k === i)); dots.forEach((d, k) => { d.classList.toggle('on', k === i); if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); }); prev.disabled = i === 0; next.disabled = i === scs.length - 1; };
+    if (cur >= 0 && i > cur) { const r = $('#lvup'); $('#lvImg').src = `journey/img/grow_${i + 1}.webp`; $('#lvNo').textContent = `Lv${i + 1}`; $('#lvName').textContent = LV[i]; r.classList.remove('show'); void r.offsetWidth; r.classList.add('show'); }   /* 上の階へ着いたらレベルアップの帯 */ cur = i; document.body.classList.toggle('attop', i === scs.length - 1); document.body.dataset.floor = i; if (liftNo) liftNo.textContent = ['B1', '1F', '2F', '3F'][i]; scs.forEach((n, k) => n.classList.toggle('now', k === i)); dots.forEach((d, k) => { d.classList.toggle('on', k === i); if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); }); prev.disabled = i === 0; next.disabled = i === scs.length - 1; };
   main.addEventListener('scroll', mark, { passive: true }); addEventListener('resize', () => { main.scrollTo({ top: -Math.max(0, cur) * main.clientHeight, behavior: 'instant' }); }); mark(); if (lift) lift.classList.remove('moving'); document.body.classList.remove('lifting');
-  prev.addEventListener('click', () => to(cur - 1)); next.addEventListener('click', () => to(cur + 1)); dots.forEach((d, i) => d.addEventListener('click', () => to(i)));
-  addEventListener('keydown', (e) => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); to(cur + 1); } else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); to(cur - 1); } });
+  prev.addEventListener('click', () => to(cur - 1)); next.addEventListener('click', () => to(cur + 1)); dots.forEach((d, i) => d.addEventListener('click', () => to(i))); $('#lvup').addEventListener('animationend', (e) => { if (e.target.id === 'lvup') e.target.classList.remove('show'); });
+  addEventListener('keydown', (e) => { if (/INPUT|TEXTAREA/.test(e.target.tagName) || !$('#qsheet').hidden) return; if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); to(cur + 1); } else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); to(cur - 1); } });
   const h = scs.findIndex((n) => '#' + n.id === location.hash); if (h > 0) main.scrollTo({ top: -h * main.clientHeight, behavior: 'instant' });
 })();

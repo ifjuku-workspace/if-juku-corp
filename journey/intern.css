@@ -173,10 +173,10 @@ h1 .sub { font-size:.62em; letter-spacing:.04em; color:#fff; }
 /* ---------- ビルの断面: 地下の工房から始まり、上へ登っていく（地下 B1 → 1階 → 2階 → 屋上）。4つの階を下から上へ積む ---------- */
 main { display:flex; flex-direction:column-reverse; } .sc { flex:0 0 100svh; }
 .sky { display:none; }
-.sc#check { background:linear-gradient(rgba(6,8,34,.5),rgba(6,8,34,.3) 60%,rgba(6,8,34,0) 82%), url(img/floors/b1.webp) center bottom / cover #0b1036 !important; }
-.sc#make { background:linear-gradient(rgba(6,8,34,.5),rgba(6,8,34,.3) 60%,rgba(6,8,34,0) 82%), url(img/floors/f1.webp) center bottom / cover #0b1036 !important; }
-.sc#how { background:linear-gradient(rgba(6,8,34,.5),rgba(6,8,34,.3) 60%,rgba(6,8,34,0) 82%), url(img/floors/f2.webp) center bottom / cover #0b1036 !important; }
-.sc#join { background:linear-gradient(rgba(6,8,34,.45),rgba(6,8,34,.25) 60%,rgba(6,8,34,0) 82%), url(img/floors/f3.webp) center bottom / cover #0b1036 !important; }
+.sc#join { background:linear-gradient(rgba(6,8,34,.5),rgba(6,8,34,.3) 60%,rgba(6,8,34,0) 82%), url(img/floors/b1.webp) center bottom / cover #0b1036 !important; }
+.sc#how { background:linear-gradient(rgba(6,8,34,.5),rgba(6,8,34,.3) 60%,rgba(6,8,34,0) 82%), url(img/floors/f1.webp) center bottom / cover #0b1036 !important; }
+.sc#make { background:linear-gradient(rgba(6,8,34,.5),rgba(6,8,34,.3) 60%,rgba(6,8,34,0) 82%), url(img/floors/f2.webp) center bottom / cover #0b1036 !important; }
+.sc#check { background:linear-gradient(rgba(6,8,34,.78),rgba(6,8,34,.45) 45%,rgba(6,8,34,0) 82%), url(img/floors/f3.webp) center bottom / cover #0b1036 !important; }
 .sc { image-rendering:pixelated; }
 /* 床: 赤い鉄骨の梁。その下は階と階のあいだ */
 .sc .ground, .ground.brick, .ground.stone, .ground.grass { background:url(img/floors/girder.webp) 0 0 / auto 46px repeat-x, linear-gradient(#0b1036,#060822) !important; box-shadow:0 -3px 0 rgba(0,0,0,.35); }
@@ -240,3 +240,38 @@ body.lifting .party .walk { animation:step .3s steps(8) infinite, cross var(--t)
 @keyframes starIn { from { scale:0; rotate:-120deg; } to { scale:1; rotate:0deg; } }
 @media (max-height:740px) { .rankup { bottom:206px; } .rankup b { font-size:19px; } }
 @media (prefers-reduced-motion: reduce) { .rankup.show, .rankup.show span i { animation-duration:.01s; } }
+
+/* ---------- 見直し（12-30）: キャラはなめらかな絵に。頭の持ち物と星の札はやめ、階 = レベルで見せる ---------- */
+/* 5 人は立体のモデルから書き出したコマ（ドットに落とさない）。階ごとの色がえ・頭の持ち物は無し */
+.party .walk, .lift i { background-image:url(img/walk.webp); image-rendering:auto; } body[data-floor] .party .walk { filter:drop-shadow(0 4px 0 rgba(0,0,0,.3)); }
+.party .walk b, .rankup { display:none; }
+/* 左上の札: 階とレベル（B1・Lv1 など） */
+.sc::before { width:auto; padding:0 9px; font-size:17px; white-space:nowrap; }
+/* レベルアップの帯: 上の階に着いた瞬間、黒と金の帯が左から走りこみ、その階でなれる姿の絵・レベル・呼び名を見せて右へぬける */
+.lvup { position:fixed; z-index:20; left:0; right:0; top:40%; height:96px; pointer-events:none; overflow:hidden; visibility:hidden; }
+.lvup > div { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:12px; background:#15110a; border-top:5px solid #ffd21f; border-bottom:5px solid #ffd21f; box-shadow:0 -10px 0 -5px #ff3d7f, 0 10px 0 -5px #ff3d7f; transform:translateX(-102%) skewX(-10deg); }
+.lvup img { width:74px; height:74px; object-fit:cover; border-radius:10px; border:3px solid #ffd21f; background:#fff; transform:skewX(10deg) rotate(-4deg); }
+.lvup b { color:#ffd21f; font:400 44px/1 "Dela Gothic One",'DotGothic16',sans-serif; text-shadow:3px 3px 0 #ff3d7f; }
+.lvup span { padding:0 10px; background:#ffd21f; color:#15110a; font:400 22px/1.6 "Dela Gothic One",'DotGothic16',sans-serif; white-space:nowrap; }
+.lvup.show { visibility:visible; animation:lvHold 1.75s linear .3s both; } .lvup.show > div { animation:lvRun 1.75s cubic-bezier(.2,.9,.2,1) .3s both; } .lvup.show b { animation:lvNo .5s cubic-bezier(.2,2,.4,1) .75s both; }
+@keyframes lvHold { from, to { visibility:visible; } }
+@keyframes lvRun { 0% { transform:translateX(-102%) skewX(-10deg); } 18%,76% { transform:translateX(0) skewX(-10deg); } 100% { transform:translateX(104%) skewX(-10deg); } }
+@keyframes lvNo { from { scale:2.4; opacity:0; } to { scale:1; opacity:1; } }
+@media (max-height:740px) { .lvup { height:84px; } .lvup img { width:62px; height:62px; } .lvup b { font-size:38px; } }
+@media (prefers-reduced-motion: reduce) { .lvup.show, .lvup.show > div, .lvup.show b { animation-duration:.6s; } }
+/* 3階の問題の下に置く、LINE の小さめのボタン */
+.st.s0 .btn.line { margin-top:8px; min-height:44px; padding:4px 16px; font-size:16px; }
+
+/* ---------- 挑戦の入口（どの階でも左下に出ている）と、その場でひらく問題の小窓 ---------- */
+.dare { position:fixed; z-index:12; left:6px; bottom:140px; width:66px; height:74px; display:grid; place-items:center; align-content:center; gap:0; border:0; border-radius:14px; background:linear-gradient(115deg,#ffbd70,#ff9148); color:#321805; font:700 16px/1.4 'Zen Maru Gothic',sans-serif; letter-spacing:.04em; cursor:pointer; box-shadow:0 5px 0 var(--main-d), 0 0 0 3px #15110a; animation:darePulse 1.6s ease-in-out infinite; }
+.dare i { font-size:24px; } .dare:active { transform:translateY(4px); box-shadow:0 1px 0 var(--main-d), 0 0 0 3px #15110a; }
+@keyframes darePulse { 50% { box-shadow:0 5px 0 var(--main-d), 0 0 0 3px #15110a, 0 0 20px 6px rgba(255,160,72,.75); } }
+body.attop .dare { display:none; }   /* 3階には同じ入口（やってみる）が中にある */
+.qsheet { position:fixed; z-index:40; inset:0; display:grid; place-items:center; padding:60px 14px 20px; background:rgba(6,8,34,.84); } .qsheet[hidden] { display:none; }
+.qsheet__in { position:relative; width:min(100%,560px); animation:pop .25s both; }
+.qx { position:absolute; right:0; top:-56px; width:48px; height:48px; border:0; border-radius:12px; background:#39437e; color:#fff; font-size:20px; cursor:pointer; box-shadow:0 4px 0 #1c2350; } .qx:active { transform:translateY(3px); box-shadow:0 1px 0 #1c2350; }
+.win.card0 { min-height:0; padding:16px; }
+/* 左上の札は小さめに（上の見出しに重ならないように） */
+.sc::before { height:28px; font-size:15px; top:calc(var(--hd) + 6px); }
+@media (max-height:740px) { .dare { bottom:102px; height:66px; } #check .in { padding-top:22px; } }
+@media (prefers-reduced-motion: reduce) { .dare { animation:none; } }

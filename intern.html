@@ -22,59 +22,19 @@
 </header>
 
 <main id="koma">
-<!-- 1. 適性チェック -->
-<section class="sc hero" id="check" aria-label="適性チェック">
-  <div class="sky" aria-hidden="true"><i class="cl a"></i><i class="cl b"></i><i class="cl c"></i></div>
+<!-- B1. はじまり: ゲーム好きの生徒だった先輩たち -->
+<section class="sc last night" id="join" aria-label="先輩たちと、話してみる">
+  <div class="sky" aria-hidden="true"><i class="moon"></i><i class="star a"></i><i class="star b"></i><i class="star c"></i><i class="star d"></i><i class="star e"></i><i class="star f"></i></div>
   <div class="in">
-    <p class="eyebrow"><i class="fa-solid fa-gamepad" aria-hidden="true"></i>若者インターン・小中高大生</p>
-    <h1><span class="nb"><em>AI開発ができる人</em>、</span><span class="nb">募集中！</span><span class="nb sub">この問題ができたら、働いてほしい</span></h1>
-
-    <div class="win" id="quiz" data-step="0">
-      <!-- はじめ: この問題の流れ（押せない・絵で見せる）と、はじめるボタン -->
-      <div class="st s0">
-        <p class="big">まずは、やってみよう</p>
-        <ol class="road" aria-label="この問題の流れ"><li><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>作る</li><li><i class="fa-solid fa-wrench" aria-hidden="true"></i>直す</li><li><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>送る</li><li><i class="fa-solid fa-comments" aria-hidden="true"></i>面談</li></ol>
-        <button class="btn" type="button" id="qStart"><i class="fa-solid fa-play" aria-hidden="true"></i>やってみる</button>
-      </div>
-      <!-- 1つを掘り下げる: だれが・どんなときに・なにをする・使うとどうなる。選ぶだけでも文になる -->
-      <div class="st s1">
-        <p class="sent" id="dSent" aria-live="polite"></p>
-        <p class="ask"><i class="fa-solid fa-pen" aria-hidden="true"></i><span id="dQ"></span><em id="dNo"></em></p>
-        <div class="chips" id="dChips"></div>
-        <div class="own"><button class="ic" type="button" id="dBack" aria-label="ひとつ前にもどる"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><input id="dIn" type="text" maxlength="24" autocomplete="off" aria-label="じぶんの言葉で書く"><button class="btn s" type="button" id="dNext"><i class="fa-solid fa-check" aria-hidden="true"></i>決定</button></div>
-      </div>
-      <!-- 言葉にできたら、そのまま家の AI に作ってもらう -->
-      <div class="st s3">
-        <p class="q">これを、AIに作ってもらう</p>
-        <p class="sent" id="rSent"></p>
-        <div class="two2"><button class="ic" type="button" id="rBack" aria-label="書き直す"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><button class="btn" type="button" id="rMake"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>AIに作ってもらう</span></button></div>
-        <p class="note" id="rNote">3〜10分でできる</p>
-      </div>
-    </div>
+    <p class="eyebrow"><i class="fa-solid fa-user-group" aria-hidden="true"></i>先輩たち</p>
+    <h2><span class="nb">はじまりは、</span><span class="nb"><em>ゲーム好きの生徒</em></span></h2>
+    <div class="pics"><img class="a" src="journey/img/real/story_esports_1.webp" alt="eスポーツの大会に出るメンバー" loading="lazy"><img class="b" src="journey/img/real/intern_tsuguba_1.webp" alt="インターンでアプリづくりを教わるようす" loading="lazy"><img class="c" src="journey/img/real/story_laptop_1.webp" alt="パソコンをのぞき込む生徒たちと高崎" loading="lazy"></div>
+    <p class="fact"><i class="fa-solid fa-users" aria-hidden="true"></i>実案件に入った若者 <b>約20人</b></p>
+    <p class="foot">秋田市・オンライン　小中高大生</p>
   </div>
-  <div class="ground" aria-hidden="true"><i class="walk w1"></i><i class="walk w2"></i><i class="walk w3"></i></div>
+  <div class="ground grass" aria-hidden="true"><img class="crew" src="journey/img/cast5.webp" alt="" loading="lazy"></div>
 </section>
-
-<!-- 2. こういう物を作る -->
-<section class="sc day" id="make" aria-label="こういう物を作る">
-  <div class="sky" aria-hidden="true"><i class="sun"></i><i class="cl a"></i><i class="cl b"></i><i class="cl c"></i></div>
-  <div class="in">
-    <p class="eyebrow"><i class="fa-solid fa-cube" aria-hidden="true"></i>つくるもの</p>
-    <h2><span class="nb">練習じゃない。</span><span class="nb"><em>本物のお店</em>で動く</span></h2>
-    <div class="board">
-    <ul class="shots">
-      <li><img src="journey/img/case_salon.webp" alt="美容室の予約アプリの画面" loading="lazy"><p><i class="fa-solid fa-scissors" aria-hidden="true"></i>美容室の予約</p></li>
-      <li><img src="journey/img/case_gym.webp" alt="体育館を無人で貸し出すアプリの画面" loading="lazy"><p><i class="fa-solid fa-dumbbell" aria-hidden="true"></i>無人の体育館</p></li>
-      <li><img src="journey/img/wk_shift.webp" alt="清掃シフトを決めるアプリの画面" loading="lazy"><p><i class="fa-solid fa-broom" aria-hidden="true"></i>宿の清掃シフト</p></li>
-      <li><img src="journey/img/kitazuna-title.webp" alt="自社ゲーム Kitazuna の画面" loading="lazy"><p><i class="fa-solid fa-gamepad" aria-hidden="true"></i>自社のゲーム</p></li>
-    </ul>
-    <p class="fact"><i class="fa-solid fa-bolt" aria-hidden="true"></i>納品<b>7本</b>が、毎日使われている</p>
-    </div>
-  </div>
-  <div class="ground brick" aria-hidden="true"><i class="walk w1 r2"></i><i class="walk w2 r4"></i></div>
-</section>
-
-<!-- 3. こうやって作る -->
+<!-- 1F. こうやって作る -->
 <section class="sc cave" id="how" aria-label="こうやって作る">
   <div class="sky" aria-hidden="true"><i class="star a"></i><i class="star b"></i><i class="star c"></i><i class="star d"></i><i class="star e"></i></div>
   <div class="in">
@@ -98,33 +58,82 @@
   <div class="ground stone" aria-hidden="true"><i class="walk w1 r1"></i></div>
 </section>
 
-<!-- 4. 先輩と、話す入口 -->
-<section class="sc last night" id="join" aria-label="先輩たちと、話してみる">
-  <div class="sky" aria-hidden="true"><i class="moon"></i><i class="star a"></i><i class="star b"></i><i class="star c"></i><i class="star d"></i><i class="star e"></i><i class="star f"></i></div>
+<!-- 2F. こういう物を作る -->
+<section class="sc day" id="make" aria-label="こういう物を作る">
+  <div class="sky" aria-hidden="true"><i class="sun"></i><i class="cl a"></i><i class="cl b"></i><i class="cl c"></i></div>
   <div class="in">
-    <p class="eyebrow"><i class="fa-solid fa-user-group" aria-hidden="true"></i>先輩たち</p>
-    <h2><span class="nb">はじまりは、</span><span class="nb"><em>ゲーム好きの生徒</em></span></h2>
-    <div class="pics"><img class="a" src="journey/img/real/story_esports_1.webp" alt="eスポーツの大会に出るメンバー" loading="lazy"><img class="b" src="journey/img/real/intern_tsuguba_1.webp" alt="インターンでアプリづくりを教わるようす" loading="lazy"><img class="c" src="journey/img/real/story_laptop_1.webp" alt="パソコンをのぞき込む生徒たちと高崎" loading="lazy"></div>
-    <p class="fact"><i class="fa-solid fa-users" aria-hidden="true"></i>実案件に入った若者 <b>約20人</b></p>
-    <a class="btn green wide" href="https://lin.ee/I4dbdzC" target="_blank" rel="noopener"><i class="fa-brands fa-line" aria-hidden="true"></i>LINEで話す</a>
-    <p class="foot">秋田市・オンライン　小中高大生</p>
+    <p class="eyebrow"><i class="fa-solid fa-cube" aria-hidden="true"></i>つくるもの</p>
+    <h2><span class="nb">練習じゃない。</span><span class="nb"><em>本物のお店</em>で動く</span></h2>
+    <div class="board">
+    <ul class="shots">
+      <li><img src="journey/img/case_salon.webp" alt="美容室の予約アプリの画面" loading="lazy"><p><i class="fa-solid fa-scissors" aria-hidden="true"></i>美容室の予約</p></li>
+      <li><img src="journey/img/case_gym.webp" alt="体育館を無人で貸し出すアプリの画面" loading="lazy"><p><i class="fa-solid fa-dumbbell" aria-hidden="true"></i>無人の体育館</p></li>
+      <li><img src="journey/img/wk_shift.webp" alt="清掃シフトを決めるアプリの画面" loading="lazy"><p><i class="fa-solid fa-broom" aria-hidden="true"></i>宿の清掃シフト</p></li>
+      <li><img src="journey/img/kitazuna-title.webp" alt="自社ゲーム Kitazuna の画面" loading="lazy"><p><i class="fa-solid fa-gamepad" aria-hidden="true"></i>自社のゲーム</p></li>
+    </ul>
+    <p class="fact"><i class="fa-solid fa-bolt" aria-hidden="true"></i>納品<b>7本</b>が、毎日使われている</p>
+    </div>
   </div>
-  <div class="ground grass" aria-hidden="true"><img class="crew" src="journey/img/cast5.webp" alt="" loading="lazy"></div>
+  <div class="ground brick" aria-hidden="true"><i class="walk w1 r2"></i><i class="walk w2 r4"></i></div>
 </section>
+
+<!-- 3F. 募集と、適性チェックの問題 -->
+<section class="sc hero" id="check" aria-label="適性チェック">
+  <div class="sky" aria-hidden="true"><i class="cl a"></i><i class="cl b"></i><i class="cl c"></i></div>
+  <div class="in">
+    <p class="eyebrow"><i class="fa-solid fa-gamepad" aria-hidden="true"></i>若者インターン・小中高大生</p>
+    <h1><span class="nb"><em>AI開発ができる人</em>、</span><span class="nb">募集中！</span><span class="nb sub">この問題ができたら、働いてほしい</span></h1>
+
+    <!-- はじめの札: この問題の流れ（押せない・絵で見せる）と、はじめるボタン。問題そのものは、どの階からでも開ける小窓（下の #qsheet）に出る -->
+    <div class="win card0">
+      <div class="st s0" style="display:grid">
+        <p class="big">まずは、やってみよう</p>
+        <ol class="road" aria-label="この問題の流れ"><li><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>作る</li><li><i class="fa-solid fa-wrench" aria-hidden="true"></i>直す</li><li><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>送る</li><li><i class="fa-solid fa-comments" aria-hidden="true"></i>面談</li></ol>
+        <button class="btn" type="button" data-quiz><i class="fa-solid fa-play" aria-hidden="true"></i>やってみる</button>
+        <a class="btn green s line" href="https://lin.ee/I4dbdzC" target="_blank" rel="noopener"><i class="fa-brands fa-line" aria-hidden="true"></i>LINEで話す</a>
+      </div>
+    </div>
+  </div>
+  <div class="ground" aria-hidden="true"><i class="walk w1"></i><i class="walk w2"></i><i class="walk w3"></i></div>
+</section>
+
 </main>
 <!-- 上へ進む合図: 工事の標識ふうの札と、上へ払う手（いちばん上の階では消える） -->
 <div class="upcue" id="upcue" aria-hidden="true"><i class="fa-solid fa-angles-up"></i><b>上へスワイプ</b><i class="fa-solid fa-angles-up"></i></div>
 <div class="swipeDemo" id="swipeDemo" aria-hidden="true"><span></span><i class="fa-solid fa-hand-pointer"></i></div>
-<!-- いっしょに登る 5 人: 画面の同じ高さを歩き、階が動く間は跳びはねる。階ごとに持ち物が変わる（虫 → 工具 → グラス → 王冠） -->
-<div class="party" id="party" aria-hidden="true"><i class="walk"><b></b></i><i class="walk"><b></b></i><i class="walk"><b></b></i><i class="walk"><b></b></i><i class="walk"><b></b></i></div>
-<!-- 上の階に着いた瞬間に出る「ランクアップ」（星の数 = いまの階） -->
-<div class="rankup" id="rankup" aria-hidden="true"><span id="rankStars"></span><b>ランクアップ</b></div>
+<!-- いっしょに登る 5 人: 画面の同じ高さを歩き、階が動く間は跳びはねる。絵は立体のモデルから書き出したなめらかなコマ -->
+<div class="party" id="party" aria-hidden="true"><i class="walk"></i><i class="walk"></i><i class="walk"></i><i class="walk"></i><i class="walk"></i></div>
+<!-- 上の階に着いた瞬間に横から走りぬける「レベルアップ」の帯（その階でなれる姿の絵・レベル・呼び名） -->
+<div class="lvup" id="lvup" aria-hidden="true"><div><img id="lvImg" src="journey/img/grow_1.webp" alt=""><b id="lvNo">Lv1</b><span id="lvName">練習</span></div></div>
 <!-- エレベーター: 画面の同じ場所にいて、階のほうが流れていく -->
 <div class="lift" id="lift" aria-hidden="true"><b id="liftNo">B1</b><i></i></div>
+<!-- 挑戦の入口: どの階にいても左下に出ている。押すと、その場で問題の小窓がひらく（階を移動しない） -->
+<button class="dare" id="dare" type="button" data-quiz aria-label="問題に挑戦する"><i class="fa-solid fa-bolt" aria-hidden="true"></i>挑戦</button>
+<div class="qsheet" id="qsheet" data-noswipe hidden>
+  <div class="qsheet__in">
+    <button class="qx" type="button" id="qClose" aria-label="とじる"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    <div class="win" id="quiz" data-step="1">
+      <!-- 1つを掘り下げる: だれが・どんなときに・なにをする・使うとどうなる。選ぶだけでも文になる -->
+      <div class="st s1">
+        <p class="sent" id="dSent" aria-live="polite"></p>
+        <p class="ask"><i class="fa-solid fa-pen" aria-hidden="true"></i><span id="dQ"></span><em id="dNo"></em></p>
+        <div class="chips" id="dChips"></div>
+        <div class="own"><button class="ic" type="button" id="dBack" aria-label="ひとつ前にもどる"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><input id="dIn" type="text" maxlength="24" autocomplete="off" aria-label="じぶんの言葉で書く"><button class="btn s" type="button" id="dNext"><i class="fa-solid fa-check" aria-hidden="true"></i>決定</button></div>
+      </div>
+      <!-- 言葉にできたら、そのまま家の AI に作ってもらう -->
+      <div class="st s3">
+        <p class="q">これを、AIに作ってもらう</p>
+        <p class="sent" id="rSent"></p>
+        <div class="two2"><button class="ic" type="button" id="rBack" aria-label="書き直す"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><button class="btn" type="button" id="rMake"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>AIに作ってもらう</span></button></div>
+        <p class="note" id="rNote">3〜10分でできる</p>
+      </div>
+    </div>
+  </div>
+</div>
 <!-- 階の移動: 下へ・上へ の矢印と、いま何階かの印 -->
 <nav class="knav" aria-label="階の移動">
   <button type="button" class="kb" id="kPrev" aria-label="下の階へ"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-  <ol class="kdots"><li><button type="button" aria-label="1コマ目 適性チェック"><i class="fa-solid fa-bolt" aria-hidden="true"></i></button></li><li><button type="button" aria-label="2コマ目 つくるもの"><i class="fa-solid fa-cube" aria-hidden="true"></i></button></li><li><button type="button" aria-label="3コマ目 つくりかた"><i class="fa-solid fa-route" aria-hidden="true"></i></button></li><li><button type="button" aria-label="4コマ目 先輩と話す"><i class="fa-brands fa-line" aria-hidden="true"></i></button></li></ol>
+  <ol class="kdots"><li><button type="button" aria-label="地下 はじまり"><i class="fa-solid fa-user-group" aria-hidden="true"></i></button></li><li><button type="button" aria-label="1階 つくりかた"><i class="fa-solid fa-route" aria-hidden="true"></i></button></li><li><button type="button" aria-label="2階 つくるもの"><i class="fa-solid fa-cube" aria-hidden="true"></i></button></li><li><button type="button" aria-label="3階 挑戦する"><i class="fa-solid fa-bolt" aria-hidden="true"></i></button></li></ol>
   <button type="button" class="kb" id="kNext" aria-label="上の階へ"><i class="fa-solid fa-chevron-up" aria-hidden="true"></i></button>
 </nav>
 <script src="journey/intern.js" defer></script>

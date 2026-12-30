@@ -27,19 +27,25 @@
   const BIG = { 7: 1.45 };                                             // スギノオウ（杉の王）は大きく
   // 音: 音声ファイルは使わず、その場で合成する。最初のタップで鳴りはじめる。右下のスピーカーで消せる
   const snd = (() => {
-    let ac = null, master = null, nb = null, mute = false, nextT = 0, stepI = 0; try { mute = localStorage.getItem('kzMute') === '1'; } catch (e) { /* 保存できない端末 */ }
-    const unlock = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); master = ac.createGain(); master.gain.value = mute ? 0 : 0.55; master.connect(ac.destination); } if (ac.state === 'suspended') ac.resume(); };
-    const tone = (type, f0, f1, dur, vol, at = 0) => { if (!ac || mute) return; const t0 = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t0); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t0 + dur); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur); o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.02); };
+    let ac = null, master = null, bus = null, out = null, nb = null, mute = false, nextT = 0, stepI = 0; try { mute = localStorage.getItem('kzMute') === '1'; } catch (e) { /* 保存できない端末 */ }
+    const unlock = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); master = ac.createGain(); master.gain.value = mute ? 0 : 0.55; master.connect(ac.destination);
+        // 効果音の通り道: そのまま + 残響（合成した響き）+ 短いやまびこ
+        bus = ac.createGain(); bus.connect(master); const cv2 = ac.createConvolver(), len = Math.floor(ac.sampleRate * 1.4), ir = ac.createBuffer(2, len, ac.sampleRate);
+        for (let c = 0; c < 2; c += 1) { const d = ir.getChannelData(c); for (let i = 0; i < len; i += 1) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2.6; }
+        cv2.buffer = ir; const wet = ac.createGain(); wet.gain.value = 0.5; bus.connect(cv2); cv2.connect(wet); wet.connect(master);
+        const dl = ac.createDelay(0.5), fb = ac.createGain(), echo = ac.createGain(); dl.delayTime.value = 0.13; fb.gain.value = 0.38; echo.gain.value = 0.32; bus.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(echo); echo.connect(master); out = master; } if (ac.state === 'suspended') ac.resume(); };
+    const tone = (type, f0, f1, dur, vol, at = 0) => { if (!ac || mute) return; const t0 = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t0); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t0 + dur); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur); o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + dur + 0.02); };
     const noise = (dur, vol, freq, type = 'bandpass', at = 0) => {
       if (!ac || mute) return; if (!nb) { nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i += 1) d[i] = Math.random() * 2 - 1; }
-      const t0 = ac.currentTime + at, src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = nb; f.type = type; f.frequency.value = freq; g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur); src.connect(f); f.connect(g); g.connect(master); src.start(t0, Math.random() * 0.5, dur + 0.02);
+      const t0 = ac.currentTime + at, src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = nb; f.type = type; f.frequency.value = freq; g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur); src.connect(f); f.connect(g); g.connect(out); src.start(t0, Math.random() * 0.5, dur + 0.02);
     };
     const fx = {
       jump: () => tone('square', 330, 780, 0.13, 0.14),
       tackle: () => { noise(0.18, 0.35, 500, 'lowpass'); tone('sawtooth', 220, 80, 0.16, 0.18); },
-      crack: () => { noise(0.05, 0.7, 3000, 'highpass'); noise(0.2, 0.45, 1800); tone('square', 170, 50, 0.18, 0.28); },                       // バキッ
-      shoot: (k = 1) => { tone('square', 2600, 480, 0.15, 0.2 * k); tone('square', 600, 3400, 0.13, 0.17 * k, 0.06); tone('sawtooth', 1900, 180, 0.32, 0.09 * k, 0.02); noise(0.25, 0.12 * k, 4000, 'highpass'); },   // ピキュン
-      hit: () => { noise(0.06, 1, 3600, 'highpass'); noise(0.24, 0.6, 900); tone('sine', 190, 40, 0.32, 0.7); tone('square', 900, 120, 0.1, 0.2); },   // バシッ
+      crack: () => { noise(0.05, 1, 3200, 'highpass'); noise(0.28, 0.7, 1700); noise(0.4, 0.3, 500, 'lowpass'); tone('square', 190, 45, 0.24, 0.4); tone('sine', 120, 38, 0.35, 0.6); },                       // バキッ
+      shoot: (k = 1) => { tone('square', 700, 3600, 0.07, 0.24 * k); tone('square', 3600, 320, 0.42, 0.22 * k, 0.06); tone('sawtooth', 3000, 240, 0.5, 0.12 * k, 0.06); tone('sine', 4200, 900, 0.5, 0.14 * k, 0.05); noise(0.4, 0.18 * k, 5000, 'highpass'); },   // ピキュン
+      hit: () => { noise(0.05, 1.3, 4000, 'highpass'); noise(0.3, 0.9, 1100); noise(0.5, 0.4, 300, 'lowpass'); tone('sine', 210, 34, 0.5, 1); tone('square', 1100, 90, 0.16, 0.3); tone('square', 1568, 1568, 0.25, 0.1, 0.08); },
+      swing: () => { noise(0.2, 0.4, 2600); tone('sawtooth', 500, 1700, 0.16, 0.14); },   // バシッ
       trip: () => { noise(0.3, 0.5, 1400); tone('square', 240, 60, 0.25, 0.2); tone('square', 520, 200, 0.1, 0.12, 0.1); },                    // ガシャン
       nice: () => { tone('square', 880, 880, 0.07, 0.13); tone('square', 1320, 1320, 0.14, 0.13, 0.07); },
       miss: () => tone('triangle', 500, 160, 0.25, 0.2),
@@ -62,6 +68,7 @@
         nextT += STEP; stepI += 1;
       }
     };
+    for (const k of Object.keys(fx)) { const fn = fx[k]; fx[k] = (...a) => { if (!ac) return; out = bus; fn(...a); out = master; }; }   // 効果音は響く道へ、BGM はそのまま
     return { unlock, fx, bgm, muted: () => mute, toggle: () => { mute = !mute; if (master) master.gain.value = mute ? 0 : 0.55; try { localStorage.setItem('kzMute', mute ? '1' : '0'); } catch (e) { /* 保存できない端末 */ } } };
   })();
   let sparks = [], flash = 0;
@@ -79,7 +86,7 @@
   };
   const pop = (text, col) => pops.push({ text, t: 0, col: col || '#ffd86a' });
   const free = (r) => mode === 'run' && !r.air && !r.tackle && !r.fall && !r.done;
-  const jump = (r) => { if (r.fly) return; if (r === me) snd.fx.jump(); r.air = 0.0001; r.toss = false; };
+  const jump = (r) => { if (r.fly) return; if (r === me) snd.fx.jump(); r.atked = false; r.atk = 0; r.air = 0.0001; r.toss = false; };
   const inWin = (r) => r.air / JT > 0.36 && r.air / JT < 0.7;          // 投げられる間（ジャンプの頂点あたり）
   const tackle = (r) => { if (r.fly) return; if (r === me) snd.fx.tackle(); r.air = 0; r.toss = false; r.tackle = TK; };
 
@@ -92,6 +99,7 @@
     if (mode === 'idle' || mode === 'over') { if (performance.now() > endAt) start(); down = null; return; }
     if (free(me)) jump(me);
     else if (mode === 'run' && me.air > 0.16 && me.hold) toss(me, inWin(me));   // 空中でもう1回 = 投げる。間が合わないと外れる
+    else if (mode === 'run' && me.air > 0.06 && !me.hold && !me.atked) attack(me);   // 持っていなければジャンプ攻撃
   });
   cv.addEventListener('pointermove', (e) => {
     const dx = e.clientX - down?.x, dy = e.clientY - down?.y; if (!down || down.swiped || Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.2 || performance.now() - down.at > 320) return; down.swiped = true;
@@ -103,9 +111,21 @@
     if (!cv.offsetParent || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
     const j = e.code === 'Space' || e.code === 'ArrowUp', k = e.code === 'ArrowRight' || e.code === 'KeyX'; if (!j && !k) return; e.preventDefault(); snd.unlock();
     if (mode === 'idle' || mode === 'over') { if (performance.now() > endAt) start(); return; }
-    if (free(me)) { if (j) jump(me); else tackle(me); } else if (j && mode === 'run' && me.air > 0.16 && me.hold) toss(me, inWin(me));
+    if (free(me)) { if (j) jump(me); else tackle(me); } else if (j && mode === 'run' && me.air > 0.16 && me.hold) toss(me, inWin(me)); else if (j && mode === 'run' && me.air > 0.06 && !me.hold && !me.atked) attack(me);
   });
 
+  // 当てられた側: 吹っ飛んでダウン
+  const knock = (o) => {
+    o.fall = o.fallMax = 1.15; o.ko = true; o.air = 0; o.tackle = 0; o.v = -6; stop = 0.13; shake = 0.5; flash = 0.16;
+    bursts.push({ x: o.x, lane: o.lane, t: 0, big: 1.25, txt: 'ドカッ' }); spark(o.x, o.lane, 90, S * 12, HOT); snd.fx.hit();
+    for (let i = 0; i < 8; i += 1) bits.push({ x: o.x, lane: o.lane, vx: -6 + Math.random() * 12, vy: -4 - Math.random() * 5, y: 0, t: 0 });
+  };
+  // ジャンプ攻撃: 空中でもう 1 回押す。横にならんでいる（縦に重なって見える）相手をまとめて倒す。1 回のジャンプで 1 回
+  const attack = (r) => {
+    r.atked = true; r.atk = 0.28; snd.fx.swing(); r.v *= 0.94;   // 振ると少しだけ遅くなる（出しっぱなしを防ぐ）
+    const hit = runners.filter((o) => o !== r && !o.done && !o.fly && !(o.fall > 0) && Math.abs(o.x - r.x) < 1.9);
+    for (const o of hit) knock(o); if (hit.length && r === me) pop(hit.length > 1 ? `${hit.length}人まとめて！` : 'ジャンプ攻撃！');
+  };
   const toss = (r, good) => {
     const others = runners.filter((o) => o !== r && !o.done), ahead = others.filter((o) => o.x > r.x).sort((a, b) => a.x - b.x), back = others.filter((o) => o.x <= r.x).sort((a, b) => b.x - a.x);
     const to = ahead[0] || back[0]; r.toss = false; if (!to) return; r.hold = false;
@@ -123,7 +143,7 @@
     }
     const before = r.x, top = r.top + r.boost + (r.x >= lead ? -Math.min(r.ai ? 1.6 : 0.5, (lead - second) * (r.ai ? 0.16 : 0.05)) : Math.min(r.ai ? 1.1 : 2.4, (lead - r.x) * (r.ai ? 0.1 : 0.22)))   // 先頭は少し遅く、後ろは少し速く。自分のほうが効きを良くしてある;
     if (r.fall > 0) { r.fall = Math.max(0, r.fall - dt); r.v = r.ko ? r.v * Math.max(0, 1 - 4 * dt) : Math.max(2, r.v - 20 * dt); if (!r.fall) r.ko = false; }   // 0 で止める（負の数が残ると「転んだまま」扱いになり、走る絵もジャンプも止まる）
-    else if (r.air > 0) { r.air += dt; if (r.ai && r.hold && r.air / JT > 0.5) toss(r, Math.random() < 0.45); r.v *= 1 - 0.22 * dt; if (r.air >= JT) r.air = 0; }
+    else if (r.air > 0) { r.air += dt; if (r.atk > 0) r.atk -= dt; if (r.ai && r.hold && r.air / JT > 0.5) toss(r, Math.random() < 0.45); r.v *= 1 - 0.22 * dt; if (r.air >= JT) r.air = 0; }
     else if (r.tackle > 0) { r.tackle = Math.max(0, r.tackle - dt); r.v += (r.v < top ? 5 : -3) * dt; }
     else r.v += (r.v < top ? 9 : -3) * dt;
     r.boost = Math.max(0, r.boost - 0.9 * dt); r.x += r.v * dt;
@@ -138,7 +158,7 @@
       if (before < h && r.x >= h) {
         const u = r.air > 0 ? r.air / JT : -1;
         if (r.tackle > 0) { r.broke[r.next] = 1; r.v *= 0.88; r.hold = true;   // 持てるのは 1 個だけ（持っている間に壊しても増えない）
-          for (let i = 0; i < 6; i += 1) bits.push({ x: h, lane: r.lane, vx: 2 + Math.random() * 6, vy: -3 - Math.random() * 4, y: 0, t: 0 }); spark(h, r.lane, 12, S * 5, ['#fff', '#ff5d5d', '#ffe27a']); if (!r.ai) { shake = 0.15; pop('バキッ'); snd.fx.crack(); } }
+          for (let i = 0; i < 6; i += 1) bits.push({ x: h, lane: r.lane, vx: 2 + Math.random() * 6, vy: -3 - Math.random() * 4, y: 0, t: 0 }); spark(h, r.lane, 40, S * 9, ['#fff', '#ff5d5d', '#ffe27a', '#ff9d3c']); bursts.push({ x: h, lane: r.lane, t: 0, big: 0.8, txt: '' }); if (!r.ai) { shake = 0.3; stop = 0.06; flash = 0.08; pop('バキッ'); snd.fx.crack(); } }
         else if (u > 0.14 && u < 0.86) { if (!r.ai && u > 0.34 && u < 0.66) { r.boost = Math.min(3.6, r.boost + 1.6); pop('ナイス！'); snd.fx.nice(); spark(h, r.lane, 8, S * 3, ['#ffe27a', '#fff']); } }
         else { r.fall = r.fallMax = 0.55; r.ko = false; r.air = 0; r.down[r.next] = 1; spark(h, r.lane, 10, S * 4, ['#fff', '#ff9d3c']); if (!r.ai) { shake = 0.25; pop('ガシャン', '#ff8f8f'); snd.fx.trip(); } }
         r.next += 1; r.plan = undefined;
@@ -162,8 +182,7 @@
       if (o.air > 0 || o.tackle > 0 || o.fly) { if (o === me) { pop('よけた！'); snd.fx.dodge(); } }
       else if (!o.done && o.fall <= 0) {
         // 命中: 一瞬止めて、後ろへ吹っ飛ばす → ダウン → 起き上がる
-        o.fall = o.fallMax = 1.15; o.ko = true; o.air = 0; o.tackle = 0; o.v = -6; stop = 0.09; shake = 0.35;
-        bursts.push({ x: o.x, lane: o.lane, t: 0 }); spark(o.x, o.lane, 46, S * 9, HOT); flash = 0.14; snd.fx.hit(); for (let i = 0; i < 8; i += 1) bits.push({ x: o.x, lane: o.lane, vx: -6 + Math.random() * 12, vy: -4 - Math.random() * 5, y: 0, t: 0 });
+        knock(o);
         if (o === me) pop('いてっ', '#ff8f8f'); else if (s.by === me) pop('命中！');
       }
     }
@@ -200,7 +219,7 @@
     // 転んでいる間の動き: u = 0→1。ko は 前半で宙を舞って回り、落ちて寝て、最後に起き上がる。つまずきは前に 1 回転
     const pose = (r) => {
       if (r.fly) { const u = Math.min(1, r.fly.t / r.fly.dur); return { up: Math.sin(u * Math.PI) * S * 1.7 + (1 - u) * S * 0.4, rot: r === me ? 0 : u * Math.PI * 4, fly: true }; }
-      if (r.air > 0) return { up: Math.sin(r.air / JT * Math.PI) * S * 0.62, rot: 0 };
+      if (r.air > 0) return { up: Math.sin(r.air / JT * Math.PI) * S * 0.62, rot: r.atk > 0 ? (1 - r.atk / 0.28) * Math.PI * 2 : 0, atk: r.atk > 0 ? 1 - r.atk / 0.28 : -1 };
       if (!(r.fall > 0)) return { up: 0, rot: r.tackle > 0 ? 0.45 : 0 };
       const u = 1 - r.fall / (r.fallMax || 0.55);
       if (!r.ko) return { up: Math.sin(u * Math.PI) * S * 0.28, rot: u * Math.PI * 2 };
@@ -234,13 +253,21 @@
       if (r.tackle > 0) { ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 2; for (let i = 0; i < 3; i += 1) { ctx.beginPath(); ctx.moveTo(rx - size * 0.45 - i * 7, y - size * (0.25 + i * 0.2)); ctx.lineTo(rx - size * 0.9 - i * 7, y - size * (0.25 + i * 0.2)); ctx.stroke(); } }
       if (r === me) { ctx.fillStyle = '#ffd86a'; const ay = y - up - size - 4; ctx.beginPath(); ctx.moveTo(rx - 6, ay - 9); ctx.lineTo(rx + 6, ay - 9); ctx.lineTo(rx, ay); ctx.fill(); }
       spr(r.id, rx + (r.tackle > 0 ? size * 0.12 : 0), y - up - (ps.down ? size * 0.12 : 0), size, fr, ps.rot);
+      if (ps.atk >= 0) { const cy = y - up - size * 0.5, a = ps.atk * Math.PI * 2; ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+        for (let i = 0; i < 3; i += 1) { ctx.strokeStyle = ['rgba(255,255,255,.95)', 'rgba(255,226,122,.8)', 'rgba(122,215,255,.6)'][i]; ctx.lineWidth = size * (0.2 - i * 0.05); ctx.beginPath(); ctx.arc(rx, cy, size * (0.72 + i * 0.16), a - 2.4 + i * 0.3, a + 0.3); ctx.stroke(); }
+        ctx.globalCompositeOperation = 'source-over'; }
       if (ps.fly) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; for (let i = 0; i < 3; i += 1) { ctx.beginPath(); ctx.moveTo(rx - size * 0.5 - i * 8, y - up - size * (0.3 + i * 0.18)); ctx.lineTo(rx - size * 1.1 - i * 8, y - up - size * (0.2 + i * 0.18)); ctx.stroke(); } }
       if (ps.down) { ctx.fillStyle = '#ffd86a'; for (let i = 0; i < 3; i += 1) { const a = t * 6 + i * 2.1; ctx.fillRect(rx + Math.cos(a) * size * 0.3 - 2, y - size * 0.62 + Math.sin(a) * 4 - 2, 4, 4); } }   // ダウン中: 頭の上で星が回る
       if (r.hold && !ps.fly) { const hx = rx + size * 0.34, hy = y - up - size * 0.42 + (run ? Math.sin(r.x * 2.8) * 2 : 0);   // 前に出した手の位置で持つ
         hurdle(hx, hy + hh * 0.24, hh * 0.54, -0.55, true); if (r === me && r.air > 0) { const on = inWin(r); ctx.strokeStyle = on ? '#ffd86a' : 'rgba(255,255,255,.45)'; ctx.lineWidth = on ? 4 : 2; ctx.beginPath(); ctx.arc(hx, hy, hh * (on ? 0.48 : 0.6), 0, 7); ctx.stroke(); } }
     }
-    for (const q of bursts) { const bx = X(q.x), by = laneY(q.lane) + gap * 0.25 - S * 0.5, k = q.t / 0.35; ctx.strokeStyle = `rgba(255,236,150,${1 - k})`; ctx.lineWidth = 4; for (let i = 0; i < 8; i += 1) { const a = i * Math.PI / 4; ctx.beginPath(); ctx.moveTo(bx + Math.cos(a) * S * (0.2 + k * 0.4), by + Math.sin(a) * S * (0.2 + k * 0.4)); ctx.lineTo(bx + Math.cos(a) * S * (0.45 + k * 0.7), by + Math.sin(a) * S * (0.45 + k * 0.7)); ctx.stroke(); } ctx.globalAlpha = 1 - k; text('ドカッ', bx, by - S * 0.7 - k * 14, Math.round(S * 0.42), '#fff'); ctx.globalAlpha = 1; }
-    for (const q of bursts) { const bx = X(q.x), by = laneY(q.lane) + gap * 0.25 - S * 0.5, k = q.t / 0.35; ctx.strokeStyle = `rgba(255,255,255,${0.9 * (1 - k)})`; ctx.lineWidth = 6 * (1 - k) + 1; ctx.beginPath(); ctx.arc(bx, by, S * (0.3 + k * 1.5), 0, 7); ctx.stroke(); }
+    for (const q of bursts) { const bx = X(q.x), by = laneY(q.lane) + gap * 0.25 - S * 0.5, k = q.t / 0.35; ctx.strokeStyle = `rgba(255,236,150,${1 - k})`; ctx.lineWidth = 4; for (let i = 0; i < 8; i += 1) { const a = i * Math.PI / 4; ctx.beginPath(); ctx.moveTo(bx + Math.cos(a) * S * (0.2 + k * 0.4), by + Math.sin(a) * S * (0.2 + k * 0.4)); ctx.lineTo(bx + Math.cos(a) * S * (0.45 + k * 0.7), by + Math.sin(a) * S * (0.45 + k * 0.7)); ctx.stroke(); } ctx.globalAlpha = 1 - k; text(q.txt === undefined ? 'ドカッ' : q.txt, bx, by - S * 0.9 - k * 14, Math.round(S * 0.6 * (q.big || 1)), '#fff'); ctx.globalAlpha = 1; }
+    for (const q of bursts) { const bx = X(q.x), by = laneY(q.lane) + gap * 0.25 - S * 0.5, k = q.t / 0.35; ctx.strokeStyle = `rgba(255,255,255,${0.9 * (1 - k)})`; ctx.lineWidth = 6 * (1 - k) + 1; const B = q.big || 1; ctx.beginPath(); ctx.arc(bx, by, S * B * (0.3 + k * 1.8), 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(bx, by, S * B * (0.2 + k * 1.1), 0, 7); ctx.stroke();
+      // とげとげの光（当たった瞬間だけ）と、長い放射線
+      ctx.globalCompositeOperation = 'lighter';
+      if (k < 0.5) { const z = S * B * (0.7 + k * 1.4); ctx.fillStyle = `rgba(255,${240 - k * 160},${150 - k * 200},${1 - k * 2})`; ctx.beginPath(); for (let i = 0; i < 20; i += 1) { const a = i * Math.PI / 10 + q.x, rr = i % 2 ? z * 0.42 : z * (0.85 + ((i * 7) % 5) * 0.08); ctx.lineTo(bx + Math.cos(a) * rr, by + Math.sin(a) * rr); } ctx.fill(); }
+      ctx.strokeStyle = `rgba(255,255,255,${0.8 * (1 - k)})`; ctx.lineWidth = 2.5; for (let i = 0; i < 14; i += 1) { const a = i * Math.PI / 7 + q.x * 2, r0 = S * B * (0.9 + k * 2.2), r1 = r0 + S * B * (0.5 + (i % 3) * 0.3); ctx.beginPath(); ctx.moveTo(bx + Math.cos(a) * r0, by + Math.sin(a) * r0); ctx.lineTo(bx + Math.cos(a) * r1, by + Math.sin(a) * r1); ctx.stroke(); }
+      ctx.globalCompositeOperation = 'source-over'; }
     ctx.globalCompositeOperation = 'lighter';
     for (const p of sparks) { const k = p.t / p.life, px = X(p.x) + p.ox, py = laneY(p.lane) + gap * 0.25 - S * 0.5 + p.oy, z = p.s * (1 - k * 0.7); ctx.globalAlpha = 1 - k * k; ctx.fillStyle = p.col;
       if (p.star) { ctx.beginPath(); for (let i = 0; i < 8; i += 1) { const a = i * Math.PI / 4 + p.t * 6, rr = i % 2 ? z * 0.5 : z * 1.7; ctx.lineTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr); } ctx.fill(); } else ctx.fillRect(px - z / 2, py - z / 2, z, z); }

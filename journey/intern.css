@@ -276,11 +276,62 @@ body.attop .dare { display:none; }   /* 3階には同じ入口（やってみる
 @media (max-height:740px) { .dare { bottom:102px; height:66px; } #check .in { padding-top:22px; } }
 @media (prefers-reduced-motion: reduce) { .dare { animation:none; } }
 
-/* ---------- 地下: のめりこみ方の例（押せない・平ら。絵と短い言葉だけ） ---------- */
-.melt { list-style:none; margin:0; padding:0; width:min(100%,400px); display:grid; grid-template-columns:repeat(4,1fr); gap:4px; }
-.melt li { display:grid; justify-items:center; gap:0; font-size:15px; line-height:1.5; letter-spacing:.03em; color:#cfe0ff; white-space:nowrap; }
-.melt i { font-size:26px; line-height:1.3; color:#7fe3ff; } .melt b { font-size:16px; font-weight:700; color:var(--gold); letter-spacing:.02em; }
-.melt li + li { border-left:2px dotted rgba(255,255,255,.25); }
-.night .pics { width:min(100%,250px); }
-@media (max-height:740px) { .night .pics { width:min(100%,190px); } .melt i { font-size:22px; } }
-@media (min-width:900px) { .melt { width:520px; } .melt li { font-size:17px; } .melt b { font-size:19px; } .night .pics { width:380px; } }
+/* ---------- 地下: 「こんな人にオススメ」の帯（横幅いっぱい・押せない平らな帯）と、のめりこみ方の例 ---------- */
+.reco { width:100vw; margin:0 calc(50% - 50vw); padding:3px 0; display:flex; align-items:center; justify-content:center; gap:10px; background:#ffd21f; color:#15110a; font:400 22px/1.7 "Dela Gothic One",'DotGothic16',sans-serif; letter-spacing:.06em; border-top:4px solid #15110a; border-bottom:4px solid #ff3d7f; transform:rotate(-1.5deg); }
+.reco i { font-size:20px; }
+.melt { list-style:none; margin:0; padding:0; display:grid; justify-items:start; gap:0; }
+.melt li { display:grid; grid-template-columns:32px auto; align-items:center; font-size:18px; line-height:1.75; letter-spacing:.04em; color:#fff; white-space:nowrap; text-shadow:0 2px 0 #0c1030; }
+.melt i { justify-self:center; font-size:19px; color:#7fe3ff; } .melt b { margin-left:.25em; font-size:1.15em; font-weight:700; color:var(--gold); }
+.offer { font-size:21px; line-height:1.6; letter-spacing:.05em; font-weight:700; color:#fff; text-shadow:0 2px 0 #0c1030; } .offer b { color:#7fe3ff; }
+.night .pics { width:min(100%,190px); } #join .in { gap:8px; }
+.night .fact .hot { margin-left:4px; color:#ff8a3d; font-size:22px; }
+@media (max-height:740px) { .reco { font-size:19px; } .melt li { font-size:16px; line-height:1.7; } .offer { font-size:18px; } #join .in { gap:4px; } #join .foot { display:none; } .night .pics { width:104px; } .night .fact b { font-size:21px; } }
+@media (min-width:900px) { .reco { font-size:26px; } .melt li { font-size:20px; } .offer { font-size:24px; } .night .pics { width:360px; } }
+
+/* ---------- 1階: 2つの仕組み（独自の開発環境／ブロックチェーンに残る成長の記録 ifen）。どれも押せない平らな図 ---------- */
+.board.two { gap:8px; padding:12px 10px 10px; }
+.sys { width:100%; display:grid; gap:4px; padding:6px 8px 8px; background:rgba(127,227,255,.08); border-left:5px solid #7fe3ff; }
+.sys.chain { background:rgba(255,210,31,.08); border-left-color:var(--gold); }
+.sys h3 { display:flex; align-items:center; gap:8px; margin:0; font-size:18px; line-height:1.6; letter-spacing:.03em; font-weight:700; color:#fff; white-space:nowrap; }
+.sys h3 .no { display:grid; place-items:center; width:26px; height:26px; background:#7fe3ff; color:#0c1030; font-size:16px; } .sys.chain h3 .no { background:var(--gold); }
+.flow { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.flow li { position:relative; display:grid; justify-items:center; align-content:start; gap:0; font-size:15px; line-height:1.45; letter-spacing:.03em; color:#e6ecff; text-align:center; white-space:nowrap; }
+.flow li > i { font-size:26px; line-height:1.35; color:#7fe3ff; } .chain .flow li > i { color:var(--gold); } .flow b { color:var(--gold); font-size:1.1em; }
+.flow li + li::before { content:""; position:absolute; left:-12px; top:12px; width:9px; height:9px; border-top:3px solid #fff; border-right:3px solid #fff; transform:rotate(45deg); opacity:.7; }
+.why { display:flex; align-items:center; justify-content:center; gap:6px; font-size:15px; line-height:1.6; letter-spacing:.03em; color:#cfe0ff; white-space:nowrap; } .why i { font-size:13px; color:#9fb2ee; } .why b { color:#fff; margin-inline:2px; }
+@media (max-height:740px) { .board.two { gap:5px; padding:9px 8px 8px; } .sys { padding:4px 6px 5px; gap:2px; } .sys h3 { font-size:17px; } .flow li > i { font-size:22px; } }
+@media (max-width:370px) { .sys h3 { font-size:16px; gap:6px; } }
+@media (min-width:900px) { .sys h3 { font-size:22px; } .flow li { font-size:18px; } .why { font-size:17px; } }
+
+.board .fact.s { font-size:16px; padding-inline:4px; } .board .fact.s b { font-size:19px; }
+.sys, .board.two { min-width:0; overflow:hidden; } .flow { gap:8px; } .flow li + li::before { left:-9px; }
+@media (max-width:370px) { .flow { gap:4px; } .flow li { letter-spacing:0; } .flow li + li::before { left:-7px; width:7px; height:7px; } .why { letter-spacing:.01em; } }
+@media (min-height:741px) { #join .reco { margin-top:20px; } .night .pics { width:min(100%,165px); } }
+
+/* ---------- 文字の登場（1 文字ずつ）と、3階の「募集中！」「やってみる」の強調 ---------- */
+.board { grid-template-columns:minmax(0,1fr); } .board .fact.s { letter-spacing:.02em; }
+@media (max-width:370px) { .board .fact.s { font-size:15px; } .board .fact.s b { font-size:17px; } }
+.sc .ch { display:inline-block; opacity:0; }
+.sc.now .ch { animation:chIn .42s cubic-bezier(.2,1.7,.4,1) both; animation-delay:calc(var(--i) * 32ms + 120ms); }
+.sc.now .fact .ch, .sc.now .offer .ch, .sc.now .why .ch { animation-delay:calc(var(--i) * 22ms + 700ms); }
+.sc.now .melt li:nth-child(1) .ch { animation-delay:calc(var(--i) * 22ms + 350ms); } .sc.now .melt li:nth-child(2) .ch { animation-delay:calc(var(--i) * 22ms + 500ms); } .sc.now .melt li:nth-child(3) .ch { animation-delay:calc(var(--i) * 22ms + 650ms); } .sc.now .melt li:nth-child(4) .ch { animation-delay:calc(var(--i) * 22ms + 800ms); }
+@keyframes chIn { from { opacity:0; transform:translateY(.7em) scale(.4) rotate(-12deg); } to { opacity:1; transform:none; } }
+/* 募集中！: 落書き風の大きな字で 1 行とり、どくどくと脈打つ */
+h1 .boshu { display:block; width:max-content; margin:2px auto 4px; font:400 2em/1.25 "Dela Gothic One",'DotGothic16',sans-serif; letter-spacing:.06em; color:#ffd21f; -webkit-text-stroke:8px #15110a; text-shadow:5px 5px 0 #ff3d7f; transform:rotate(-4deg); animation:boshu 1.15s ease-in-out infinite; }
+@keyframes boshu { 0%,100% { transform:rotate(-4deg) scale(1); } 12% { transform:rotate(-2deg) scale(1.13); } 24% { transform:rotate(-5deg) scale(.98); } 36% { transform:rotate(-3deg) scale(1.07); } 50% { transform:rotate(-4deg) scale(1); } }
+.sc.now h1 .boshu .ch { animation:chSlam .5s cubic-bezier(.2,1.9,.4,1) both; animation-delay:calc(var(--i) * 110ms + 520ms); }
+@keyframes chSlam { from { opacity:0; transform:scale(3.2) rotate(18deg); } to { opacity:1; transform:none; } }
+/* やってみる: 大きく、光がよぎり、三角が進む（押せるもの。影つき・押すと沈むのは同じ） */
+.card0 .btn[data-quiz] { position:relative; overflow:hidden; width:min(100%,290px); min-height:68px; font-size:24px; letter-spacing:.08em; animation:tryBeat 1.3s ease-in-out infinite; }
+.card0 .btn[data-quiz]::after { content:""; position:absolute; top:0; bottom:0; left:-60%; width:40%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent); transform:skewX(-20deg); animation:tryShine 2.2s ease-in-out infinite; }
+.card0 .btn[data-quiz] i { animation:tryGo .65s ease-in-out infinite alternate; }
+@keyframes tryBeat { 0%,100% { transform:scale(1); filter:drop-shadow(0 0 0 rgba(255,170,80,0)); } 50% { transform:scale(1.06); filter:drop-shadow(0 0 14px rgba(255,170,80,.95)); } }
+@keyframes tryShine { 0%,55% { left:-60%; } 100% { left:130%; } } @keyframes tryGo { to { transform:translateX(6px); } }
+.card0 .btn[data-quiz]:active { animation:none; }
+@media (max-height:740px) { h1 .boshu { font-size:1.7em; margin:0 auto 2px; } .card0 .btn[data-quiz] { min-height:60px; font-size:22px; } .win.card0 { padding:10px 12px; } .win.card0 .st { gap:8px; } #check .in { padding-top:14px; } }
+@media (prefers-reduced-motion: reduce) { .sc .ch { opacity:1; } .sc.now .ch, h1 .boshu, .card0 .btn[data-quiz], .card0 .btn[data-quiz]::after, .card0 .btn[data-quiz] i { animation:none !important; } }
+
+.tx { white-space:nowrap; } .sys h3 .tx { display:inline-flex; align-items:center; } .sys h3 .tx .no { margin-right:8px; } .sys h3 .tx .no .ch { opacity:1; animation:none; }
+
+/* エレベーターの中のキャラは出さない（箱と階の数字だけ） */
+.lift i { display:none; }

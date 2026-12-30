@@ -7,7 +7,7 @@
   const page = /intern/.test(location.pathname) ? 'intern' : 'corp'; root.dataset.page = page;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // 落書き風の太い文字（使う字だけを読みこむ）
-  { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=' + encodeURIComponent('会社インターン') + '&display=swap'; document.head.appendChild(l); }
+  { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=' + encodeURIComponent('会社インターン募集中！こんな人にオススメLv1234練習担当広がる報酬') + '&display=swap'; document.head.appendChild(l); }
   const fontReady = () => (document.fonts && document.fonts.load ? document.fonts.load(`400 40px ${FONT}`, '会社インターン').catch(() => {}) : Promise.resolve());
   fontReady();
 

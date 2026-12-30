@@ -49,6 +49,14 @@
   });
   // 4つの階: 地下から始まり、上へ登っていく（並びは CSS で下から上へ積んである。上へ進むほど scrollTop は負に増える）
   const main = $('#koma'), scs = [...main.querySelectorAll('.sc')], dots = [...document.querySelectorAll('.kdots button')], prev = $('#kPrev'), next = $('#kNext'); let cur = -1;
+  // 文字の登場: 見出し・帯・ひとことは 1 文字ずつに分け、その階が画面に入ったときに順に跳ねて入る（動きは CSS の .sc.now .ch）
+  const split = (el) => { let n = 0; const walk = (node) => { [...node.childNodes].forEach((c) => {
+    if (c.nodeType === 3) { const f = document.createDocumentFragment(); [...c.textContent].forEach((ch) => { if (/\s/.test(ch)) { f.append(ch); return; } const sp = document.createElement('span'); sp.className = 'ch'; sp.style.setProperty('--i', n); n += 1; sp.textContent = ch; f.append(sp); }); c.replaceWith(f); }
+    else if (c.nodeType === 1 && c.tagName !== 'I' && c.tagName !== 'BR') walk(c); }); }; el.setAttribute('aria-label', el.textContent.trim());
+    /* 横並び（flex）の帯や札は、字がばらけないよう、先頭のアイコン以外を 1 つの入れ物にまとめてから分ける */
+    if (/flex/.test(getComputedStyle(el).display)) { const tx = document.createElement('span'); tx.className = 'tx'; [...el.childNodes].filter((c) => !(c.nodeType === 1 && c.tagName === 'I')).forEach((c) => tx.append(c)); el.append(tx); }
+    walk(el); };
+  document.querySelectorAll('.sc h1, .sc h2, .sc .eyebrow, .sc .reco, .sc .offer, .sc .fact, .sc .melt li, .sc .sys h3, .sc .why, .card0 .big').forEach(split);
   const LV = ['練習', '担当', '広がる', '報酬'];   // 階 = レベル（地下 Lv1 → 3階 Lv4）
   scs.forEach((n, i) => { n.dataset.no = `${['B1', '1F', '2F', '3F'][i] || i + 1}・Lv${i + 1}`; }); for (let i = 1; i <= 4; i += 1) new Image().src = `journey/img/grow_${i}.webp`;
   const lift = $('#lift'), liftNo = $('#liftNo'); let idle = 0;

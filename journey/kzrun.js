@@ -69,7 +69,7 @@
   const step = (r, dt) => {
     if (r.done) { r.v = Math.max(3, r.v - 6 * dt); r.x += r.v * dt; return; }
     const before = r.x, top = r.top + r.boost;
-    if (r.fall > 0) { r.fall -= dt; r.v = Math.max(2, r.v - 20 * dt); }
+    if (r.fall > 0) { r.fall = Math.max(0, r.fall - dt); r.v = Math.max(2, r.v - 20 * dt); }   // 0 で止める（負の数が残ると「転んだまま」扱いになり、走る絵もジャンプも止まる）
     else if (r.air > 0) { r.air += dt; if (r.ai && r.hold && r.air / JT > 0.5) toss(r, Math.random() < 0.45); r.v *= 1 - 0.22 * dt; if (r.air >= JT) r.air = 0; }
     else if (r.tackle > 0) { r.tackle = Math.max(0, r.tackle - dt); r.v += (r.v < top ? 5 : -3) * dt; }
     else r.v += (r.v < top ? 9 : -3) * dt;

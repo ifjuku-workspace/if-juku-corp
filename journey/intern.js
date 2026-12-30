@@ -36,7 +36,7 @@
   $('#rBack').addEventListener('click', () => { dig = DIG.length - 1; draw(); go(1); });
   const MAKE_ERR = { mine: '今日はここまで。またあした', full: '今日は満員。またあした', rate: 'ちょっと待ってから、もう一回' };
   $('#rMake').addEventListener('click', async () => {
-    const b = $('#rMake'), label = $('#rMake span'); b.disabled = true; label.textContent = '送ってる';
+    const b = $('#rMake'), label = $('#rMake span'); b.disabled = true; label.textContent = 'アプリを作ってる';
     try {
       const r = await fetch('/api/make', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'create', parts }) });
       const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(MAKE_ERR[d.error] || 'うまく送れなかった');

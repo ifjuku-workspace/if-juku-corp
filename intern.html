@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>若者インターン | if塾 — AIに聞いて、作って、仕事にする</title>
-<meta name="description" content="if塾の若者インターン（小中高大生）。AIに聞きながら、本物のお店で使われるアプリを作ります。まずは30秒の適性チェックから。">
+<meta name="description" content="if塾の若者インターン（小中高大生）。AIに聞きながら、本物のお店で使われるアプリを作ります。まずは作りたいものを1つ、選んで言葉にする適性チェックから。">
 <link rel="canonical" href="https://if-juku.net/intern">
 <meta name="theme-color" content="#070a22">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
@@ -32,18 +32,16 @@
     <div class="win" id="quiz" data-step="0">
       <!-- はじめ -->
       <div class="st s0">
-        <p class="q"><b>30秒</b>で書ける？</p>
-        <p class="big">AIに作らせたいもの<b>3つ</b></p>
+        <p class="q">AIに作らせたいもの</p>
+        <p class="big"><b>1つ</b>を、深く</p>
         <button class="btn" type="button" id="qStart"><i class="fa-solid fa-play" aria-hidden="true"></i>スタート</button>
       </div>
-      <!-- 30秒で3つ -->
+      <!-- 1つを掘り下げる: だれが・どんなときに・なにをする・使うとどうなる。選ぶだけでも文になる -->
       <div class="st s1">
-        <p class="ask"><i class="fa-solid fa-pen" aria-hidden="true"></i>AIに作らせたいものを<b>3つ</b></p>
-        <div class="timer" aria-hidden="true"><span id="qBar"></span><b id="qSec">30</b></div>
-        <label><b class="no">1</b><input id="q1" type="text" maxlength="40" autocomplete="off" placeholder="例: 宿題の言い訳メーカー"></label>
-        <label><b class="no">2</b><input id="q2" type="text" maxlength="40" autocomplete="off" placeholder="例: 推しのクイズゲーム"></label>
-        <label><b class="no">3</b><input id="q3" type="text" maxlength="40" autocomplete="off" placeholder="例: 部活の出欠アプリ"></label>
-        <button class="btn s" type="button" id="qDone"><i class="fa-solid fa-check" aria-hidden="true"></i>書けた</button>
+        <p class="sent" id="dSent" aria-live="polite"></p>
+        <p class="ask"><i class="fa-solid fa-pen" aria-hidden="true"></i><span id="dQ"></span><em id="dNo"></em></p>
+        <div class="chips" id="dChips"></div>
+        <div class="own"><button class="ic" type="button" id="dBack" aria-label="ひとつ前にもどる"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><input id="dIn" type="text" maxlength="24" autocomplete="off" aria-label="じぶんの言葉で書く"><button class="btn s" type="button" id="dNext"><i class="fa-solid fa-check" aria-hidden="true"></i>決定</button></div>
       </div>
       <!-- 二択 3問 -->
       <div class="st s2">

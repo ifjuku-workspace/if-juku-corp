@@ -1,4 +1,4 @@
-// 若者インターンのページ: 適性チェック（30秒で3つ → 二択3問 → 結果）
+// 若者インターンのページ: 適性チェック（作りたいもの 1 つを掘り下げる → 二択3問 → 結果）
 (() => {
   const $ = (s) => document.querySelector(s), quiz = $('#quiz'); if (!quiz) return;
   const TWO = [
@@ -11,26 +11,44 @@
     ['芽、出てる', '聞いて作る楽しさ、もう知ってるはず'],
     ['向いてる。かなり', 'そのまま突っ走って、仕事にしよう'],
   ];
-  let left = 30, timer = 0, pick = 0, no = 0, ideas = [];
+  // 作りたいもの 1 つを「だれが・どんなときに・なにをする・使うとどうなる」に分けて聞く。
+  // 言葉にするのが苦手でも、選ぶだけで 1 つの文になる。じぶんの言葉でも書ける
+  const DIG = [
+    ['だれが使う？', ['じぶん', '友だち', '家族', 'クラスや部活', 'お店の人'], '弟'],
+    ['どんなとき？', ['ひまなとき', '迷ったとき', '毎朝', '忘れそうなとき', '集まるとき'], 'テスト前'],
+    ['なにをしてくれる？', ['知らせる', '記録する', 'おしえる', 'クイズを出す', '相談にのる'], '宿題を出す'],
+    ['使うと、どうなる？', ['楽になる', '忘れない', '安心', '盛り上がる', '早くなる'], '朝が楽'],
+  ];
+  const BLANK = ['だれ', 'どんなとき', 'なにをする', 'どうなる'];
+  let pick = 0, no = 0, ideas = [], dig = 0, parts = ['', '', '', ''];
   const go = (n) => { quiz.dataset.step = n; };
   const ask = () => { const [q, a, b] = TWO[no]; $('#tNo').textContent = `${no + 1} / ${TWO.length}`; $('#tQ').textContent = q; $('#tA').textContent = a; $('#tB').textContent = b; };
-  const endWrite = () => { clearInterval(timer); ideas = ['#q1', '#q2', '#q3'].map((s) => $(s).value.trim()).filter(Boolean); no = 0; pick = 0; ask(); go(2); };
+  const slot = (i) => `<b class="${parts[i] ? 'on' : 'nb'}${i === dig ? ' cur' : ''}">${(parts[i] || BLANK[i]).replace(/[<>&]/g, '')}</b>`;
+  const sentence = () => `${parts[0] || BLANK[0]}が、${parts[1] || BLANK[1]}に、${parts[2] || BLANK[2]}アプリ。使うと、${parts[3] || BLANK[3]}。`;
+  const draw = () => {
+    const [q, list, ex] = DIG[dig];
+    $('#dSent').innerHTML = `${slot(0)}が、${slot(1)}に、${slot(2)}アプリ。<span class="nb">使うと、${slot(3)}。</span>`;
+    $('#dQ').textContent = q; $('#dNo').textContent = `${dig + 1} / ${DIG.length}`;
+    $('#dChips').innerHTML = list.map((v) => `<button type="button" class="chip${parts[dig] === v ? ' on' : ''}">${v}</button>`).join('');
+    $('#dIn').value = list.includes(parts[dig]) ? '' : parts[dig]; $('#dIn').placeholder = innerWidth < 380 ? `例: ${ex}` : `自分で書く: ${ex}`; $('#dBack').disabled = dig === 0;
+  };
+  const endWrite = () => { ideas = parts.filter(Boolean); no = 0; pick = 0; ask(); go(2); };
+  const step = (v) => { if (v) parts[dig] = v; if (dig < DIG.length - 1) { dig += 1; draw(); } else endWrite(); };
   const result = () => {
-    const score = ideas.length + pick, lv = score >= 5 ? 2 : score >= 3 ? 1 : 0, stars = lv + 1;
+    const score = Math.round(ideas.length * 3 / DIG.length) + pick, lv = score >= 5 ? 2 : score >= 3 ? 1 : 0, stars = lv + 1;
     $('#rStars').innerHTML = [0, 1, 2].map((i) => `<i class="fa-solid fa-star${i < stars ? ' on' : ''}"></i>`).join('');
     $('#rTitle').textContent = RESULT[lv][0]; $('#rNote').textContent = RESULT[lv][1];
     $('#rCopy').hidden = !ideas.length; go(3);
   };
-  $('#qStart').addEventListener('click', () => {
-    left = 30; ['#q1', '#q2', '#q3'].forEach((s) => { $(s).value = ''; }); $('#qSec').textContent = left; $('#qBar').style.transform = 'scaleX(1)'; go(1); $('#q1').focus({ preventScroll: true });
-    clearInterval(timer); timer = setInterval(() => { left -= 1; $('#qSec').textContent = Math.max(0, left); $('#qBar').style.transform = `scaleX(${Math.max(0, left) / 30})`; if (left <= 0) endWrite(); }, 1000);
-  });
-  $('#qDone').addEventListener('click', endWrite);
-  ['#q1', '#q2', '#q3'].forEach((s, i) => $(s).addEventListener('keydown', (e) => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); if (i < 2) $(['#q2', '#q3'][i]).focus({ preventScroll: true }); else endWrite(); }));
+  $('#qStart').addEventListener('click', () => { dig = 0; parts = ['', '', '', '']; draw(); go(1); });
+  $('#dChips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) step(b.textContent); });
+  $('#dNext').addEventListener('click', () => step($('#dIn').value.trim()));
+  $('#dBack').addEventListener('click', () => { if (dig > 0) { dig -= 1; draw(); } });
+  $('#dIn').addEventListener('keydown', (e) => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); step($('#dIn').value.trim()); });
   const answer = (a) => { pick += a ? 1 : 0; no += 1; if (no < TWO.length) ask(); else result(); };
   $('#tA').addEventListener('click', () => answer(true)); $('#tB').addEventListener('click', () => answer(false));
-  // 書いた3つを、LINEにそのまま貼れるようにコピーする
-  $('#rCopy').addEventListener('click', async () => { const text = 'インターンの適性チェックをやりました。\nAIに作らせたいもの:\n' + ideas.map((v, i) => `${i + 1}. ${v}`).join('\n'); try { await navigator.clipboard.writeText(text); $('#rCopy span').textContent = 'コピーした'; } catch (e) { $('#rCopy span').textContent = 'コピーできなかった'; } });
+  // 掘り下げた 1 つを、LINEにそのまま貼れるようにコピーする
+  $('#rCopy').addEventListener('click', async () => { const text = 'インターンの適性チェックをやりました。\nAIに作らせたいもの:\n' + sentence(); try { await navigator.clipboard.writeText(text); $('#rCopy span').textContent = 'コピーした'; } catch (e) { $('#rCopy span').textContent = 'コピーできなかった'; } });
   // 4コマ: 縦にスワイプ。上下の矢印・下の印・キーボードでも送れる
   const main = $('#koma'), scs = [...main.querySelectorAll('.sc')], dots = [...document.querySelectorAll('.kdots button')], prev = $('#kPrev'), next = $('#kNext'); let cur = -1;
   scs.forEach((n, i) => { n.dataset.no = i + 1; });

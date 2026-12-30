@@ -89,6 +89,15 @@ h1 { font-size:clamp(21px,6.2vw,40px); text-shadow:0 3px 0 rgba(20,10,60,.55); }
 /* 書く画面: 何を書くかを一番上に出す */
 .win .ask { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; font-size:19px; line-height:1.5; color:#fff; } .win .ask i { color:var(--gold); font-size:16px; } .win .ask b { color:var(--gold); font-weight:400; font-size:1.2em; }
 .win input::placeholder { color:#8b8fa8; }
+/* 1つを掘り下げる: 上に「できあがる文」（押せない・平ら）、下に選択肢（押せる・色と影）と自分で書く欄 */
+.win .sent { width:100%; padding:8px 10px; border-left:4px solid var(--gold); background:#0c1030; font-size:17px; line-height:1.9; letter-spacing:.03em; color:#cfe0ff; text-align:left; }
+.win .sent b { font-weight:400; color:#6f7ab8; border-bottom:2px dashed #6f7ab8; padding:0 2px; } .win .sent b.on { color:var(--gold); border-bottom-color:transparent; } .win .sent b.cur { color:#fff; border-bottom:2px solid #fff; animation:blink 1s steps(2) infinite; } .win .sent b.cur.on { color:var(--gold); } @keyframes blink { 50% { border-bottom-color:transparent; } }
+.win .ask em { font-style:normal; font-size:15px; color:var(--gold); margin-left:4px; }
+.chips { display:flex; flex-wrap:wrap; justify-content:center; gap:10px 8px; width:100%; }
+.chip { min-height:44px; padding:6px 14px; border:0; border-radius:10px; background:#3d63e0; color:#fff; font:700 17px/1.4 'Zen Maru Gothic',sans-serif; letter-spacing:.03em; box-shadow:0 4px 0 #1f3a9c; cursor:pointer; } .chip:active { transform:translateY(3px); box-shadow:0 1px 0 #1f3a9c; } .chip.on { background:var(--gold); color:#33230a; box-shadow:0 4px 0 #a8791c; }
+.win .own { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:8px; width:100%; } .win .own input { font-size:16px; padding:6px 8px; } .win .own input::placeholder { font-size:15px; letter-spacing:0; } .win .sent b.nb { white-space:nowrap; }
+@media (max-width:380px) { .chip { padding:6px 10px; } .chips { gap:10px 6px; } .win .sent { font-size:16px; line-height:1.8; } } .win .own .btn { min-height:48px; padding:0 14px; white-space:nowrap; }
+.win .ic { display:grid; place-items:center; width:44px; height:48px; border:0; border-radius:10px; background:#39437e; color:#fff; font-size:17px; box-shadow:0 4px 0 #1c2350; cursor:pointer; } .win .ic:disabled { opacity:.35; box-shadow:none; }
 
 /* ---- 4コマ形式: 縦にスワイプして 1 コマずつ読む。どのコマも 1 画面に収める ---- */
 html { height:100%; overflow:hidden; scroll-snap-type:none; } body { height:100svh; overflow:hidden; }

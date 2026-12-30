@@ -1,6 +1,6 @@
 // インターンの「AIに作ってもらう」: 作りたいもの 1 つを受け付け、家の PC（作る役）が順に作る。
 // ここは受付と状態の表示だけ。作るのは別の PC の worker（if-juku-intern-maker）で、同じ DB を見ている。
-//   GET  /api/make?id=20261230-01            だれでも見られる（アプリ・動画・状態）
+//   GET  /api/make?id=20261230-01&k=…       作った本人（key）と、if塾（完成の通知に入る見る用の key）だけが見られる
 //   POST /api/make {action:'create', parts}   新しい依頼。id と、本人だけが持つ key を返す
 //   POST /api/make {action:'fix', id, key, text}    直しの依頼（3 回まで）
 //   POST /api/make {action:'retry', id, key}        失敗したときの作り直し
@@ -44,8 +44,12 @@ export default async function handler(req, res) {
   if (req.method === 'GET') {
     const id = String(req.query.id || '');
     if (!ID.test(id)) return res.status(400).json({ error: 'id' });
+    // ほかの人のページは見られない。key が合わないときは「ない」のと同じ返事にする
+    const [k] = await db`select owner_key, view_key from makes where id = ${id}`;
+    const owner = !!k && sameKey(req.query.k, k.owner_key), viewer = !!k && sameKey(req.query.k, k.view_key);
+    if (!owner && !viewer) return res.status(404).json({ error: 'none' });
     const v = await view(db, id);
-    return v ? res.status(200).json(v) : res.status(404).json({ error: 'none' });
+    return res.status(200).json({ ...v, owner });
   }
 
   if (!guard(req, res, { name: 'make', limits: LIMITS })) return;
@@ -66,7 +70,7 @@ export default async function handler(req, res) {
       const id = `${day}-${String(s.n).padStart(2, '0')}`;
       try {
         await db.transaction([
-          db`insert into makes (id, day, seq, ip_hash, parts, sentence, owner_key, status) values (${id}, ${day}, ${s.n}, ${ih}, ${JSON.stringify(parts)}::jsonb, ${sentenceOf(parts)}, ${key}, 'queued')`,
+          db`insert into makes (id, day, seq, ip_hash, parts, sentence, owner_key, view_key, status) values (${id}, ${day}, ${s.n}, ${ih}, ${JSON.stringify(parts)}::jsonb, ${sentenceOf(parts)}, ${key}, ${randomBytes(18).toString('base64url')}, 'queued')`,
           db`insert into make_versions (make_id, v, status) values (${id}, 1, 'queued')`,
         ]);
         return res.status(200).json({ id, key });
@@ -106,12 +110,12 @@ export default async function handler(req, res) {
     const nickname = one(b.nickname, 20), grade = one(b.grade, 10);
     if (!nickname) return res.status(400).json({ error: 'missing' });
     if (m.status !== 'ready') return res.status(409).json({ error: 'state' });
-    await db`update makes set status = 'finishing', nickname = ${nickname}, grade = ${grade}, done_at = now(), updated_at = now() where id = ${id}`;
+    const [u] = await db`update makes set status = 'finishing', nickname = ${nickname}, grade = ${grade}, done_at = now(), updated_at = now(), view_key = coalesce(view_key, ${randomBytes(18).toString('base64url')}) where id = ${id} returning view_key`;
     // こちらへの問い合わせ（Discord）。まとめの PDF は家の PC が後から作ってページに出す
     const hook = process.env.LEAD_WEBHOOK_URL;
     if (hook) {
       const fixes = await db`select v, fix from make_versions where make_id = ${id} and fix is not null order by v`;
-      const content = `**インターンのページで、アプリが完成しました**\nよびな：${md(nickname)}${grade ? `（${md(grade)}）` : ''}\n作ったもの：${md(m.sentence)}\n直した回数：${fixes.length}\n${fixes.map((f) => `・${md(f.fix)}`).join('\n')}\nページ：https://if-juku.net/intern/${id}`.slice(0, 1900);
+      const content = `**インターンのページで、アプリが完成しました**\nよびな：${md(nickname)}${grade ? `（${md(grade)}）` : ''}\n作ったもの：${md(m.sentence)}\n直した回数：${fixes.length}\n${fixes.map((f) => `・${md(f.fix)}`).join('\n')}\nページ：https://if-juku.net/intern/${id}#k=${u.view_key}`.slice(0, 1900);
       try {
         await fetch(`${hook}?wait=true`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content, ...(process.env.LEAD_WEBHOOK_FORUM === '1' ? { thread_name: `インターン｜${nickname}｜${id}`.slice(0, 95) } : {}), allowed_mentions: { parse: [] } }), signal: AbortSignal.timeout(10_000) });
       } catch { /* 届かなくても、ページと DB には残る */ }

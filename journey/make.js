@@ -1,5 +1,5 @@
 // 「AIと作ったアプリ」のページ（/intern/日付-番号）。
-// 見るのはだれでも。直しの依頼と完成は、作った本人の端末（key を持っている端末）だけ。
+// 見られるのは作った本人（key を覚えている端末）と、完成の通知から開いた if塾だけ。ほかの人のページは開けない。
 (() => {
   const $ = (s) => document.querySelector(s), win = $('#mk');
   const id = (location.pathname.match(/(\d{8}-\d{2,3})\/?$/) || [])[1] || new URLSearchParams(location.search).get('id') || '';
@@ -25,12 +25,12 @@
     full.hidden = tab !== 'app';
     if (video.dataset.src !== v.video_url) { video.dataset.src = v.video_url; video.src = v.video_url; video.poster = v.shot_url || ''; }
     if (tab === 'video') { video.play().catch(() => {}); app.removeAttribute('src'); }
-    else { video.pause(); app.src = `/intern-app/${id}/${v.v}`; }
+    else { video.pause(); app.src = `/intern-app/${id}/${v.v}?k=${encodeURIComponent(key)}`; }
     $('#mSum').textContent = v.summary || '';
   };
   const draw = () => {
     $('#mId').textContent = data.id; $('#mSent').textContent = data.sentence;
-    const s = data.status, mine = !!key;
+    const s = data.status, mine = !!data.owner;
     if (s === 'queued' || s === 'building') {
       const fixing = data.versions.length > 1;
       $('#wTitle').textContent = fixing ? '家のAIが直してる' : '家のAIが作ってる';
@@ -39,7 +39,7 @@
       $('#wNote').textContent = !data.workerOn ? '家のAIがお休み中。起きたら作りはじめる' : s === 'queued' && data.ahead > 0 ? `前に${data.ahead}人。閉じても続きは見られる` : '3〜10分。閉じても続きは見られる';
       state('wait');
     } else if (s === 'ready' || peek) {
-      $('#mine').hidden = !(mine && s === 'ready'); $('#other').hidden = mine; document.querySelector('.st.ready').classList.toggle('own-on', mine && s === 'ready');
+      $('#mine').hidden = !(mine && s === 'ready'); document.querySelector('.st.ready').classList.toggle('own-on', mine && s === 'ready');
       $('#fGo').disabled = data.fixLeft <= 0; $('#fText').disabled = data.fixLeft <= 0;
       if (data.fixLeft <= 0) $('#fText').placeholder = '直しは3回まで';
       if (win.dataset.state !== 'name') state('ready'); show();
@@ -52,7 +52,7 @@
   const load = async () => {
     clearTimeout(timer);
     try {
-      const r = await fetch(`/api/make?id=${encodeURIComponent(id)}`);
+      const r = await fetch(`/api/make?id=${encodeURIComponent(id)}&k=${encodeURIComponent(key)}`);
       if (r.status === 404 || r.status === 400) { state('none'); return; }
       if (r.ok) { data = await r.json(); draw(); }
     } catch (e) { /* つながらないときは、次の回にもう一度 */ }
@@ -60,12 +60,12 @@
     // 作っている間と、まとめ待ちの間だけ見に行く
     if (!data || s === 'queued' || s === 'building' || s === 'finishing') timer = setTimeout(load, s === 'finishing' ? 6000 : 8000);
   };
-  if (!id) { state('none'); return; }
+  if (!id || !key) { state('none'); return; }
 
   $('#tVideo').addEventListener('click', () => { tab = 'video'; show(); });
   $('#tApp').addEventListener('click', () => { tab = 'app'; show(); });
   $('#fClose').addEventListener('click', () => { tab = 'video'; show(); });
-  $('#wCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname); $('#wCopy span').textContent = 'リンクをコピーした'; } catch (e) { $('#wCopy span').textContent = 'コピーできなかった'; } });
+  $('#wCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname + '#k=' + key); $('#wCopy span').textContent = 'リンクをコピーした'; } catch (e) { $('#wCopy span').textContent = 'コピーできなかった'; } });
   $('#fGo').addEventListener('click', async () => {
     const text = $('#fText').value.trim(); if (!text) { msg(ERR.missing); $('#fText').focus(); return; }
     $('#fGo').disabled = true; msg('');

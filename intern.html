@@ -112,6 +112,13 @@
   <div class="ground grass" aria-hidden="true"><img class="crew" src="journey/img/cast5.webp" alt="" loading="lazy"></div>
 </section>
 </main>
+<!-- 上へ進む合図: 工事の標識ふうの札と、上へ払う手（いちばん上の階では消える） -->
+<div class="upcue" id="upcue" aria-hidden="true"><i class="fa-solid fa-angles-up"></i><b>上へスワイプ</b><i class="fa-solid fa-angles-up"></i></div>
+<div class="swipeDemo" id="swipeDemo" aria-hidden="true"><span></span><i class="fa-solid fa-hand-pointer"></i></div>
+<!-- いっしょに登る 5 人: 画面の同じ高さを歩き、階が動く間は跳びはねる。階ごとに持ち物が変わる（虫 → 工具 → グラス → 王冠） -->
+<div class="party" id="party" aria-hidden="true"><i class="walk"><b></b></i><i class="walk"><b></b></i><i class="walk"><b></b></i><i class="walk"><b></b></i><i class="walk"><b></b></i></div>
+<!-- 上の階に着いた瞬間に出る「ランクアップ」（星の数 = いまの階） -->
+<div class="rankup" id="rankup" aria-hidden="true"><span id="rankStars"></span><b>ランクアップ</b></div>
 <!-- エレベーター: 画面の同じ場所にいて、階のほうが流れていく -->
 <div class="lift" id="lift" aria-hidden="true"><b id="liftNo">B1</b><i></i></div>
 <!-- 階の移動: 下へ・上へ の矢印と、いま何階かの印 -->

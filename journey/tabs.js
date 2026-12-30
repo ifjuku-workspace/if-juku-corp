@@ -77,7 +77,7 @@
 
   // 着いた側: 直前に切り替えで来たなら、ぬられた状態から始める（絵が出る前に、まず色だけかぶせておく）
   let came = false; try { const t = +sessionStorage.getItem(KEY); came = t && Date.now() - t < 6000; sessionStorage.removeItem(KEY); } catch (e) { /* 使えない環境ではそのまま */ }
-  if (came) { root.dataset.sw = page; root.classList.add('sw-in'); const go = () => fontReady().then(() => reveal(page)); if (document.body) go(); else addEventListener('DOMContentLoaded', go); setTimeout(() => root.classList.remove('sw-in'), 2500); }
+  if (came) { root.dataset.sw = page; root.dataset.swLabel = NAME[page]; root.classList.add('sw-in'); const go = () => fontReady().then(() => reveal(page)); if (document.body) go(); else addEventListener('DOMContentLoaded', go); setTimeout(() => root.classList.remove('sw-in'), 2500); }
   window.__swCame = came;   // 会社のページは、切り替えで戻ってきたときは幕開けの演出を省く
   addEventListener('pageshow', (e) => { if (e.persisted) { busy = false; unmount(); root.classList.remove('sw-in'); document.querySelectorAll('.tabs2.sw').forEach((n) => { n.classList.remove('going'); n.querySelectorAll('a.to').forEach((a) => a.classList.remove('to')); }); } });
 

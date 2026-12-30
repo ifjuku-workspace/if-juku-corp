@@ -176,7 +176,7 @@ main { display:flex; flex-direction:column-reverse; } .sc { flex:0 0 100svh; }
 .sc#check { background:linear-gradient(rgba(6,8,34,.5),rgba(6,8,34,.3) 60%,rgba(6,8,34,0) 82%), url(img/floors/b1.webp) center bottom / cover #0b1036 !important; }
 .sc#make { background:linear-gradient(rgba(6,8,34,.5),rgba(6,8,34,.3) 60%,rgba(6,8,34,0) 82%), url(img/floors/f1.webp) center bottom / cover #0b1036 !important; }
 .sc#how { background:linear-gradient(rgba(6,8,34,.5),rgba(6,8,34,.3) 60%,rgba(6,8,34,0) 82%), url(img/floors/f2.webp) center bottom / cover #0b1036 !important; }
-.sc#join { background:linear-gradient(rgba(6,8,34,.45),rgba(6,8,34,.25) 60%,rgba(6,8,34,0) 82%), url(img/floors/roof.webp) center bottom / cover #0b1036 !important; }
+.sc#join { background:linear-gradient(rgba(6,8,34,.45),rgba(6,8,34,.25) 60%,rgba(6,8,34,0) 82%), url(img/floors/f3.webp) center bottom / cover #0b1036 !important; }
 .sc { image-rendering:pixelated; }
 /* 床: 赤い鉄骨の梁。その下は階と階のあいだ */
 .sc .ground, .ground.brick, .ground.stone, .ground.grass { background:url(img/floors/girder.webp) 0 0 / auto 46px repeat-x, linear-gradient(#0b1036,#060822) !important; box-shadow:0 -3px 0 rgba(0,0,0,.35); }
@@ -192,3 +192,51 @@ main { display:flex; flex-direction:column-reverse; } .sc { flex:0 0 100svh; }
 @media (max-height:740px) { .lift { bottom:102px; height:70px; } .lift i { width:39px; height:52px; background-size:312px 260px; } }
 @media (min-width:900px) { .lift { right:calc(50% - 440px); } .sc::after { right:calc(50% - 419px); } }
 @media (prefers-reduced-motion: reduce) { .lift { transition:none; } }
+
+/* ---------- 上へ進む合図（このページは上へ送るのが特別なので、強く知らせる） ---------- */
+/* 札: 黄色と黒のしま模様の工事標識ふう。矢印が上へ流れる。押せないので影は付けない */
+.upcue { position:fixed; z-index:14; left:50%; bottom:70px; translate:-50% 0; display:flex; align-items:center; gap:10px; padding:5px 16px; background:#ffd21f; color:#15110a; border:3px solid #15110a; outline:5px solid transparent; outline-offset:0; border-image:repeating-linear-gradient(-45deg,#15110a 0 8px,#ffd21f 8px 16px) 5; font:400 19px/1.5 'DotGothic16','Zen Maru Gothic',sans-serif; letter-spacing:.06em; white-space:nowrap; pointer-events:none; animation:cueBob 1s ease-in-out infinite; }
+.upcue b { font-weight:400; } .upcue i { font-size:20px; animation:cueUp .8s linear infinite; }
+@keyframes cueBob { 50% { translate:-50% -7px; } } @keyframes cueUp { 0% { transform:translateY(6px); opacity:0; } 40% { opacity:1; } 100% { transform:translateY(-8px); opacity:0; } }
+body.attop .upcue { display:none; }
+/* 手: 開いてすぐ、画面のまん中で下から上へ払う動きを見せる。1 回でも階を動いたら出さない */
+.swipeDemo { position:fixed; z-index:13; left:50%; top:0; bottom:0; width:0; pointer-events:none; }
+.swipeDemo i { position:absolute; left:-24px; top:66%; font-size:54px; color:#fff; filter:drop-shadow(0 0 0 #15110a) drop-shadow(3px 3px 0 #15110a) drop-shadow(-3px -3px 0 #15110a) drop-shadow(3px -3px 0 #15110a) drop-shadow(-3px 3px 0 #15110a); animation:demoHand 1.7s cubic-bezier(.3,.1,.2,1) 0.9s 3 both; }
+.swipeDemo span { position:absolute; left:-9px; top:34%; width:18px; height:34%; border-radius:9px; background:linear-gradient(rgba(255,210,31,0),rgba(255,210,31,.95)); transform-origin:50% 100%; animation:demoTrail 1.7s cubic-bezier(.3,.1,.2,1) 0.9s 3 both; }
+@keyframes demoHand { 0% { top:66%; opacity:0; } 15% { opacity:1; } 70% { top:32%; opacity:1; } 100% { top:30%; opacity:0; } }
+@keyframes demoTrail { 0%,12% { transform:scaleY(0); opacity:0; } 70% { transform:scaleY(1); opacity:1; } 100% { transform:scaleY(1); opacity:0; } }
+body.moved .swipeDemo { display:none; }
+/* 上へのボタンも大きく、光らせる */
+#kNext:not(:disabled) { width:64px; height:60px; font-size:26px; box-shadow:0 5px 0 var(--main-d), 0 0 0 3px #15110a, 0 0 18px 4px rgba(255,210,31,.7); }
+@media (max-height:740px) { .upcue { bottom:66px; font-size:17px; padding:3px 12px; } }
+@media (prefers-reduced-motion: reduce) { .upcue, .upcue i { animation:none; } .swipeDemo { display:none; } }
+
+/* ---------- いっしょに登る 5 人 ----------
+   階ごとに別の人が歩くのをやめ、同じ 5 人が画面の同じ高さを歩きつづける。階が動く間は跳びはねて登り、
+   着いた階に合わせて持ち物と見た目が変わる（地下: 虫・うす暗い → 1階: 工具 → 2階: グラス → 3階: 王冠・金色に光る） */
+.sc .ground .walk, .ground .crew { display:none; }
+.party { position:fixed; z-index:1; left:0; right:0; bottom:0; height:0; pointer-events:none; }
+.party .walk { bottom:140px; transition:filter .5s; }
+.party .walk:nth-child(1) { --row:0; --t:17s; --dl:-2s; } .party .walk:nth-child(2) { --row:-96px; --t:17s; --dl:-4.2s; } .party .walk:nth-child(3) { --row:-192px; --t:17s; --dl:-6.4s; } .party .walk:nth-child(4) { --row:-288px; --t:17s; --dl:-8.6s; } .party .walk:nth-child(5) { --row:-384px; --t:17s; --dl:-10.8s; }
+.party .walk b { position:absolute; left:50%; top:-22px; translate:-50% 0; font:900 22px/1 "Font Awesome 6 Free"; animation:itemBob .7s ease-in-out infinite alternate; filter:drop-shadow(2px 2px 0 #0b1036) drop-shadow(-1px -1px 0 #0b1036); }
+@keyframes itemBob { to { translate:-50% -5px; } }
+body[data-floor="0"] .party .walk { filter:brightness(.5) saturate(.5); } body[data-floor="0"] .party .walk b::before { content:"\f188"; color:#9dff8a; }
+body[data-floor="1"] .party .walk { filter:brightness(.85); } body[data-floor="1"] .party .walk b::before { content:"\f0ad"; color:#ffd21f; }
+body[data-floor="2"] .party .walk b::before { content:"\f4e3"; color:#ffe9a8; }
+body[data-floor="3"] .party .walk { filter:drop-shadow(0 0 6px #ffd21f) brightness(1.1); } body[data-floor="3"] .party .walk b::before { content:"\f521"; color:#ffd21f; } body[data-floor="3"] .party .walk b { top:-14px; font-size:26px; }
+/* 階が動く間: ひとりずつずれて跳びはねる（上の階へよじ登る） */
+body.lifting .party .walk { animation:step .3s steps(8) infinite, cross var(--t) linear infinite, climbHop .42s cubic-bezier(.3,0,.3,1) infinite alternate; animation-delay:0s, var(--dl), var(--hd2,0s); }
+.party .walk:nth-child(2) { --hd2:-.1s; } .party .walk:nth-child(3) { --hd2:-.2s; } .party .walk:nth-child(4) { --hd2:-.3s; } .party .walk:nth-child(5) { --hd2:-.15s; }
+@keyframes climbHop { from { bottom:140px; rotate:0deg; } to { bottom:250px; rotate:14deg; } }
+@media (max-height:740px) { .party .walk { bottom:102px; } @keyframes climbHop { from { bottom:102px; rotate:0deg; } to { bottom:200px; rotate:14deg; } } }
+@media (prefers-reduced-motion: reduce) { body.lifting .party .walk { animation:none; } .party .walk:nth-child(1) { translate:6vw 0; } .party .walk:nth-child(2) { translate:24vw 0; } .party .walk:nth-child(3) { translate:42vw 0; } .party .walk:nth-child(4) { translate:60vw 0; } .party .walk:nth-child(5) { translate:76vw 0; } }
+
+/* ---------- ランクアップ: 上の階に着いた瞬間、星が増えて金色の札がはじける（登るほど成り上がる） ---------- */
+.rankup { position:fixed; z-index:13; left:50%; bottom:262px; translate:-50% 0; display:grid; justify-items:center; gap:2px; pointer-events:none; opacity:0; }
+.rankup span { display:flex; gap:4px; color:#ffd21f; font-size:22px; filter:drop-shadow(2px 2px 0 #15110a) drop-shadow(-1px -1px 0 #15110a); }
+.rankup b { padding:0 14px; background:#ffd21f; color:#15110a; font:400 22px/1.6 "Dela Gothic One",'DotGothic16',sans-serif; letter-spacing:.04em; transform:skewX(-8deg); box-shadow:0 0 0 3px #15110a, 4px 5px 0 3px #ff3d7f; white-space:nowrap; }
+.rankup.show { animation:rankPop 1.5s cubic-bezier(.2,1.6,.4,1) .35s both; } .rankup.show span i { animation:starIn .4s cubic-bezier(.2,1.8,.4,1) both; } .rankup.show span i:nth-child(2) { animation-delay:.5s; } .rankup.show span i:nth-child(3) { animation-delay:.62s; } .rankup.show span i:nth-child(4) { animation-delay:.74s; } .rankup.show span i:nth-child(1) { animation-delay:.38s; }
+@keyframes rankPop { 0% { opacity:0; scale:.3; } 18% { opacity:1; scale:1.15; } 28%,78% { opacity:1; scale:1; } 100% { opacity:0; scale:1; translate:-50% -26px; } }
+@keyframes starIn { from { scale:0; rotate:-120deg; } to { scale:1; rotate:0deg; } }
+@media (max-height:740px) { .rankup { bottom:206px; } .rankup b { font-size:19px; } }
+@media (prefers-reduced-motion: reduce) { .rankup.show, .rankup.show span i { animation-duration:.01s; } }

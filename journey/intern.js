@@ -38,7 +38,8 @@
     const score = Math.round(ideas.length * 3 / DIG.length) + pick, lv = score >= 5 ? 2 : score >= 3 ? 1 : 0, stars = lv + 1;
     $('#rStars').innerHTML = [0, 1, 2].map((i) => `<i class="fa-solid fa-star${i < stars ? ' on' : ''}"></i>`).join('');
     $('#rTitle').textContent = RESULT[lv][0]; $('#rNote').textContent = RESULT[lv][1];
-    $('#rCopy').hidden = !ideas.length; go(3);
+    // 3 つ以上言葉にできていたら、家の AI に実際に作ってもらえる（できたら専用のページで見る）
+    const can = !!(parts[0] && parts[1] && parts[2]); $('#rMake').hidden = !can; $('#rLine').hidden = can; $('#rCopy').hidden = !ideas.length || can; go(3);
   };
   $('#qStart').addEventListener('click', () => { dig = 0; parts = ['', '', '', '']; draw(); go(1); });
   $('#dChips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) step(b.textContent); });
@@ -49,6 +50,16 @@
   $('#tA').addEventListener('click', () => answer(true)); $('#tB').addEventListener('click', () => answer(false));
   // 掘り下げた 1 つを、LINEにそのまま貼れるようにコピーする
   $('#rCopy').addEventListener('click', async () => { const text = 'インターンの適性チェックをやりました。\nAIに作らせたいもの:\n' + sentence(); try { await navigator.clipboard.writeText(text); $('#rCopy span').textContent = 'コピーした'; } catch (e) { $('#rCopy span').textContent = 'コピーできなかった'; } });
+  const MAKE_ERR = { mine: '今日はここまで。またあした', full: '今日は満員。またあした', rate: 'ちょっと待ってから、もう一回' };
+  $('#rMake').addEventListener('click', async () => {
+    const b = $('#rMake'), label = $('#rMake span'); b.disabled = true; label.textContent = '送ってる';
+    try {
+      const r = await fetch('/api/make', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'create', parts }) });
+      const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(MAKE_ERR[d.error] || 'うまく送れなかった');
+      try { localStorage.setItem('make:' + d.id, d.key); } catch (e) { /* 覚えられなくても # で渡す */ }
+      location.href = `/intern/${d.id}#k=${d.key}`;
+    } catch (e) { $('#rNote').textContent = e.message; label.textContent = 'AIに作ってもらう'; b.disabled = false; }
+  });
   // 4コマ: 縦にスワイプ。上下の矢印・下の印・キーボードでも送れる
   const main = $('#koma'), scs = [...main.querySelectorAll('.sc')], dots = [...document.querySelectorAll('.kdots button')], prev = $('#kPrev'), next = $('#kNext'); let cur = -1;
   scs.forEach((n, i) => { n.dataset.no = i + 1; });

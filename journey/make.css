@@ -1,0 +1,34 @@
+/* 「AIと作ったアプリ」のページ（if-juku.net/intern/日付-番号）。1 画面に収める。見た目はインターンのページと同じ */
+.mk main { height:100svh; overflow:hidden; }
+.mk .sc.hero { height:100svh; padding:calc(var(--hd) + 8px) 12px 12px; align-items:start; }
+.mk .sc::before { display:none; }
+.mk .sc .in { gap:8px; height:100%; grid-template-rows:auto auto minmax(0,1fr) auto; }
+.mk .eyebrow span { font-family:'DotGothic16',sans-serif; font-weight:400; letter-spacing:.04em; }
+/* できあがる文: 押せない・平ら */
+.mk .in > .sent { width:100%; padding:6px 10px; border-left:4px solid var(--gold); background:rgba(12,16,48,.72); font-size:16px; line-height:1.7; letter-spacing:.03em; color:#fff; text-align:left; }
+.mk .win { min-height:0; height:100%; align-items:center; padding:12px 14px; }
+.mk .win .st { display:none; justify-items:center; gap:10px; min-height:0; }
+.mk .win[data-state="load"] .load, .mk .win[data-state="wait"] .wait, .mk .win[data-state="ready"] .ready, .mk .win[data-state="name"] .name, .mk .win[data-state="done"] .done, .mk .win[data-state="failed"] .failed, .mk .win[data-state="none"] .none { display:grid; animation:pop .25s both; }
+.mk .win .ready { height:100%; grid-template-rows:auto minmax(0,1fr) auto auto; align-content:stretch; width:100%; }
+/* 待っている間: 家の PC の絵と、いまどの段階か（押せない） */
+.pc { display:flex; align-items:flex-end; gap:6px; color:var(--gold); font-size:46px; line-height:1; } .pc b { width:8px; height:8px; background:var(--gold); animation:dot 1.2s steps(2) infinite; } .pc b:nth-child(3) { animation-delay:.2s; } .pc b:nth-child(4) { animation-delay:.4s; } @keyframes dot { 50% { opacity:.15; } }
+.steps { display:flex; gap:18px; } .steps li { display:grid; justify-items:center; gap:2px; font-size:15px; line-height:1.5; color:#6f7ab8; } .steps li i { font-size:20px; } .steps li.on { color:var(--gold); } .steps li.now { color:#fff; } .steps li.now i { animation:dot 1s steps(2) infinite; }
+.mk .win .note.s { font-size:15px; display:flex; align-items:center; gap:6px; }
+/* 動画 / さわる の切り替え（押せる。今いる側は沈めて色を変える） */
+.seg { display:flex; gap:8px; } .seg button { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:4px 16px; border:0; border-radius:10px; background:#3d63e0; color:#fff; font:700 17px/1.4 'Zen Maru Gothic',sans-serif; letter-spacing:.03em; box-shadow:0 4px 0 #1f3a9c; cursor:pointer; } .seg button.on { background:var(--gold); color:#33230a; box-shadow:none; transform:translateY(3px); }
+.stage { position:relative; height:100%; min-height:0; aspect-ratio:390/760; max-width:100%; border:3px solid #fff; border-radius:14px; background:#000; overflow:hidden; }
+.stage video { position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff; object-fit:contain; }
+/* さわる: アプリは横 390px のつもりで作ってあるので、その大きさで開いて枠に合わせて縮める */
+.stage iframe { position:absolute; left:0; top:0; width:390px; height:760px; border:0; background:#fff; transform-origin:0 0; transform:scale(var(--z,1)); } .stage [hidden] { display:none; }
+.mk .sum { font-family:'Zen Maru Gothic',sans-serif; font-size:15px; line-height:1.6; color:#cfe0ff; text-align:left; width:100%; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.mine { display:grid; gap:10px; width:100%; justify-items:center; } .mine[hidden], .mk .win a[hidden] { display:none; }
+.mk .win .own { grid-template-columns:1fr auto; }
+.mk .win .name input { text-align:center; }
+.two2 { display:grid; grid-template-columns:auto 1fr; gap:8px; width:100%; align-items:center; } .two2 .btn { width:100%; }
+.chip.on { background:var(--gold); color:#33230a; box-shadow:0 4px 0 #a8791c; }
+.msg { min-height:1.6em; font-size:15px; line-height:1.6; color:#fff; }
+@media (max-height:700px) { .mk .in > .sent { font-size:15px; } .mk .win .big { font-size:22px; } .pc { font-size:36px; } }
+/* 本人には直しと完成のボタンを出すので、説明文は出さない（まとめの PDF に入る）。背の低い画面では上の文もたたんで、アプリを大きく見せる */
+.mk .win .ready.own-on .sum { display:none; }
+@media (max-height:720px) { .mk.is-ready .in > .sent { display:none; } .mk.is-ready .sc .in { grid-template-rows:auto minmax(0,1fr) auto; } .mk .win .ready .sum { display:none; } }
+.mk [hidden] { display:none !important; }

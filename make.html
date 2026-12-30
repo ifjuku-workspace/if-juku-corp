@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIと作ったアプリ | if塾 若者インターン</title>
+<meta name="description" content="if塾の若者インターン。作りたいものを1つ言葉にすると、AIがアプリにして、動かしたようすの動画を見せます。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070a22">
+<link rel="icon" href="/assets/img/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="/journey/intern.css">
+<link rel="stylesheet" href="/journey/make.css">
+</head>
+<body class="mk">
+<header class="top">
+  <a class="logo" href="/" aria-label="if塾株式会社 トップへ"><img src="/journey/img/ifjuku-logo.webp" alt="if塾"></a>
+  <nav class="tabs2" aria-label="ページの切り替え"><a href="/intern"><i class="fa-solid fa-gamepad" aria-hidden="true"></i>インターン</a></nav>
+</header>
+<main>
+<section class="sc hero now" aria-label="AIと作ったアプリ">
+  <div class="in">
+    <p class="eyebrow"><i class="fa-solid fa-cube" aria-hidden="true"></i>AIと作ったアプリ <span id="mId"></span></p>
+    <p class="sent" id="mSent"></p>
+
+    <div class="win" id="mk" data-state="load">
+      <!-- 読み込み中 -->
+      <div class="st load"><p class="q">よみこみ中</p></div>
+
+      <!-- 順番待ち・作成中 -->
+      <div class="st wait">
+        <div class="pc" aria-hidden="true"><i class="fa-solid fa-house-laptop"></i><b></b><b></b><b></b></div>
+        <p class="big" id="wTitle">家のAIが作ってる</p>
+        <ol class="steps" id="wSteps"><li><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>順番</li><li><i class="fa-solid fa-hammer" aria-hidden="true"></i>作る</li><li><i class="fa-solid fa-video" aria-hidden="true"></i>動画</li></ol>
+        <p class="note" id="wNote">3〜10分。閉じても、続きはここで見られる</p>
+        <button class="btn s blue" type="button" id="wCopy"><i class="fa-solid fa-link" aria-hidden="true"></i><span>このページをとっておく</span></button>
+      </div>
+
+      <!-- できた: 動画 / さわる を切り替えて見る。本人には、直しと完成のボタン -->
+      <div class="st ready">
+        <div class="seg" role="tablist"><button type="button" class="on" id="tVideo" role="tab"><i class="fa-solid fa-play" aria-hidden="true"></i>動画</button><button type="button" id="tApp" role="tab"><i class="fa-solid fa-hand-pointer" aria-hidden="true"></i>さわる</button></div>
+        <div class="stage"><video id="mVideo" muted loop playsinline autoplay></video><iframe id="mApp" title="AIが作ったアプリ" sandbox="allow-scripts allow-forms allow-modals" hidden></iframe></div>
+        <p class="sum" id="mSum"></p>
+        <div class="mine" id="mine" hidden>
+          <div class="own"><input id="fText" type="text" maxlength="200" autocomplete="off" aria-label="直してほしいところ" placeholder="直す所 例: ボタンを大きく"><button class="btn s blue" type="button" id="fGo"><i class="fa-solid fa-wrench" aria-hidden="true"></i>直す</button></div>
+          <button class="btn" type="button" id="dOpen"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i>これで完成</button>
+        </div>
+        <a class="btn s" href="/intern" id="other" hidden><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>じぶんのも作る</a>
+      </div>
+
+      <!-- 完成の前に: よびなと学年 -->
+      <div class="st name">
+        <p class="ask"><i class="fa-solid fa-pen" aria-hidden="true"></i>なんて呼べばいい？</p>
+        <input id="nName" type="text" maxlength="20" autocomplete="nickname" aria-label="よびな" placeholder="よびな 例: たけ">
+        <div class="chips" id="nGrade"><button type="button" class="chip">小学生</button><button type="button" class="chip">中学生</button><button type="button" class="chip">高校生</button><button type="button" class="chip">大学生</button></div>
+        <div class="two2"><button class="ic" type="button" id="nBack" aria-label="もどる"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><button class="btn" type="button" id="nGo"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>完成を送る</button></div>
+      </div>
+
+      <!-- 完成 -->
+      <div class="st done">
+        <p class="stars" aria-hidden="true"><i class="fa-solid fa-star on"></i><i class="fa-solid fa-star on"></i><i class="fa-solid fa-star on"></i></p>
+        <p class="big">完成！</p>
+        <p class="note" id="dNote">if塾に届いたよ</p>
+        <a class="btn green" id="dLine" href="https://line.me/R/oaMessage/%40698cohlq/?%E3%80%90%E7%9B%B8%E8%AB%87%E3%80%91%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%B3" target="_blank" rel="noopener"><i class="fa-brands fa-line" aria-hidden="true"></i>面談を申し込む</a>
+        <a class="btn s blue" id="dPdf" target="_blank" rel="noopener" hidden><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>まとめを見る</a>
+        <p class="note s" id="dPdfWait"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>まとめを作ってる</p>
+        <button class="btn s" type="button" id="dSee"><i class="fa-solid fa-play" aria-hidden="true"></i>アプリを見る</button>
+      </div>
+
+      <!-- うまく作れなかった -->
+      <div class="st failed">
+        <p class="big">うまく作れなかった</p>
+        <p class="note">ごめん。もう一回やってみる？</p>
+        <button class="btn" type="button" id="rGo" hidden><i class="fa-solid fa-rotate-right" aria-hidden="true"></i>もう一回</button>
+      </div>
+
+      <!-- 見つからない -->
+      <div class="st none">
+        <p class="big">このページは、ないみたい</p>
+        <a class="btn" href="/intern"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>じぶんのを作る</a>
+      </div>
+    </div>
+    <p class="msg" id="mMsg" role="status"></p>
+  </div>
+</section>
+</main>
+<script src="/journey/make.js" defer></script>
+</body>
+</html>

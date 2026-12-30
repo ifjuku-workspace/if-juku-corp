@@ -1,0 +1,3 @@
+/* きずなハードルだけを試すページ: 画面いっぱいにゲームを出す */
+html, body { margin:0; height:100%; background:#0b1036; overflow:hidden; overscroll-behavior:none; }
+.kz { display:block; width:100%; height:100dvh; max-width:560px; margin:0 auto; touch-action:none; cursor:pointer; -webkit-tap-highlight-color:transparent; user-select:none; }

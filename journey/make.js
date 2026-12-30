@@ -11,7 +11,7 @@
   const state = (s) => { win.dataset.state = s; document.body.classList.toggle('is-ready', s === 'ready'); fit(); };
   const fit = () => {};
   const msg = (t) => { $('#mMsg').textContent = t || ''; };
-  const ERR = { rate: 'ちょっと待ってから、もう一回', state: 'いまは送れないみたい', max: '直しは3回まで', key: 'この端末からは送れない', missing: '書いてから押してね' };
+  const ERR = { rate: 'ちょっと待ってから、もう一回', state: 'いまは送れないみたい', max: '直しは3回まで', first: '先に1つ、直しをたのんでみよう', key: 'この端末からは送れない', missing: '書いてから押してね' };
   const post = async (body) => {
     const r = await fetch('/api/make', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, key, ...body }) });
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(ERR[j.error] || 'うまく送れなかった'); return j;
@@ -30,6 +30,10 @@
   };
   const draw = () => {
     $('#mId').textContent = data.id; $('#mSent').textContent = data.sentence;
+    // いまどの段階か: 作る → 直す → 送る → 面談。1 回は直しをたのんでから送る
+    const built = data.versions.filter((x) => x.status === 'ready').length, st0 = data.status;
+    const at = st0 === 'finishing' || st0 === 'done' ? 3 : built >= 2 ? 2 : built === 1 ? 1 : 0;
+    [...$('#road').children].forEach((li, i) => { li.classList.toggle('on', i < at); li.classList.toggle('now', i === at); });
     const s = data.status, mine = !!data.owner;
     if (s === 'queued' || s === 'building') {
       const fixing = data.versions.length > 1;
@@ -41,11 +45,12 @@
     } else if (s === 'ready' || peek) {
       $('#mine').hidden = !(mine && s === 'ready'); document.querySelector('.st.ready').classList.toggle('own-on', mine && s === 'ready');
       $('#fGo').disabled = data.fixLeft <= 0; $('#fText').disabled = data.fixLeft <= 0;
+      $('#dOpen').hidden = built < 2; $('#fHint').hidden = built >= 2;
       if (data.fixLeft <= 0) $('#fText').placeholder = '直しは3回まで';
       if (win.dataset.state !== 'name') state('ready'); show();
     } else if (s === 'finishing' || s === 'done') {
       $('#dPdf').hidden = !data.pdf; if (data.pdf) $('#dPdf').href = data.pdf; $('#dPdfWait').hidden = !!data.pdf;
-      $('#dLine').hidden = !mine; $('#dNote').textContent = mine ? 'if塾に届いたよ。つぎは話そう' : 'AIと作って、完成したアプリ';
+      $('#dLine').hidden = !mine; if (!mine) { $('#dTitle').textContent = '届いたアプリ'; $('#dNote').hidden = true; }
       state('done');
     } else if (s === 'failed') { $('#rGo').hidden = !mine; state('failed'); }
   };

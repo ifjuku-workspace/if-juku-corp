@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>若者インターン | if塾 — AIに聞いて、作って、仕事にする</title>
-<meta name="description" content="if塾の若者インターン（小中高大生）。AIに聞きながら、本物のお店で使われるアプリを作ります。まずは作りたいものを1つ、選んで言葉にする適性チェックから。">
+<meta name="description" content="if塾の若者インターン（小中高大生）。AIに聞きながら、本物のお店で使われるアプリを作ります。AI開発ができる人を募集中。作りたいものを言葉にして、AIに作らせて、直して、送る。この問題ができたら面談へ。">
 <link rel="canonical" href="https://if-juku.net/intern">
 <meta name="theme-color" content="#070a22">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
@@ -27,14 +27,14 @@
   <div class="sky" aria-hidden="true"><i class="cl a"></i><i class="cl b"></i><i class="cl c"></i></div>
   <div class="in">
     <p class="eyebrow"><i class="fa-solid fa-gamepad" aria-hidden="true"></i>若者インターン・小中高大生</p>
-    <h1><span class="nb">なんか、うまくいかない。</span><span class="nb">でも<em>AIと作る時間</em>は、</span><span class="nb">止まらない人へ。</span></h1>
+    <h1><span class="nb"><em>AI開発ができる人</em>、</span><span class="nb">募集中！</span><span class="nb sub">この問題ができたら、働いてほしい</span></h1>
 
     <div class="win" id="quiz" data-step="0">
-      <!-- はじめ -->
+      <!-- はじめ: この問題の流れ（押せない・絵で見せる）と、はじめるボタン -->
       <div class="st s0">
-        <p class="q">AIに作らせたいもの</p>
-        <p class="big"><b>1つ</b>を、深く</p>
-        <button class="btn" type="button" id="qStart"><i class="fa-solid fa-play" aria-hidden="true"></i>スタート</button>
+        <p class="big">まずは、やってみよう</p>
+        <ol class="road" aria-label="この問題の流れ"><li><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>作る</li><li><i class="fa-solid fa-wrench" aria-hidden="true"></i>直す</li><li><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>送る</li><li><i class="fa-solid fa-comments" aria-hidden="true"></i>面談</li></ol>
+        <button class="btn" type="button" id="qStart"><i class="fa-solid fa-play" aria-hidden="true"></i>やってみる</button>
       </div>
       <!-- 1つを掘り下げる: だれが・どんなときに・なにをする・使うとどうなる。選ぶだけでも文になる -->
       <div class="st s1">
@@ -43,21 +43,12 @@
         <div class="chips" id="dChips"></div>
         <div class="own"><button class="ic" type="button" id="dBack" aria-label="ひとつ前にもどる"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><input id="dIn" type="text" maxlength="24" autocomplete="off" aria-label="じぶんの言葉で書く"><button class="btn s" type="button" id="dNext"><i class="fa-solid fa-check" aria-hidden="true"></i>決定</button></div>
       </div>
-      <!-- 二択 3問 -->
-      <div class="st s2">
-        <p class="count" id="tNo">1 / 3</p>
-        <p class="q" id="tQ"></p>
-        <div class="two"><button class="btn" type="button" id="tA"></button><button class="btn blue" type="button" id="tB"></button></div>
-      </div>
-      <!-- 結果 -->
+      <!-- 言葉にできたら、そのまま家の AI に作ってもらう -->
       <div class="st s3">
-        <p class="q">きみの適性</p>
-        <p class="stars" id="rStars" aria-hidden="true"></p>
-        <p class="big" id="rTitle"></p>
-        <p class="note" id="rNote"></p>
-        <a class="btn green" href="https://lin.ee/I4dbdzC" target="_blank" rel="noopener" id="rLine"><i class="fa-brands fa-line" aria-hidden="true"></i>LINEで話す</a>
-        <button class="btn" type="button" id="rMake" hidden><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>AIに作ってもらう</span></button>
-        <button class="btn s blue" type="button" id="rCopy"><i class="fa-solid fa-copy" aria-hidden="true"></i><span>答えをコピー</span></button>
+        <p class="q">これを、AIに作ってもらう</p>
+        <p class="sent" id="rSent"></p>
+        <div class="two2"><button class="ic" type="button" id="rBack" aria-label="書き直す"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><button class="btn" type="button" id="rMake"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>AIに作ってもらう</span></button></div>
+        <p class="note" id="rNote">3〜10分でできる</p>
       </div>
     </div>
   </div>

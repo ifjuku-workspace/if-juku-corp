@@ -23,6 +23,7 @@
 <section class="sc hero now" aria-label="AIと作ったアプリ">
   <div class="in">
     <p class="eyebrow"><i class="fa-solid fa-cube" aria-hidden="true"></i>AIと作ったアプリ <span id="mId"></span></p>
+    <ol class="road" id="road" aria-label="この問題の流れ"><li><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>作る</li><li><i class="fa-solid fa-wrench" aria-hidden="true"></i>直す</li><li><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>送る</li><li><i class="fa-solid fa-comments" aria-hidden="true"></i>面談</li></ol>
     <p class="sent" id="mSent"></p>
 
     <div class="win" id="mk" data-state="load">
@@ -45,7 +46,8 @@
         <p class="sum" id="mSum"></p>
         <div class="mine" id="mine" hidden>
           <div class="own"><input id="fText" type="text" maxlength="200" autocomplete="off" aria-label="直してほしいところ" placeholder="直す所 例: ボタンを大きく"><button class="btn s blue" type="button" id="fGo"><i class="fa-solid fa-wrench" aria-hidden="true"></i>直す</button></div>
-          <button class="btn" type="button" id="dOpen"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i>これで完成</button>
+          <p class="hint" id="fHint"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i>直したい所を1つ、たのんでみよう</p>
+          <button class="btn" type="button" id="dOpen" hidden><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>これで送る</button>
         </div>
       </div>
 
@@ -54,18 +56,18 @@
         <p class="ask"><i class="fa-solid fa-pen" aria-hidden="true"></i>なんて呼べばいい？</p>
         <input id="nName" type="text" maxlength="20" autocomplete="nickname" aria-label="よびな" placeholder="よびな 例: たけ">
         <div class="chips" id="nGrade"><button type="button" class="chip">小学生</button><button type="button" class="chip">中学生</button><button type="button" class="chip">高校生</button><button type="button" class="chip">大学生</button></div>
-        <div class="two2"><button class="ic" type="button" id="nBack" aria-label="もどる"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><button class="btn" type="button" id="nGo"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>完成を送る</button></div>
+        <div class="two2"><button class="ic" type="button" id="nBack" aria-label="もどる"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><button class="btn" type="button" id="nGo"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>if塾に送る</button></div>
       </div>
 
-      <!-- 完成 -->
+      <!-- 送ったあと: ここまでできた人が面談へ。小中高生はおうちの人といっしょに -->
       <div class="st done">
         <p class="stars" aria-hidden="true"><i class="fa-solid fa-star on"></i><i class="fa-solid fa-star on"></i><i class="fa-solid fa-star on"></i></p>
-        <p class="big">完成！</p>
-        <p class="note" id="dNote">if塾に届いたよ</p>
+        <p class="big" id="dTitle">できた！つぎは面談</p>
+        <p class="note" id="dNote"><i class="fa-solid fa-people-roof" aria-hidden="true"></i>小中高生は、おうちの人と</p>
         <a class="btn green" id="dLine" href="https://line.me/R/oaMessage/%40698cohlq/?%E3%80%90%E7%9B%B8%E8%AB%87%E3%80%91%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%B3" target="_blank" rel="noopener"><i class="fa-brands fa-line" aria-hidden="true"></i>面談を申し込む</a>
-        <a class="btn s blue" id="dPdf" target="_blank" rel="noopener" hidden><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>まとめを見る</a>
+        <ol class="road after" aria-label="面談のあと"><li><i class="fa-solid fa-comments" aria-hidden="true"></i>面談</li><li><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>AIを学ぶ</li><li><i class="fa-solid fa-coins" aria-hidden="true"></i>仕事で報酬</li></ol>
+        <div class="two3"><a class="btn s blue" id="dPdf" target="_blank" rel="noopener" hidden><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>まとめ</a><button class="btn s" type="button" id="dSee"><i class="fa-solid fa-play" aria-hidden="true"></i>アプリ</button></div>
         <p class="note s" id="dPdfWait"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>まとめを作ってる</p>
-        <button class="btn s" type="button" id="dSee"><i class="fa-solid fa-play" aria-hidden="true"></i>アプリを見る</button>
       </div>
 
       <!-- うまく作れなかった -->

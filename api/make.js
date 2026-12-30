@@ -110,12 +110,14 @@ export default async function handler(req, res) {
     const nickname = one(b.nickname, 20), grade = one(b.grade, 10);
     if (!nickname) return res.status(400).json({ error: 'missing' });
     if (m.status !== 'ready') return res.status(409).json({ error: 'state' });
+    // 作る → 直す → 送る。1 回は直しをたのんでから送る（AI に直させられるかを見るため）
+    if (m.version < 2) return res.status(409).json({ error: 'first' });
     const [u] = await db`update makes set status = 'finishing', nickname = ${nickname}, grade = ${grade}, done_at = now(), updated_at = now(), view_key = coalesce(view_key, ${randomBytes(18).toString('base64url')}) where id = ${id} returning view_key`;
     // こちらへの問い合わせ（Discord）。まとめの PDF は家の PC が後から作ってページに出す
     const hook = process.env.LEAD_WEBHOOK_URL;
     if (hook) {
       const fixes = await db`select v, fix from make_versions where make_id = ${id} and fix is not null order by v`;
-      const content = `**インターンのページで、アプリが完成しました**\nよびな：${md(nickname)}${grade ? `（${md(grade)}）` : ''}\n作ったもの：${md(m.sentence)}\n直した回数：${fixes.length}\n${fixes.map((f) => `・${md(f.fix)}`).join('\n')}\nページ：https://if-juku.net/intern/${id}#k=${u.view_key}`.slice(0, 1900);
+      const content = `**インターンの問題（作る→直す→送る）をやりきった人がいます**\nよびな：${md(nickname)}${grade ? `（${md(grade)}）` : ''}\n作ったもの：${md(m.sentence)}\n直した回数：${fixes.length}\n${fixes.map((f) => `・${md(f.fix)}`).join('\n')}\nページ：https://if-juku.net/intern/${id}#k=${u.view_key}`.slice(0, 1900);
       try {
         await fetch(`${hook}?wait=true`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content, ...(process.env.LEAD_WEBHOOK_FORUM === '1' ? { thread_name: `インターン｜${nickname}｜${id}`.slice(0, 95) } : {}), allowed_mentions: { parse: [] } }), signal: AbortSignal.timeout(10_000) });
       } catch { /* 届かなくても、ページと DB には残る */ }

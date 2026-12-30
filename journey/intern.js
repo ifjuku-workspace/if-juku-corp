@@ -1,16 +1,7 @@
-// 若者インターンのページ: 適性チェック（作りたいもの 1 つを掘り下げる → 二択3問 → 結果）
+// 若者インターンのページ: 問題（作りたいもの 1 つを言葉にする → 家の AI に作ってもらう）。
+// 作る → 直す → 送る までできた人が面談に進む。ここでは言葉にして依頼する所まで
 (() => {
   const $ = (s) => document.querySelector(s), quiz = $('#quiz'); if (!quiz) return;
-  const TWO = [
-    ['AIの答えが、動かなかった', 'エラーを貼ってまた聞く', 'いったんやめる'],
-    ['作ってる途中で、別の案がわいた', 'そっちも作る', 'がまんする'],
-    ['まだ途中。人に見せる？', '見せちゃう', '完成してから'],
-  ];
-  const RESULT = [
-    ['まずは遊びにおいで', '作りたい物は、話してるうちに出てくる'],
-    ['芽、出てる', '聞いて作る楽しさ、もう知ってるはず'],
-    ['向いてる。かなり', 'そのまま突っ走って、仕事にしよう'],
-  ];
   // 作りたいもの 1 つを「だれが・どんなときに・なにをする・使うとどうなる」に分けて聞く。
   // 言葉にするのが苦手でも、選ぶだけで 1 つの文になる。じぶんの言葉でも書ける
   const DIG = [
@@ -20,11 +11,10 @@
     ['使うと、どうなる？', ['楽になる', '忘れない', '安心', '盛り上がる', '早くなる'], '朝が楽'],
   ];
   const BLANK = ['だれ', 'どんなとき', 'なにをする', 'どうなる'];
-  let pick = 0, no = 0, ideas = [], dig = 0, parts = ['', '', '', ''];
+  let dig = 0, parts = ['', '', '', ''];
   const go = (n) => { quiz.dataset.step = n; };
-  const ask = () => { const [q, a, b] = TWO[no]; $('#tNo').textContent = `${no + 1} / ${TWO.length}`; $('#tQ').textContent = q; $('#tA').textContent = a; $('#tB').textContent = b; };
   const slot = (i) => `<b class="${parts[i] ? 'on' : 'nb'}${i === dig ? ' cur' : ''}">${(parts[i] || BLANK[i]).replace(/[<>&]/g, '')}</b>`;
-  const sentence = () => `${parts[0] || BLANK[0]}が、${parts[1] || BLANK[1]}に、${parts[2] || BLANK[2]}アプリ。使うと、${parts[3] || BLANK[3]}。`;
+  const sentence = () => `${parts[0]}が、${parts[1]}に、${parts[2]}アプリ。使うと、${parts[3]}。`;
   const draw = () => {
     const [q, list, ex] = DIG[dig];
     $('#dSent').innerHTML = `${slot(0)}が、${slot(1)}に、${slot(2)}アプリ。<span class="nb">使うと、${slot(3)}。</span>`;
@@ -32,24 +22,18 @@
     $('#dChips').innerHTML = list.map((v) => `<button type="button" class="chip${parts[dig] === v ? ' on' : ''}">${v}</button>`).join('');
     $('#dIn').value = list.includes(parts[dig]) ? '' : parts[dig]; $('#dIn').placeholder = innerWidth < 380 ? `例: ${ex}` : `自分で書く: ${ex}`; $('#dBack').disabled = dig === 0;
   };
-  const endWrite = () => { ideas = parts.filter(Boolean); no = 0; pick = 0; ask(); go(2); };
-  const step = (v) => { if (v) parts[dig] = v; if (dig < DIG.length - 1) { dig += 1; draw(); } else endWrite(); };
-  const result = () => {
-    const score = Math.round(ideas.length * 3 / DIG.length) + pick, lv = score >= 5 ? 2 : score >= 3 ? 1 : 0, stars = lv + 1;
-    $('#rStars').innerHTML = [0, 1, 2].map((i) => `<i class="fa-solid fa-star${i < stars ? ' on' : ''}"></i>`).join('');
-    $('#rTitle').textContent = RESULT[lv][0]; $('#rNote').textContent = RESULT[lv][1];
-    // 3 つ以上言葉にできていたら、家の AI に実際に作ってもらえる（できたら専用のページで見る）
-    const can = !!(parts[0] && parts[1] && parts[2]); $('#rMake').hidden = !can; $('#rLine').hidden = can; $('#rCopy').hidden = !ideas.length || can; go(3);
+  // 4 つとも答えてから先へ進む（空のままでは進めない）
+  const step = (v) => {
+    if (v) parts[dig] = v;
+    if (!parts[dig]) { $('#dIn').focus({ preventScroll: true }); return; }
+    if (dig < DIG.length - 1) { dig += 1; draw(); } else { $('#rSent').textContent = sentence(); $('#rNote').textContent = '3〜10分でできる'; go(3); }
   };
   $('#qStart').addEventListener('click', () => { dig = 0; parts = ['', '', '', '']; draw(); go(1); });
   $('#dChips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) step(b.textContent); });
   $('#dNext').addEventListener('click', () => step($('#dIn').value.trim()));
   $('#dBack').addEventListener('click', () => { if (dig > 0) { dig -= 1; draw(); } });
   $('#dIn').addEventListener('keydown', (e) => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); step($('#dIn').value.trim()); });
-  const answer = (a) => { pick += a ? 1 : 0; no += 1; if (no < TWO.length) ask(); else result(); };
-  $('#tA').addEventListener('click', () => answer(true)); $('#tB').addEventListener('click', () => answer(false));
-  // 掘り下げた 1 つを、LINEにそのまま貼れるようにコピーする
-  $('#rCopy').addEventListener('click', async () => { const text = 'インターンの適性チェックをやりました。\nAIに作らせたいもの:\n' + sentence(); try { await navigator.clipboard.writeText(text); $('#rCopy span').textContent = 'コピーした'; } catch (e) { $('#rCopy span').textContent = 'コピーできなかった'; } });
+  $('#rBack').addEventListener('click', () => { dig = DIG.length - 1; draw(); go(1); });
   const MAKE_ERR = { mine: '今日はここまで。またあした', full: '今日は満員。またあした', rate: 'ちょっと待ってから、もう一回' };
   $('#rMake').addEventListener('click', async () => {
     const b = $('#rMake'), label = $('#rMake span'); b.disabled = true; label.textContent = '送ってる';

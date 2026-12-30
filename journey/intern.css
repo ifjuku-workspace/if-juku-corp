@@ -162,3 +162,10 @@ main { display:block; height:100svh; overflow-y:auto; overflow-x:hidden; scroll-
 @media (max-height:740px) { .sc { padding-top:calc(var(--hd) + 4px); padding-bottom:132px; } .sc .in { gap:6px; } .sc h2 { font-size:clamp(21px,6vw,32px); } .sc .ground { height:112px; } .sc .walk { bottom:102px; } .ground .crew { bottom:98px; width:min(56vw,220px); } .sc.night { padding-bottom:176px; } .night .pics { width:min(100%,250px); } .board { padding:10px 10px 8px; gap:6px; } .board .shots { width:min(100%,270px); } .board .loop3 li > i { width:46px; height:46px; font-size:19px; } .board .lv { width:min(100%,290px); } .sc.hero { padding-bottom:150px; } .hero .ground { height:108px; } }
 @media (min-width:900px) { .sc .walk { bottom:140px; } .knav { bottom:16px; } .board { width:min(100%,680px); padding:18px; } .board .shots img { aspect-ratio:3/4; } .ground .crew { width:340px; } .night .pics { width:420px; } }
 @media (prefers-reduced-motion: reduce) { main { scroll-behavior:auto; } #kNext, .star { animation:none; } .sc .in { transition:none; } }
+
+/* 問題の流れ（作る→直す→送る→面談）。押せない・平ら。いまの段階だけ色を付ける */
+.road { display:flex; justify-content:center; gap:6px; width:100%; } .road li { position:relative; display:grid; justify-items:center; gap:2px; min-width:58px; font-size:15px; line-height:1.5; color:#8f9ad6; font-family:'Zen Maru Gothic',sans-serif; } .road li i { font-size:20px; }
+.road li + li::before { content:""; position:absolute; left:-6px; top:8px; width:7px; height:7px; border-top:2px solid #6f7ab8; border-right:2px solid #6f7ab8; transform:rotate(45deg); }
+.road li.on { color:var(--gold); } .road li.now { color:#fff; } .s0 .road li { color:var(--gold); }
+.win .s3 .sent { text-align:left; color:#fff; } .win .two2 { display:grid; grid-template-columns:auto 1fr; gap:8px; width:100%; align-items:center; } .win .two2 .btn { width:100%; }
+h1 .sub { font-size:.62em; letter-spacing:.04em; color:#fff; }

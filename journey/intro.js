@@ -2,7 +2,7 @@
 // 単色の荒いドット → 8bit → 16bit → 32bit（初期の3D）→ 光の線が通ると、本物の3Dのページがあらわれる
 // 絵は立体のモデルから書き出した歩くコマ（img/walk.webp・横8コマ×5人）を、時代ごとの解像度と色数に落として使う
 const FW = 192, FH = 256, NF = 8, WHO = 5;
-const ERA_AT = [0, 2.0, 3.5, 5.0, 6.5], WIPE = 0.6, OUT = 1.1;   // 時代が切りかわる時刻（秒）・線が通る時間・歩き去る時間
+const ERA_AT = [0, 2.0, 3.5, 5.0, 6.5], WIPE = 0.6, OUT = 1.9;   // 時代が切りかわる時刻（秒）・線が通る時間・歩き去る時間
 const clamp = (v) => Math.min(1, Math.max(0, v));
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -74,13 +74,14 @@ const BG = {
   },
 };
 
-export function playIntro({ onReveal, onDone } = {}) {
+export function playIntro({ onReveal, onDone, stage } = {}) {
+  const landed = {};   // 3D の舞台へ着地した人
   const cv = document.createElement('canvas'); cv.className = 'evo'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
   const g = cv.getContext('2d'); let W = 0, H = 0, dpr = 1, U = 1, built = null, done = false, revealed = false, raf = 0, t0 = 0;
   const sheet = new Image(); sheet.src = new URL('./img/walk.webp', import.meta.url).href;
   const sheetLP = new Image(); sheetLP.src = new URL('./img/walk_lp.webp', import.meta.url).href;   // 初期の3Dの時代は、面の少ないカクカクの立体の絵
   const ready = () => sheet.complete && sheet.naturalWidth && sheetLP.complete && sheetLP.naturalWidth;
-  const finish = () => { if (done) return; done = true; cancelAnimationFrame(raf); if (!revealed) { revealed = true; onReveal && onReveal(); } cv.remove(); removeEventListener('resize', size); onDone && onDone(); };
+  const finish = () => { if (done) return; done = true; cancelAnimationFrame(raf); if (!revealed) { revealed = true; onReveal && onReveal(); } if (stage) for (let i = 0; i < WHO; i++) stage.showHero(i); cv.remove(); removeEventListener('resize', size); onDone && onDone(); };
   // 画面の大きさから、時代ごとの画面（小さな canvas）とキャラの絵を作る
   function build() {
     U = Math.max(1, Math.round(Math.min(W / 412, H / 820))); const hc = Math.min(H * (W > H ? 0.27 : 0.19), W * 0.36);
@@ -122,7 +123,7 @@ export function playIntro({ onReveal, onDone } = {}) {
     const END = ERA_AT[4] + WIPE + OUT; if (t >= END) return finish();
     let k = 0; for (let i = 1; i < 5; i++) if (t >= ERA_AT[i]) k = i;
     const w = k > 0 ? clamp((t - ERA_AT[k]) / WIPE) : 1, lx = Math.round(W * (1 - (w * w * (3 - 2 * w))));   // 光の線（右から左へ）。線より右が新しい時代
-    const out = clamp((t - ERA_AT[4] - WIPE * 0.7) / OUT), sp = spots(t, out);
+    const out = clamp((t - ERA_AT[4] - WIPE * 0.7) / OUT), sp = spots(t, stage ? 0 : out);
     g.clearRect(0, 0, W, H);
     const cur = k < 4 ? built[k] : null, old = k > 0 && w < 1 ? built[k - 1] : null;
     if (old) { drawEra(old, t, sp); blit(old, 0, lx); }
@@ -131,7 +132,14 @@ export function playIntro({ onReveal, onDone } = {}) {
       if (!revealed) { revealed = true; onReveal && onReveal(); }
       g.save(); g.beginPath(); g.rect(lx, 0, W - lx, H); g.clip(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
       const hh = built.hc, ww = hh * FW / FH, gy = built[3].gy * built[3].px; g.globalAlpha = 1 - clamp((out - 0.75) / 0.25);
-      for (const p of sp) { g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(p.x, gy, ww * 0.22, ww * 0.06, 0, 0, 7); g.fill(); g.drawImage(sheet, (Math.floor(p.ph) % NF) * FW, p.who * FH, FW, FH, p.x - ww / 2, gy - hh * 0.955, ww, hh); }
+      if (stage) { g.globalAlpha = 1;
+        // 3D になったら、その場から 1 人ずつ跳んで、奥の舞台に立つ自分の場所へ着地する（着地した瞬間に 3D の本人が現れる）
+        sp.forEach((p, i) => { if (landed[p.who]) return; const u = clamp((out - 0.22 - i * 0.07) / 0.5), e = u * u * (3 - 2 * u), to = u > 0 ? stage.screenOf(p.who) : null;
+          if (u >= 1 || (u > 0 && !to && out > 0.9)) { landed[p.who] = 1; stage.showHero(p.who); return; }
+          const tx = to ? to.x * dpr : p.x, ty = to ? to.y * dpr : gy, th = to ? Math.max(8, to.h * dpr * 1.1) : hh, x = p.x + (tx - p.x) * e, yb = gy + (ty - gy) * e - Math.sin(e * Math.PI) * hh * 0.7, h2 = hh + (th - hh) * e, w2 = h2 * FW / FH;
+          if (u <= 0) { g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(p.x, gy, ww * 0.22, ww * 0.06, 0, 0, 7); g.fill(); }
+          g.drawImage(sheet, (u > 0 ? 2 : Math.floor(p.ph) % NF) * FW, p.who * FH, FW, FH, x - w2 / 2, yb - h2 * 0.955, w2, h2); }); }
+      else for (const p of sp) { g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(p.x, gy, ww * 0.22, ww * 0.06, 0, 0, 7); g.fill(); g.drawImage(sheet, (Math.floor(p.ph) % NF) * FW, p.who * FH, FW, FH, p.x - ww / 2, gy - hh * 0.955, ww, hh); }
       g.restore(); cv.style.pointerEvents = 'none';
     }
     if (old) { const band = built.hc * 0.42, flick = Math.floor(t * 20) % 2, b = flick ? old : cur;   // キャラの絵だけを、古い姿・新しい姿で入れかえる

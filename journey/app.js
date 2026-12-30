@@ -209,7 +209,8 @@ $$('.pin img').forEach((im) => { if (!im.complete) im.addEventListener('load', (
     if (journey) journey.hold = false;
     const open = () => { body.classList.add('hello', 'opened', 'ready'); measure(); onScroll(); if (journey && !fast && !reduce) { journey.flyIn(); setTimeout(() => body.classList.add('landed'), 1750); } else body.classList.add('landed'); };   // カメラが止まってから、言葉が空間に出る
     const start = () => { if (fast || reduce) { open(); introLock.off(); return; }
-      import('./intro.js').then(({ playIntro }) => playIntro({ onReveal: open, onDone: () => { introLock.off(); measure(); onScroll(); } }), () => { open(); introLock.off(); }); };
+      if (journey) journey.introHide = true;
+      import('./intro.js').then(({ playIntro }) => playIntro({ stage: journey, onReveal: open, onDone: () => { introLock.off(); measure(); onScroll(); } }), () => { open(); introLock.off(); }); };
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (fast || reduce) return start(); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(start)), 250); });
   };
   if (reduce || fast) finish();

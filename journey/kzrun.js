@@ -2,7 +2,7 @@
 // アキタが 3 人の相手と 400m ハードルを走る。
 //  ・タップ = ジャンプ。ハードルの真上を越えると「ナイス」で加速。早すぎ・遅すぎは引っかけて転ぶ
 //  ・スワイプ = タックル。ハードルを壊して進む（少し遅くなる）。壊したハードルは拾って持つ
-//  ・持っているときにジャンプすると、だれかに向けて投げる。当たると転ぶ
+//  ・持てるのは 1 個。持ってジャンプし、空中でもう 1 回タイミングよく押すと、だれかに向けて投げる（輪が金色の間）。外すと失う
 //  ・飛んできたハードルは、ジャンプかタックルでよけられる
 //  ・1 位になるとレベルが上がり、相手が速くなる。最高タイムとレベルは端末に残る
 // 絵: assets/game/kz.webp（キャラ 96px・3 コマ × 10 体）、hurdle / hurdle_broken / track / stands（質感用。無くても図形で動く）
@@ -34,39 +34,43 @@
   };
   const pop = (text, col) => pops.push({ text, t: 0, col: col || '#ffd86a' });
   const free = (r) => mode === 'run' && !r.air && !r.tackle && !r.fall && !r.done;
-  const jump = (r) => { r.air = 0.0001; r.toss = r.hold; };
+  const jump = (r) => { r.air = 0.0001; r.toss = false; };
+  const inWin = (r) => r.air / JT > 0.36 && r.air / JT < 0.7;          // 投げられる間（ジャンプの頂点あたり）
   const tackle = (r) => { r.air = 0; r.toss = false; r.tackle = TK; };
 
   // 入力: 押した瞬間にジャンプ。そのまま指をすべらせたら（スワイプ）タックルに切り替える
   let down = null;
   cv.addEventListener('pointerdown', (e) => {
-    e.preventDefault(); down = { x: e.clientX, y: e.clientY, swiped: false };
+    e.preventDefault(); down = { x: e.clientX, y: e.clientY, swiped: false, at: performance.now() };
     if (mode === 'idle' || mode === 'over') { if (performance.now() > endAt) start(); down = null; return; }
     if (free(me)) jump(me);
+    else if (mode === 'run' && me.air > 0.16 && me.hold) toss(me, inWin(me));   // 空中でもう1回 = 投げる。間が合わないと外れる
   });
   cv.addEventListener('pointermove', (e) => {
-    if (!down || down.swiped || Math.hypot(e.clientX - down.x, e.clientY - down.y) < 22) return; down.swiped = true;
+    const dx = e.clientX - down?.x, dy = e.clientY - down?.y; if (!down || down.swiped || Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.2 || performance.now() - down.at > 320) return; down.swiped = true;
     if (mode !== 'run' || me.fall || me.done) return;
-    if (me.air > 0 && me.air < 0.16) tackle(me); else if (free(me)) tackle(me);
+    if (me.air > 0 && me.air < 0.2) tackle(me); else if (free(me)) tackle(me);
   });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => cv.addEventListener(n, () => { down = null; }));
   addEventListener('keydown', (e) => {
     if (!cv.offsetParent || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
     const j = e.code === 'Space' || e.code === 'ArrowUp', k = e.code === 'ArrowRight' || e.code === 'KeyX'; if (!j && !k) return; e.preventDefault();
     if (mode === 'idle' || mode === 'over') { if (performance.now() > endAt) start(); return; }
-    if (free(me)) { if (j) jump(me); else tackle(me); }
+    if (free(me)) { if (j) jump(me); else tackle(me); } else if (j && mode === 'run' && me.air > 0.16 && me.hold) toss(me, inWin(me));
   });
 
-  const toss = (r) => {
+  const toss = (r, good) => {
     const others = runners.filter((o) => o !== r && !o.done), ahead = others.filter((o) => o.x > r.x).sort((a, b) => a.x - b.x), back = others.filter((o) => o.x <= r.x).sort((a, b) => b.x - a.x);
     const to = ahead[0] || back[0]; r.toss = false; if (!to) return; r.hold = false;
+    if (!good) { shots.push({ fx: r.x, fl: r.lane, to: { x: r.x + 14, lane: r.lane, miss: true }, by: r, t: 0, dur: 0.6, miss: true }); if (r === me) pop('はずれ', '#cfd8ff'); return; }
+    if (r === me) pop('えいっ');
     shots.push({ fx: r.x, fl: r.lane, to, by: r, t: 0, dur: 0.7 + Math.min(0.5, Math.abs(to.x - r.x) / 40) });
   };
   const step = (r, dt) => {
     if (r.done) { r.v = Math.max(3, r.v - 6 * dt); r.x += r.v * dt; return; }
     const before = r.x, top = r.top + r.boost;
     if (r.fall > 0) { r.fall -= dt; r.v = Math.max(2, r.v - 20 * dt); }
-    else if (r.air > 0) { r.air += dt; if (r.toss && r.air >= 0.16) toss(r); r.v *= 1 - 0.22 * dt; if (r.air >= JT) r.air = 0; }
+    else if (r.air > 0) { r.air += dt; if (r.ai && r.hold && r.air / JT > 0.5) toss(r, Math.random() < 0.45); r.v *= 1 - 0.22 * dt; if (r.air >= JT) r.air = 0; }
     else if (r.tackle > 0) { r.tackle = Math.max(0, r.tackle - dt); r.v += (r.v < top ? 5 : -3) * dt; }
     else r.v += (r.v < top ? 9 : -3) * dt;
     r.boost = Math.max(0, r.boost - 0.9 * dt); r.x += r.v * dt;
@@ -80,7 +84,8 @@
       }
       if (before < h && r.x >= h) {
         const u = r.air > 0 ? r.air / JT : -1;
-        if (r.tackle > 0) { r.broke[r.next] = 1; r.v *= 0.9; r.hold = true; for (let i = 0; i < 6; i += 1) bits.push({ x: h, lane: r.lane, vx: 2 + Math.random() * 6, vy: -3 - Math.random() * 4, y: 0, t: 0 }); if (!r.ai) { shake = 0.15; pop('バキッ'); } }
+        if (r.tackle > 0) { r.broke[r.next] = 1; r.v *= 0.88; r.hold = true;   // 持てるのは 1 個だけ（持っている間に壊しても増えない）
+          for (let i = 0; i < 6; i += 1) bits.push({ x: h, lane: r.lane, vx: 2 + Math.random() * 6, vy: -3 - Math.random() * 4, y: 0, t: 0 }); if (!r.ai) { shake = 0.15; pop('バキッ'); } }
         else if (u > 0.14 && u < 0.86) { if (!r.ai && u > 0.34 && u < 0.66) { r.boost = Math.min(3.6, r.boost + 1.6); pop('ナイス！'); } }
         else { r.fall = 0.55; r.air = 0; r.down[r.next] = 1; if (!r.ai) { shake = 0.25; pop('ガシャン', '#ff8f8f'); } }
         r.next += 1; r.plan = undefined;
@@ -92,9 +97,9 @@
     clock += dt; shake = Math.max(0, shake - dt);
     for (const r of runners) step(r, dt);
     for (const s of shots) {
-      s.t += dt; if (s.t < s.dur) continue; const o = s.to;
+      s.t += dt; if (s.t < s.dur || s.miss) continue; const o = s.to;
       if (o.air > 0 || o.tackle > 0) { if (o === me) pop('よけた！'); }
-      else if (!o.done && o.fall <= 0) { o.fall = 0.8; if (o === me) { shake = 0.3; pop('いてっ', '#ff8f8f'); } else if (s.by === me) pop('命中！'); }
+      else if (!o.done && o.fall <= 0) { o.fall = 0.5; if (o === me) { shake = 0.3; pop('いてっ', '#ff8f8f'); } else if (s.by === me) pop('命中！'); }
     }
     shots = shots.filter((s) => s.t < s.dur);
     for (const b of bits) { b.t += dt; b.x += b.vx * dt; b.vy += 22 * dt; b.y += b.vy * dt; } bits = bits.filter((b) => b.t < 0.7);
@@ -151,13 +156,13 @@
       if (r.tackle > 0) { ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 2; for (let i = 0; i < 3; i += 1) { ctx.beginPath(); ctx.moveTo(rx - size * 0.45 - i * 7, y - size * (0.25 + i * 0.2)); ctx.lineTo(rx - size * 0.9 - i * 7, y - size * (0.25 + i * 0.2)); ctx.stroke(); } }
       if (r === me) { ctx.fillStyle = '#ffd86a'; const ay = y - up - size - (r.hold ? hh * 0.55 : 0) - 4; ctx.beginPath(); ctx.moveTo(rx - 6, ay - 9); ctx.lineTo(rx + 6, ay - 9); ctx.lineTo(rx, ay); ctx.fill(); }
       spr(r.id, rx + (r.tackle > 0 ? size * 0.12 : 0), y - up, size, fr, r.fall > 0 ? 0.9 : r.tackle > 0 ? 0.45 : 0);
-      if (r.hold) hurdle(rx, y - up - size * 0.92, hh * 0.5, -0.25, true);
+      if (r.hold) { hurdle(rx, y - up - size * 0.92, hh * 0.5, -0.25, true); if (r === me && r.air > 0) { const on = inWin(r); ctx.strokeStyle = on ? '#ffd86a' : 'rgba(255,255,255,.45)'; ctx.lineWidth = on ? 4 : 2; ctx.beginPath(); ctx.arc(rx, y - up - size * 0.92 - hh * 0.25, hh * (on ? 0.5 : 0.62), 0, 7); ctx.stroke(); } }
     }
     // 飛んでいるハードル。自分に向かって来るときは、頭の上に「！」
     for (const s of shots) {
       const u = s.t / s.dur, sx = X(s.fx + (s.to.x - s.fx) * u), sy = (laneY(s.fl) + (laneY(s.to.lane) - laneY(s.fl)) * u) + gap * 0.25 - S * 0.5 - Math.sin(u * Math.PI) * S * 0.9;
       hurdle(sx, sy + hh * 0.25, hh * 0.55, s.t * 14, true);
-      if (s.to === me) text('！', X(me.x), foot(me) - lift(me) - S - 16, Math.round(S * 0.5), '#ff8f8f');
+      if (s.to === me && !s.miss) text('！', X(me.x), foot(me) - lift(me) - S - 16, Math.round(S * 0.5), '#ff8f8f');
     }
     ctx.restore();
     for (const p of pops) { p.t += 0.016; ctx.globalAlpha = Math.max(0, 1 - p.t / 0.9); text(p.text, W * 0.3, top - 6 - p.t * 30, Math.round(S * 0.4), p.col); ctx.globalAlpha = 1; } pops = pops.filter((p) => p.t < 0.9);
@@ -194,5 +199,5 @@
     draw();
   };
   requestAnimationFrame(loop);
-  window.KZ = { playing: () => mode === 'run' || mode === 'count' };
+  window.KZ = { playing: () => mode === 'run' || mode === 'count', peek: () => (me ? { air: me.air > 0, tackle: me.tackle > 0, hold: me.hold, shots: shots.length, x: Math.round(me.x) } : null) };
 })();

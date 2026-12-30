@@ -37,10 +37,10 @@
     const s = data.status, mine = !!data.owner;
     if (s === 'queued' || s === 'building') {
       const fixing = data.versions.length > 1;
-      $('#wTitle').textContent = fixing ? '家のAIが直してる' : '家のAIが作ってる';
+      $('#wTitle').textContent = fixing ? 'アプリを直してる' : 'アプリを作ってる';
       const step = s === 'queued' ? 0 : 1;
       [...$('#wSteps').children].forEach((li, i) => { li.classList.toggle('on', i < step); li.classList.toggle('now', i === step); });
-      $('#wNote').textContent = !data.workerOn ? '家のAIがお休み中。起きたら作りはじめる' : s === 'queued' && data.ahead > 0 ? `前に${data.ahead}人。閉じても続く` : '3〜10分。閉じても続く';
+      $('#wNote').textContent = !data.workerOn ? '少し待ってね。順番に作る' : s === 'queued' && data.ahead > 0 ? `前に${data.ahead}人。閉じても続く` : '3〜10分。閉じても続く';
       held = false; $('#wDone').hidden = true; $('#wBot').hidden = false;
       state('wait');
     } else if (s === 'ready' || peek) {

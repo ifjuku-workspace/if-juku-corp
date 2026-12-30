@@ -32,11 +32,11 @@
 
       <!-- 順番待ち・作成中 -->
       <div class="st wait">
-        <div class="pc" aria-hidden="true"><i class="fa-solid fa-house-laptop"></i><b></b><b></b><b></b></div>
-        <p class="big" id="wTitle">家のAIが作ってる</p>
-        <ol class="steps" id="wSteps"><li><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>順番</li><li><i class="fa-solid fa-hammer" aria-hidden="true"></i>作る</li><li><i class="fa-solid fa-video" aria-hidden="true"></i>動画</li></ol>
-        <p class="note" id="wNote">3〜10分。閉じても続きは見られる</p>
-        <button class="btn s blue" type="button" id="wCopy"><i class="fa-solid fa-link" aria-hidden="true"></i><span>このページをとっておく</span></button>
+        <!-- 待っている間のゲーム（きずなラン）。上に進み具合、できたら「見る」ボタンが出る -->
+        <div class="wtop"><p class="big" id="wTitle">家のAIが作ってる</p><ol class="steps" id="wSteps"><li><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>順番</li><li><i class="fa-solid fa-hammer" aria-hidden="true"></i>作る</li><li><i class="fa-solid fa-video" aria-hidden="true"></i>動画</li></ol></div>
+        <canvas id="kz" class="kz" aria-label="待っている間のゲーム。タップでジャンプ"></canvas>
+        <button class="btn" type="button" id="wDone" hidden><i class="fa-solid fa-gift" aria-hidden="true"></i>できた！見る</button>
+        <div class="wbot" id="wBot"><p class="note" id="wNote">3〜10分。閉じても続く</p><button class="ic" type="button" id="wCopy" aria-label="このページのリンクをコピー"><i class="fa-solid fa-link" aria-hidden="true"></i></button></div>
       </div>
 
       <!-- できた: 動画 / さわる を切り替えて見る。本人には、直しと完成のボタン -->
@@ -92,6 +92,7 @@
   <div class="fbar"><button class="btn s blue" type="button" id="fClose"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>もどる</button><span>AIが作ったアプリ</span></div>
   <iframe id="mApp" title="AIが作ったアプリ" sandbox="allow-scripts allow-forms allow-modals"></iframe>
 </div>
+<script src="/journey/kzrun.js" defer></script>
 <script src="/journey/make.js" defer></script>
 </body>
 </html>

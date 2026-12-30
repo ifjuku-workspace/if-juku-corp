@@ -23,14 +23,15 @@
   const load = (key, def) => { try { const v = +localStorage.getItem(key); return v || def; } catch (e) { return def; } };
   const save = (key, v) => { try { localStorage.setItem(key, String(v)); } catch (e) { /* 保存できなくても遊べる */ } };
   let level = load('kzLevel', 1), best = load('kzBestTime', 0);
-  let mode = 'idle', t = 0, clock = 0, count = 0, endAt = 0, shake = 0, rank = 0, newBest = false, runners = [], pops = [], shots = [], bits = [], me = null;
+  let mode = 'idle', t = 0, clock = 0, count = 0, endAt = 0, shake = 0, rank = 0, newBest = false, runners = [], pops = [], shots = [], bits = [], bursts = [], stop = 0, me = null;
+  const BIG = { 7: 1.45 };                                             // スギノオウ（杉の王）は大きく
   const snow = Array.from({ length: 22 }, () => ({ x: Math.random(), y: Math.random(), s: 0.5 + Math.random() }));
 
   const runner = (id, lane, ai) => ({ id, lane, ai, x: 0, v: 0, air: 0, tackle: 0, fall: 0, next: 0, boost: 0, done: 0, hold: false, toss: false, down: {}, broke: {}, top: ai ? 10.3 + level * 0.4 + Math.random() * 0.6 : VMAX, skill: Math.min(0.97, 0.72 + level * 0.035) });
   const start = () => {
     const ids = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5).slice(0, 3);
     runners = ids.map((id, i) => runner(id, i, true)); me = runner(0, 3, false); runners.push(me);
-    mode = 'count'; count = 2.4; clock = 0; rank = 0; newBest = false; pops = []; shots = []; bits = [];
+    mode = 'count'; count = 2.4; clock = 0; rank = 0; newBest = false; pops = []; shots = []; bits = []; bursts = []; stop = 0;
   };
   const pop = (text, col) => pops.push({ text, t: 0, col: col || '#ffd86a' });
   const free = (r) => mode === 'run' && !r.air && !r.tackle && !r.fall && !r.done;
@@ -69,7 +70,7 @@
   const step = (r, dt) => {
     if (r.done) { r.v = Math.max(3, r.v - 6 * dt); r.x += r.v * dt; return; }
     const before = r.x, top = r.top + r.boost;
-    if (r.fall > 0) { r.fall = Math.max(0, r.fall - dt); r.v = Math.max(2, r.v - 20 * dt); }   // 0 で止める（負の数が残ると「転んだまま」扱いになり、走る絵もジャンプも止まる）
+    if (r.fall > 0) { r.fall = Math.max(0, r.fall - dt); r.v = r.ko ? r.v * Math.max(0, 1 - 4 * dt) : Math.max(2, r.v - 20 * dt); if (!r.fall) r.ko = false; }   // 0 で止める（負の数が残ると「転んだまま」扱いになり、走る絵もジャンプも止まる）
     else if (r.air > 0) { r.air += dt; if (r.ai && r.hold && r.air / JT > 0.5) toss(r, Math.random() < 0.45); r.v *= 1 - 0.22 * dt; if (r.air >= JT) r.air = 0; }
     else if (r.tackle > 0) { r.tackle = Math.max(0, r.tackle - dt); r.v += (r.v < top ? 5 : -3) * dt; }
     else r.v += (r.v < top ? 9 : -3) * dt;
@@ -87,7 +88,7 @@
         if (r.tackle > 0) { r.broke[r.next] = 1; r.v *= 0.88; r.hold = true;   // 持てるのは 1 個だけ（持っている間に壊しても増えない）
           for (let i = 0; i < 6; i += 1) bits.push({ x: h, lane: r.lane, vx: 2 + Math.random() * 6, vy: -3 - Math.random() * 4, y: 0, t: 0 }); if (!r.ai) { shake = 0.15; pop('バキッ'); } }
         else if (u > 0.14 && u < 0.86) { if (!r.ai && u > 0.34 && u < 0.66) { r.boost = Math.min(3.6, r.boost + 1.6); pop('ナイス！'); } }
-        else { r.fall = 0.55; r.air = 0; r.down[r.next] = 1; if (!r.ai) { shake = 0.25; pop('ガシャン', '#ff8f8f'); } }
+        else { r.fall = r.fallMax = 0.55; r.ko = false; r.air = 0; r.down[r.next] = 1; if (!r.ai) { shake = 0.25; pop('ガシャン', '#ff8f8f'); } }
         r.next += 1; r.plan = undefined;
       }
     }
@@ -99,9 +100,15 @@
     for (const s of shots) {
       s.t += dt; if (s.t < s.dur || s.miss) continue; const o = s.to;
       if (o.air > 0 || o.tackle > 0) { if (o === me) pop('よけた！'); }
-      else if (!o.done && o.fall <= 0) { o.fall = 0.5; if (o === me) { shake = 0.3; pop('いてっ', '#ff8f8f'); } else if (s.by === me) pop('命中！'); }
+      else if (!o.done && o.fall <= 0) {
+        // 命中: 一瞬止めて、後ろへ吹っ飛ばす → ダウン → 起き上がる
+        o.fall = o.fallMax = 1.15; o.ko = true; o.air = 0; o.tackle = 0; o.v = -6; stop = 0.09; shake = 0.35;
+        bursts.push({ x: o.x, lane: o.lane, t: 0 }); for (let i = 0; i < 8; i += 1) bits.push({ x: o.x, lane: o.lane, vx: -6 + Math.random() * 12, vy: -4 - Math.random() * 5, y: 0, t: 0 });
+        if (o === me) pop('いてっ', '#ff8f8f'); else if (s.by === me) pop('命中！');
+      }
     }
     shots = shots.filter((s) => s.t < s.dur);
+    for (const q of bursts) q.t += dt; bursts = bursts.filter((q) => q.t < 0.35);
     for (const b of bits) { b.t += dt; b.x += b.vx * dt; b.vy += 22 * dt; b.y += b.vy * dt; } bits = bits.filter((b) => b.t < 0.7);
     if (me.done && mode === 'run') {
       rank = runners.filter((r) => r.done && r.done < me.done).length + 1; mode = 'over'; endAt = performance.now() + 900;
@@ -128,7 +135,16 @@
   const draw = () => {
     ctx.clearRect(0, 0, W, H);
     const cam = (me ? me.x : 0) - (W * 0.26) / ppm, X = (m) => (m - cam) * ppm, laneY = (i) => G - (3 - i) * gap, top = laneY(0) - gap * 0.75, bot = G + gap * 0.35;
-    const foot = (r) => laneY(r.lane) + gap * 0.25, lift = (r) => (r.air > 0 ? Math.sin(r.air / JT * Math.PI) * S * 0.62 : 0), hh = S * 0.72;
+    const foot = (r) => laneY(r.lane) + gap * 0.25, hh = S * 0.72;
+    // 転んでいる間の動き: u = 0→1。ko は 前半で宙を舞って回り、落ちて寝て、最後に起き上がる。つまずきは前に 1 回転
+    const pose = (r) => {
+      if (r.air > 0) return { up: Math.sin(r.air / JT * Math.PI) * S * 0.62, rot: 0 };
+      if (!(r.fall > 0)) return { up: 0, rot: r.tackle > 0 ? 0.45 : 0 };
+      const u = 1 - r.fall / (r.fallMax || 0.55);
+      if (!r.ko) return { up: Math.sin(u * Math.PI) * S * 0.28, rot: u * Math.PI * 2 };
+      const a = Math.min(1, u / 0.45), lie = -Math.PI / 2, b = u > 0.8 ? (u - 0.8) / 0.2 : 0;
+      return { up: a < 1 ? Math.sin(a * Math.PI) * S * 0.95 : b > 0 ? Math.sin(b * Math.PI) * S * 0.12 : 0, rot: a < 1 ? -a * Math.PI * 2.5 : lie * (1 - b), down: a >= 1 && b === 0 };
+    }, lift = (r) => pose(r).up;
     ctx.save(); if (shake > 0) ctx.translate((Math.random() - 0.5) * 6, 0);
     // 空と、観客席（絵）。絵がまだ無いときは山の影
     const g = ctx.createLinearGradient(0, 0, 0, top); g.addColorStop(0, '#0f1748'); g.addColorStop(1, '#3d4fa0'); ctx.fillStyle = g; ctx.fillRect(-8, 0, W + 16, top);
@@ -151,13 +167,15 @@
         hurdle(hx + (r.down[i] ? hh * 0.5 : 0), y, hh, r.down[i] ? 1.35 : 0, false);
       }
       for (const b of bits) if (b.lane === r.lane) { ctx.fillStyle = b.t * 20 % 2 < 1 ? '#fff' : '#e23b3b'; ctx.fillRect(X(b.x), y - hh * 0.7 + b.y * ppm * 0.4, 5, 3); }
-      const up = lift(r), run = mode === 'run' && !r.fall, fr = r.air > 0 ? 1 : run && r.v > 0.5 ? Math.floor(r.x * 0.9) % 3 : 0, size = r === me ? S : S * 0.9, rx = X(r.x);
+      const ps = pose(r), up = ps.up, run = mode === 'run' && !r.fall, fr = r.air > 0 ? 1 : run && r.v > 0.5 ? Math.floor(r.x * 0.9) % 3 : 0, size = (r === me ? S : S * 0.9) * (BIG[r.id] || 1), rx = X(r.x);
       ctx.fillStyle = 'rgba(20,10,30,.35)'; ctx.beginPath(); ctx.ellipse(rx, y + 1, size * (0.3 - up / S * 0.12), 4, 0, 0, 7); ctx.fill();
       if (r.tackle > 0) { ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 2; for (let i = 0; i < 3; i += 1) { ctx.beginPath(); ctx.moveTo(rx - size * 0.45 - i * 7, y - size * (0.25 + i * 0.2)); ctx.lineTo(rx - size * 0.9 - i * 7, y - size * (0.25 + i * 0.2)); ctx.stroke(); } }
       if (r === me) { ctx.fillStyle = '#ffd86a'; const ay = y - up - size - (r.hold ? hh * 0.55 : 0) - 4; ctx.beginPath(); ctx.moveTo(rx - 6, ay - 9); ctx.lineTo(rx + 6, ay - 9); ctx.lineTo(rx, ay); ctx.fill(); }
-      spr(r.id, rx + (r.tackle > 0 ? size * 0.12 : 0), y - up, size, fr, r.fall > 0 ? 0.9 : r.tackle > 0 ? 0.45 : 0);
+      spr(r.id, rx + (r.tackle > 0 ? size * 0.12 : 0), y - up - (ps.down ? size * 0.12 : 0), size, fr, ps.rot);
+      if (ps.down) { ctx.fillStyle = '#ffd86a'; for (let i = 0; i < 3; i += 1) { const a = t * 6 + i * 2.1; ctx.fillRect(rx + Math.cos(a) * size * 0.3 - 2, y - size * 0.62 + Math.sin(a) * 4 - 2, 4, 4); } }   // ダウン中: 頭の上で星が回る
       if (r.hold) { hurdle(rx, y - up - size * 0.92, hh * 0.5, -0.25, true); if (r === me && r.air > 0) { const on = inWin(r); ctx.strokeStyle = on ? '#ffd86a' : 'rgba(255,255,255,.45)'; ctx.lineWidth = on ? 4 : 2; ctx.beginPath(); ctx.arc(rx, y - up - size * 0.92 - hh * 0.25, hh * (on ? 0.5 : 0.62), 0, 7); ctx.stroke(); } }
     }
+    for (const q of bursts) { const bx = X(q.x), by = laneY(q.lane) + gap * 0.25 - S * 0.5, k = q.t / 0.35; ctx.strokeStyle = `rgba(255,236,150,${1 - k})`; ctx.lineWidth = 4; for (let i = 0; i < 8; i += 1) { const a = i * Math.PI / 4; ctx.beginPath(); ctx.moveTo(bx + Math.cos(a) * S * (0.2 + k * 0.4), by + Math.sin(a) * S * (0.2 + k * 0.4)); ctx.lineTo(bx + Math.cos(a) * S * (0.45 + k * 0.7), by + Math.sin(a) * S * (0.45 + k * 0.7)); ctx.stroke(); } ctx.globalAlpha = 1 - k; text('ドカッ', bx, by - S * 0.7 - k * 14, Math.round(S * 0.42), '#fff'); ctx.globalAlpha = 1; }
     // 飛んでいるハードル。自分に向かって来るときは、頭の上に「！」
     for (const s of shots) {
       const u = s.t / s.dur, sx = X(s.fx + (s.to.x - s.fx) * u), sy = (laneY(s.fl) + (laneY(s.to.lane) - laneY(s.fl)) * u) + gap * 0.25 - S * 0.5 - Math.sin(u * Math.PI) * S * 0.9;
@@ -194,10 +212,12 @@
     const r = cv.getBoundingClientRect(); if (Math.abs(r.width - W) > 1 || Math.abs(r.height - H) > 1) { if (!fit()) return; }
     const dt = last ? Math.min(0.033, (now - last) / 1000) : 0; last = now; t += dt;
     if (mode === 'count') { count -= dt; if (count <= 0) mode = 'run'; }
-    else if (mode === 'run') update(dt);
+    else if (mode === 'run') { if (stop > 0) stop -= dt; else update(dt); }
     else if (mode === 'over') for (const q of runners) step(q, dt);
     draw();
   };
   requestAnimationFrame(loop);
-  window.KZ = { playing: () => mode === 'run' || mode === 'count', peek: () => (me ? { air: me.air > 0, tackle: me.tackle > 0, hold: me.hold, shots: shots.length, x: Math.round(me.x) } : null) };
+  // 点検用: 自分のすぐ前の相手から、自分に向けて 1 個投げさせる
+  const testShot = () => { if (mode !== 'run') return; const by = runners.find((r) => r !== me); by.x = me.x + 7; shots.push({ fx: by.x, fl: by.lane, to: me, by, t: 0, dur: 0.5 }); };
+  window.KZ = { test: testShot, playing: () => mode === 'run' || mode === 'count', peek: () => (me ? { air: me.air > 0, tackle: me.tackle > 0, hold: me.hold, shots: shots.length, x: Math.round(me.x) } : null) };
 })();

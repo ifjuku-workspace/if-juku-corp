@@ -112,11 +112,13 @@
   <div class="ground grass" aria-hidden="true"><img class="crew" src="journey/img/cast5.webp" alt="" loading="lazy"></div>
 </section>
 </main>
-<!-- コマ送り: 左右の矢印と、いま何コマ目かの印 -->
-<nav class="knav" aria-label="コマ送り">
-  <button type="button" class="kb" id="kPrev" aria-label="前のコマ"><i class="fa-solid fa-chevron-up" aria-hidden="true"></i></button>
+<!-- エレベーター: 画面の同じ場所にいて、階のほうが流れていく -->
+<div class="lift" id="lift" aria-hidden="true"><b id="liftNo">B1</b><i></i></div>
+<!-- 階の移動: 下へ・上へ の矢印と、いま何階かの印 -->
+<nav class="knav" aria-label="階の移動">
+  <button type="button" class="kb" id="kPrev" aria-label="下の階へ"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
   <ol class="kdots"><li><button type="button" aria-label="1コマ目 適性チェック"><i class="fa-solid fa-bolt" aria-hidden="true"></i></button></li><li><button type="button" aria-label="2コマ目 つくるもの"><i class="fa-solid fa-cube" aria-hidden="true"></i></button></li><li><button type="button" aria-label="3コマ目 つくりかた"><i class="fa-solid fa-route" aria-hidden="true"></i></button></li><li><button type="button" aria-label="4コマ目 先輩と話す"><i class="fa-brands fa-line" aria-hidden="true"></i></button></li></ol>
-  <button type="button" class="kb" id="kNext" aria-label="次のコマ"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+  <button type="button" class="kb" id="kNext" aria-label="上の階へ"><i class="fa-solid fa-chevron-up" aria-hidden="true"></i></button>
 </nav>
 <script src="journey/intern.js" defer></script>
 </body>

@@ -44,13 +44,16 @@
       location.href = `/intern/${d.id}#k=${d.key}`;
     } catch (e) { $('#rNote').textContent = e.message; label.textContent = 'AIに作ってもらう'; b.disabled = false; }
   });
-  // 4コマ: 縦にスワイプ。上下の矢印・下の印・キーボードでも送れる
+  // 4つの階: 地下から始まり、上へ登っていく（並びは CSS で下から上へ積んである。上へ進むほど scrollTop は負に増える）
   const main = $('#koma'), scs = [...main.querySelectorAll('.sc')], dots = [...document.querySelectorAll('.kdots button')], prev = $('#kPrev'), next = $('#kNext'); let cur = -1;
-  scs.forEach((n, i) => { n.dataset.no = i + 1; });
-  const to = (i) => { i = Math.max(0, Math.min(scs.length - 1, i)); main.scrollTo({ top: i * main.clientHeight }); };
-  const mark = () => { const i = Math.round(main.scrollTop / main.clientHeight); if (i === cur) return; cur = i; scs.forEach((n, k) => n.classList.toggle('now', k === i)); dots.forEach((d, k) => { d.classList.toggle('on', k === i); if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); }); prev.disabled = i === 0; next.disabled = i === scs.length - 1; };
-  main.addEventListener('scroll', mark, { passive: true }); addEventListener('resize', () => { main.scrollTo({ top: Math.max(0, cur) * main.clientHeight, behavior: 'instant' }); }); mark();
+  scs.forEach((n, i) => { n.dataset.no = ['B1', '1F', '2F', 'R'][i] || i + 1; });
+  const lift = $('#lift'), liftNo = $('#liftNo'); let idle = 0;
+  const to = (i) => { i = Math.max(0, Math.min(scs.length - 1, i)); main.scrollTo({ top: -i * main.clientHeight }); };
+  const mark = () => { const i = Math.round(Math.abs(main.scrollTop) / main.clientHeight);
+    if (lift) { lift.classList.add('moving'); clearTimeout(idle); idle = setTimeout(() => lift.classList.remove('moving'), 220); }   // 動いている間はエレベーターが光る
+    if (i === cur) return; cur = i; if (liftNo) liftNo.textContent = scs[i].dataset.no; scs.forEach((n, k) => n.classList.toggle('now', k === i)); dots.forEach((d, k) => { d.classList.toggle('on', k === i); if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); }); prev.disabled = i === 0; next.disabled = i === scs.length - 1; };
+  main.addEventListener('scroll', mark, { passive: true }); addEventListener('resize', () => { main.scrollTo({ top: -Math.max(0, cur) * main.clientHeight, behavior: 'instant' }); }); mark(); if (lift) lift.classList.remove('moving');
   prev.addEventListener('click', () => to(cur - 1)); next.addEventListener('click', () => to(cur + 1)); dots.forEach((d, i) => d.addEventListener('click', () => to(i)));
-  addEventListener('keydown', (e) => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); to(cur + 1); } else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); to(cur - 1); } });
-  const h = scs.findIndex((n) => '#' + n.id === location.hash); if (h > 0) main.scrollTo({ top: h * main.clientHeight, behavior: 'instant' });
+  addEventListener('keydown', (e) => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); to(cur + 1); } else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); to(cur - 1); } });
+  const h = scs.findIndex((n) => '#' + n.id === location.hash); if (h > 0) main.scrollTo({ top: -h * main.clientHeight, behavior: 'instant' });
 })();

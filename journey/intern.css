@@ -169,3 +169,26 @@ main { display:block; height:100svh; overflow-y:auto; overflow-x:hidden; scroll-
 .road li.on { color:var(--gold); } .road li.now { color:#fff; } .s0 .road li { color:var(--gold); }
 .win .s3 .sent { text-align:left; color:#fff; } .win .two2 { display:grid; grid-template-columns:auto 1fr; gap:8px; width:100%; align-items:center; } .win .two2 .btn { width:100%; }
 h1 .sub { font-size:.62em; letter-spacing:.04em; color:#fff; }
+
+/* ---------- ビルの断面: 地下の工房から始まり、上へ登っていく（地下 B1 → 1階 → 2階 → 屋上）。4つの階を下から上へ積む ---------- */
+main { display:flex; flex-direction:column-reverse; } .sc { flex:0 0 100svh; }
+.sky { display:none; }
+.sc#check { background:linear-gradient(rgba(6,8,34,.5),rgba(6,8,34,.3) 60%,rgba(6,8,34,0) 82%), url(img/floors/b1.webp) center bottom / cover #0b1036 !important; }
+.sc#make { background:linear-gradient(rgba(6,8,34,.5),rgba(6,8,34,.3) 60%,rgba(6,8,34,0) 82%), url(img/floors/f1.webp) center bottom / cover #0b1036 !important; }
+.sc#how { background:linear-gradient(rgba(6,8,34,.5),rgba(6,8,34,.3) 60%,rgba(6,8,34,0) 82%), url(img/floors/f2.webp) center bottom / cover #0b1036 !important; }
+.sc#join { background:linear-gradient(rgba(6,8,34,.45),rgba(6,8,34,.25) 60%,rgba(6,8,34,0) 82%), url(img/floors/roof.webp) center bottom / cover #0b1036 !important; }
+.sc { image-rendering:pixelated; }
+/* 床: 赤い鉄骨の梁。その下は階と階のあいだ */
+.sc .ground, .ground.brick, .ground.stone, .ground.grass { background:url(img/floors/girder.webp) 0 0 / auto 46px repeat-x, linear-gradient(#0b1036,#060822) !important; box-shadow:0 -3px 0 rgba(0,0,0,.35); }
+/* エレベーターの通り道（右はしのワイヤー）。全部の階を通っている */
+.sc::after { content:""; position:absolute; z-index:0; top:0; bottom:0; right:27px; width:12px; background:linear-gradient(90deg,#1b2147 0 3px,transparent 3px 9px,#1b2147 9px 12px); opacity:.85; }
+/* エレベーターのかご: 画面の同じ場所にいて、階が流れていく。動いている間はランプが光る */
+.lift { position:fixed; z-index:1; right:6px; bottom:140px; width:54px; height:78px; border:4px solid #f3c53c; border-radius:6px 6px 2px 2px; background:#141a44; box-shadow:0 0 0 3px #0b1036, 0 6px 0 3px rgba(0,0,0,.35); image-rendering:pixelated; transition:translate .2s, box-shadow .2s; }
+.lift b { position:absolute; left:50%; top:-22px; translate:-50% 0; min-width:34px; padding:0 4px; background:#0b1036; color:#ffd84a; font:400 14px/18px 'DotGothic16',sans-serif; text-align:center; box-shadow:0 0 0 2px #f3c53c; }
+.lift i { position:absolute; left:50%; bottom:2px; width:45px; height:60px; translate:-50% 0; background:url(img/walk16.png) 0 0 / 360px 300px; }
+.lift::before { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(255,255,255,.14) 0 30%,transparent 30%); }
+.lift.moving { translate:0 -3px; box-shadow:0 0 0 3px #0b1036, 0 0 18px 4px rgba(255,214,90,.8); }
+#kNext:not(:disabled) { animation-name:nudgeUp; } @keyframes nudgeUp { 50% { translate:0 -5px; } }
+@media (max-height:740px) { .lift { bottom:102px; height:70px; } .lift i { width:39px; height:52px; background-size:312px 260px; } }
+@media (min-width:900px) { .lift { right:calc(50% - 440px); } .sc::after { right:calc(50% - 419px); } }
+@media (prefers-reduced-motion: reduce) { .lift { transition:none; } }

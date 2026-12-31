@@ -1,5 +1,6 @@
 // 幕開け: 5人が歩きながら、デジタル表現の歴史をたどる
 // 単色の荒いドット → 8bit → 16bit → 32bit（初期の3D）→ 光の線が通ると、本物の3Dのページがあらわれる
+// 画面に出すひとことは、絵がどう進化したか: モノクロ → カラー → なめらか → 立体
 // 絵は立体のモデルから書き出した歩くコマ（img/walk.webp・横8コマ×5人）を、時代ごとの解像度と色数に落として使う
 const FW = 192, FH = 256, NF = 8, WHO = 5;
 const ERA_AT = [0, 2.0, 3.5, 5.0, 6.5], WIPE = 0.6, OUT = 1.9;   // 時代が切りかわる時刻（秒）・線が通る時間・歩き去る時間
@@ -12,10 +13,10 @@ const near = (pal, r, g, b) => { let k = 0, bd = 1e9; for (let i = 0; i < pal.le
 
 // 時代ごとの決まり: px = 1ドットの大きさ（画面のピクセル）、q = 色の落とし方、line = ふちどりの色
 const ERAS = [
-  { id: 'mono', px: 8, label: 'MONO', fr: [2, 6], line: GB[0], q: (r, g, b) => { const l = r * 0.4 + g * 0.45 + b * 0.15; return GB[l > 168 ? 3 : l > 96 ? 2 : l > 44 ? 1 : 0]; } },
-  { id: '8bit', px: 6, label: '8bit', fr: [0, 2, 4, 6], cols: 4, line: [0, 0, 0], q: (r, g, b) => { const m = (r + g + b) / 3, f = (v) => Math.max(0, Math.min(255, (m + (v - m) * 1.7) * 1.12 + 6)); return near(FC, f(r), f(g), f(b)); } },
-  { id: '16bit', px: 3, label: '16bit', fr: [0, 1, 2, 3, 4, 5, 6, 7], cols: 15, line: [34, 22, 40], q: (r, g, b) => [r & 0xf0 | 8, g & 0xf0 | 8, b & 0xf0 | 8] },
-  { id: '32bit', px: 2, lp: 1, label: '32bit', fr: [0, 1, 2, 3, 4, 5, 6, 7], line: null, q: (r, g, b, x, y) => { const d = (BAYER[(x & 3) + (y & 3) * 4] - 7.5) * 1.1; const f = (v) => Math.max(0, Math.min(255, Math.round((v + d) / 8) * 8)); return [f(r), f(g), f(b)]; } },
+  { id: 'mono', px: 8, label: 'モノクロ', fr: [2, 6], line: GB[0], q: (r, g, b) => { const l = r * 0.4 + g * 0.45 + b * 0.15; return GB[l > 168 ? 3 : l > 96 ? 2 : l > 44 ? 1 : 0]; } },
+  { id: '8bit', px: 6, label: 'カラー', fr: [0, 2, 4, 6], cols: 4, line: [0, 0, 0], q: (r, g, b) => { const m = (r + g + b) / 3, f = (v) => Math.max(0, Math.min(255, (m + (v - m) * 1.7) * 1.12 + 6)); return near(FC, f(r), f(g), f(b)); } },
+  { id: '16bit', px: 3, label: 'なめらか', fr: [0, 1, 2, 3, 4, 5, 6, 7], cols: 15, line: [34, 22, 40], q: (r, g, b) => [r & 0xf0 | 8, g & 0xf0 | 8, b & 0xf0 | 8] },
+  { id: '32bit', px: 2, lp: 1, label: '立体', fr: [0, 1, 2, 3, 4, 5, 6, 7], line: null, q: (r, g, b, x, y) => { const d = (BAYER[(x & 3) + (y & 3) * 4] - 7.5) * 1.1; const f = (v) => Math.max(0, Math.min(255, Math.round((v + d) / 8) * 8)); return [f(r), f(g), f(b)]; } },
 ];
 
 // 歩くコマを、その時代の解像度と色に作り直す
@@ -99,9 +100,12 @@ export function playIntro({ onReveal, onDone, stage } = {}) {
     // 題字と、時代のしるし
     const fs = Math.max(9, Math.round(h * 0.062)), tc = e.id === 'mono' ? '#0f380f' : '#ffffff', sh = e.id === 'mono' ? null : e.id === '8bit' ? '#000000' : '#1a1a4a';
     x.font = `bold ${fs}px ui-monospace, Menlo, Consolas, monospace`; x.textAlign = 'center'; x.textBaseline = 'middle';
-    ['Hello,', 'if(塾)'].forEach((s, i) => { const yy = Math.round(h * 0.2 + i * fs * 1.25); if (sh) { x.fillStyle = sh; x.fillText(s, Math.round(w / 2) + 1, yy + 1); } x.fillStyle = i && e.id !== 'mono' ? '#ffb24a' : tc; x.fillText(s, Math.round(w / 2), yy); });
-    const ls = Math.max(7, Math.round(h * 0.036)); x.font = `bold ${ls}px ui-monospace, Menlo, Consolas, monospace`; const ly = Math.round(h * 0.86), k = ERAS.indexOf(e);
-    if (sh) { x.fillStyle = sh; x.fillText(e.label, Math.round(w / 2) + 1, ly + 1); } x.fillStyle = tc; x.fillText(e.label, Math.round(w / 2), ly);
+    if (!b.tl) {   // 題字は 1 回だけ作る。半透明のふちを 0 か 1 にそろえて、くっきりしたドット文字にする
+      b.tl = document.createElement('canvas'); b.tl.width = w; b.tl.height = h; const tx = b.tl.getContext('2d'), tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h; const mx = tmp.getContext('2d', { willReadFrequently: true });
+      const stamp = (str, cx, cy, col) => { mx.clearRect(0, 0, w, h); mx.font = `bold ${fs}px ui-monospace, Menlo, Consolas, monospace`; mx.textAlign = 'center'; mx.textBaseline = 'middle'; mx.fillStyle = col; mx.fillText(str, cx, cy); const im = mx.getImageData(0, 0, w, h), d = im.data; for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 96 ? 255 : 0; mx.putImageData(im, 0, 0); tx.drawImage(tmp, 0, 0); };
+      ['Hello,', 'if(塾)'].forEach((str, i) => { const yy = Math.round(h * 0.2 + i * fs * 1.25); if (sh) stamp(str, Math.round(w / 2) + 1, yy + 1, sh); stamp(str, Math.round(w / 2), yy, i && e.id !== 'mono' ? '#ffb24a' : tc); }); }
+    x.drawImage(b.tl, 0, 0);
+    const ls = Math.max(7, Math.round(h * 0.036)); const ly = Math.round(h * 0.86), k = ERAS.indexOf(e);
     for (let i = 0; i < 5; i++) { const s = Math.max(2, Math.round(ls * 0.5)), bx = Math.round(w / 2 + (i - 2) * s * 2 - s / 2), by = Math.round(ly + ls); x.fillStyle = i <= k ? tc : (e.id === 'mono' ? '#8bac0f' : 'rgba(255,255,255,.35)'); x.fillRect(bx, by, s, s); }
     // キャラ（足もとは地面の線に合わせる）
     for (const p of sp) { const fr = e.fr[Math.floor(p.ph * e.fr.length / 8) % e.fr.length], jit = e.id === '32bit' ? ((Math.floor(t * 11) * 7 + p.who * 3) % 5 === 0 ? 1 : 0) : 0, dx = Math.round(p.x / b.px - b.sp.sw / 2) + jit, dy = gy - Math.round(b.sp.sh * 0.955) + (e.id === 'mono' || e.id === '8bit' ? (fr % 4 === 2 ? -1 : 0) : 0); if (e.id !== 'mono') { x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(dx + Math.round(b.sp.sw * 0.3), gy, Math.round(b.sp.sw * 0.4), Math.max(1, Math.round(b.sp.sh * 0.03))); } x.drawImage(b.sp.c, fr * b.sp.sw, p.who * b.sp.sh, b.sp.sw, b.sp.sh, dx, dy, b.sp.sw, b.sp.sh); }
@@ -116,6 +120,9 @@ export function playIntro({ onReveal, onDone, stage } = {}) {
     if (b.e.id === '8bit' || b.e.id === '16bit') { if (!vig) { vig = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.hypot(W, H) * 0.56); vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,.5)'); } g.fillStyle = vig; g.fillRect(0, 0, W, H); }
     if (b.e.id === 'mono') { g.fillStyle = 'rgba(15,56,15,.16)'; for (let i = 0; i < W; i += b.px) g.fillRect(i, 0, Math.max(1, b.px * 0.14), H); for (let i = 0; i < H; i += b.px) g.fillRect(0, i, W, Math.max(1, b.px * 0.14)); }
     else if (b.e.id !== '32bit') { g.fillStyle = 'rgba(0,0,0,.13)'; for (let i = 0; i < H; i += b.px) g.fillRect(0, i + b.px * 0.62, W, b.px * 0.38); }
+    const fz = Math.round(Math.min(W * 0.085, H * 0.05)), mono = b.e.id === 'mono'; g.font = `900 ${fz}px 'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const ty = Math.round(H * 0.86 - fz * 0.25);
+    g.lineJoin = 'round'; g.lineWidth = Math.max(4, fz * 0.3); g.strokeStyle = mono ? '#0f380f' : b.e.id === '8bit' ? '#000000' : '#15154a'; g.strokeText(b.e.label, W / 2, ty);
+    g.fillStyle = mono ? '#c4dc3c' : '#ffffff'; g.fillText(b.e.label, W / 2, ty);
     g.restore(); }
   function frame(now) {
     if (done) return; raf = requestAnimationFrame(frame); if (!built) return; if (!t0) t0 = now;

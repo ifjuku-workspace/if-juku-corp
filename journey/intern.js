@@ -56,7 +56,7 @@
     /* 横並び（flex）の帯や札は、字がばらけないよう、先頭のアイコン以外を 1 つの入れ物にまとめてから分ける */
     if (/flex/.test(getComputedStyle(el).display)) { const tx = document.createElement('span'); tx.className = 'tx'; [...el.childNodes].filter((c) => !(c.nodeType === 1 && c.tagName === 'I')).forEach((c) => tx.append(c)); el.append(tx); }
     walk(el); };
-  document.querySelectorAll('.sc h1, .sc h2, .sc .eyebrow, .sc .reco, .sc .offer, .sc .fact, .sc .melt li, .sc .sys h3, .sc .why, .card0 .big').forEach(split);
+  document.querySelectorAll('.sc h1, .sc h2, .sc .eyebrow, .sc .reco, .sc .fact, .sc .sys h3, .card0 .big').forEach(split);
   const LV = ['練習', '担当', '広がる', '報酬'];   // 階 = レベル（地下 Lv1 → 3階 Lv4）
   scs.forEach((n, i) => { n.dataset.no = ['B1', '1F', '2F', '3F'][i] || i + 1; }); for (let i = 1; i <= 4; i += 1) new Image().src = `journey/img/grow_${i}.webp`;
   const lift = $('#lift'), liftNo = $('#liftNo'); let idle = 0;
@@ -68,5 +68,10 @@
   main.addEventListener('scroll', mark, { passive: true }); addEventListener('resize', () => { main.scrollTo({ top: -Math.max(0, cur) * main.clientHeight, behavior: 'instant' }); }); mark(); if (lift) lift.classList.remove('moving'); document.body.classList.remove('lifting');
   prev.addEventListener('click', () => to(cur - 1)); next.addEventListener('click', () => to(cur + 1)); dots.forEach((d, i) => d.addEventListener('click', () => to(i))); $('#lvup').addEventListener('animationend', (e) => { if (e.target.id === 'lvup') e.target.classList.remove('show'); });
   addEventListener('keydown', (e) => { if (/INPUT|TEXTAREA/.test(e.target.tagName) || !$('#qsheet').hidden) return; if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); to(cur + 1); } else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); to(cur - 1); } });
+  /* 指を上へ動かすと上の階へ（表示の「上へスワイプ」と同じ向き）。積んだ並びのままだと指は下へ動かすことになり、表示と逆になるので、動きは自分で受ける */
+  main.classList.add('step'); let ty = null, tx = 0, wlock = 0; const busy = () => !$('#qsheet').hidden;
+  main.addEventListener('touchstart', (e) => { ty = e.touches.length === 1 ? e.touches[0].clientY : null; tx = e.touches[0].clientX; }, { passive: true });
+  main.addEventListener('touchend', (e) => { if (ty === null || busy()) return; const t = e.changedTouches[0], dy = ty - t.clientY, dx = tx - t.clientX; ty = null; if (Math.abs(dy) < 36 || Math.abs(dy) < Math.abs(dx) * 1.2) return; to(cur + (dy > 0 ? 1 : -1)); }, { passive: true });
+  main.addEventListener('wheel', (e) => { e.preventDefault(); if (busy() || Math.abs(e.deltaY) < 8 || Date.now() < wlock) return; wlock = Date.now() + 750; to(cur + (e.deltaY > 0 ? 1 : -1)); }, { passive: false });
   const h = scs.findIndex((n) => '#' + n.id === location.hash); if (h > 0) main.scrollTo({ top: -h * main.clientHeight, behavior: 'instant' });
 })();

@@ -954,3 +954,9 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 .step:has(.real3) .koma img { height:min(27svh,190px); }
 @media (max-height:700px) { .step:has(.real3) .koma img { height:22svh; } }
 .step:has(.real3) .koma img { object-position:50% 25%; }
+
+/* 相談の流れ 7コマ目: 空いた時間の使い方を絵文字なしのアイコンで（押せない・平ら） */
+.free3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:6px 0 0; padding:6px 0 0; list-style:none; border-top:2px dashed rgba(255,215,106,.5); }
+.free3 li { display:grid; justify-items:center; gap:0; font-size:16px; line-height:1.6; letter-spacing:.03em; color:#fff; white-space:nowrap; } .free3 i { font-size:24px; color:var(--gold); }
+.free3 li + li { border-left:1.5px solid rgba(255,255,255,.25); }
+.step:has(.free3) .koma img { height:min(28svh,196px); } @media (max-height:700px) { .step:has(.free3) .koma img { height:23svh; } }

@@ -1172,3 +1172,6 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 .next__g img { width:64px; height:64px; border-radius:50%; object-fit:cover; background:#fff; border:3px solid #fff; }
 .next__g b { position:relative; padding:.5em .9em; border-radius:14px; background:#fff; color:#172047; font-size:1.05rem; font-weight:900; letter-spacing:.05em; line-height:1.5; white-space:nowrap; }
 .next__g b::before { content:''; position:absolute; left:-9px; top:50%; translate:0 -50%; border:8px solid transparent; border-left:0; border-right-color:#fff; }
+
+/* ---- 見出しは角ばった字（トップの題字とは別の書体）---- */
+.next__t, .panel h2 { font-family:'Reggae One', 'Zen Maru Gothic', sans-serif; font-weight:400; letter-spacing:.04em; }

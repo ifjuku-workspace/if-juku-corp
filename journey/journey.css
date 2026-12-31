@@ -1236,3 +1236,5 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 .cmp3 li.us b { font-size:22px; } .cmp3 li.us span { flex-wrap:wrap; gap:0 6px; font-weight:400; } .cmp3 li.us em { margin-left:0; font-size:23px; text-shadow:0 2px 0 rgba(0,0,0,.35); }
 @keyframes cmpBob { 50% { transform:translateY(-4px) rotate(-3deg); } } @media (prefers-reduced-motion: reduce) { .cmp3 li.us > img { animation:none; } }
 @media (max-height:700px) { .cmp3 { gap:7px; } .cmp3 li { grid-template-columns:50px minmax(0,1fr); padding:3px 10px 3px 8px; } .cmp3 li > img { width:50px; height:50px; } .cmp3 li.us { grid-template-columns:64px minmax(0,1fr); padding:6px 10px 6px 8px; } .cmp3 li.us > img { width:64px; height:64px; } .cmp3 li.us b { font-size:20px; } .cmp3 li.us em { font-size:21px; } }
+/* ゲームのカード: 鳥居にかかった絵馬が下りてきて枠になる（色は木と金） */
+#game { --pc:#12301f; --pb:#d9a441; }

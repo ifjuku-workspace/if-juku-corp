@@ -52,7 +52,7 @@ function measure() {
       el._steps = $$('[data-flip]', el).map((f) => $$('.pg', f).map((pg) => pg.querySelector('[data-pop], [data-rev]') ? [] : mark(gather(pg))));
       const pn = $('.panel', el); el._solo = (!$$('[data-flip]', el).length && pn && !pn.querySelector('[data-pop], [data-rev]')) ? mark(gather(pn)) : []; el._solo.forEach((x, j) => x.style.setProperty('--sd', j * 75)); }
     stops.push({ el, pin, ys, ye, first, t, shade: +(el.dataset.shade ?? 1), title: el.dataset.title || '', rev: $$('[data-rev]', el), pops: $$('[data-pop]', el).map((x, i) => [x.dataset.pop ? +x.dataset.pop - 0.5 : i, x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]), types: $$('[data-type]', el), flips: $$('[data-flip]', el).map((f) => ({ el: f, pgs: $$('.pg', f), nodes: $$('[data-node]', el), dots: $$('[data-dots] i', el) })) });
-    { const pn = $('.panel', el); stops[stops.length - 1].cardEl = pn && !['hero', 'game', 'comic', 'finale'].includes(el.id) && !el.classList.contains('extra') ? pn : null; }
+    { const pn = $('.panel', el); stops[stops.length - 1].cardEl = pn && !['hero', 'comic', 'finale'].includes(el.id) && !el.classList.contains('extra') ? pn : null; }
   });
   anchors.push({ y: max, t: 1 });
   const ef = $('.fit', endEl), eb = ef.firstElementChild;

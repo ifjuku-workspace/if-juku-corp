@@ -751,7 +751,13 @@ const firG = [];
     for (let s = -40, k = 0; s < LEN + 120; s += 12, k++) { onPath(s, k % 2 ? 4.3 : -4.3, q); lamps.push([q.x, 0, q.z, 1, 0]); }
     const bark = M(0xffffff, { tex: ['bark', 2, 2], roughness: 1 }), leaf = M(0xffffff, { tex: ['leaves', 3, 2], roughness: 1 });
     const tg = (geo, y) => { geo.translate(0, y, 0); return geo; };
-    inst(tg(cyl(0.28, 0.46, 3.2, 8), 1.6), bark, trees); [0, 1, 2, 3].forEach((k) => inst(tg(new THREE.ConeGeometry(2.3 - k * 0.42, 3.4 - k * 0.3, 16), 3.6 + k * 1.75), leaf, trees));
+    // 道ばたの杉: 根もとの張り・まっすぐな幹・折れ残った枝・すそが波うって垂れる枝の段を 8 段（1 段ごとに向きと大きさを変える）・てっぺんの芽。1 本ぶんを 1 つの形にまとめて、数だけ並べる
+    { const K = 0.74, pre = (geo, x, y, z, ry = 0, rz = 0, sc = 1) => { const c = geo.index ? geo.toNonIndexed() : geo.clone(); for (const k of Object.keys(c.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') c.deleteAttribute(k); if (rz) c.rotateZ(rz); if (ry) c.rotateY(ry); if (sc !== 1) c.scale(sc, sc, sc); c.translate(x, y, z); return c; };
+      const bk = [pre(cyl(0.2, 0.5, 4.6, 10), 0, 2.3, 0), pre(lathe([[0.01, 0], [1.05, 0], [0.78, 0.25], [0.56, 0.7], [0.48, 1.3]], 10), 0, 0, 0)];
+      for (let j = 0; j < 5; j++) { const a = j * 2.4 + 0.6, y = 1.5 + j * 0.42; bk.push(pre(cyl(0.03, 0.07, 0.9, 5), Math.cos(a) * 0.62, y, -Math.sin(a) * 0.62, a, -Math.PI / 2 + 0.35)); }
+      const lf = []; for (let k = 0; k < 8; k++) { const kk = Math.min(6, k), sc = k < 7 ? 1 + (k % 2 ? -0.08 : 0.06) : 0.62; lf.push(pre(fir(kk), Math.sin(k * 2.1) * 0.09, 3.3 + k * 1.2, Math.cos(k * 1.7) * 0.09, k * 0.83, Math.sin(k * 1.3) * 0.045, sc)); if (k < 6) lf.push(pre(fir(Math.min(6, k + 2)), 0, 3.9 + k * 1.2, 0, k * 0.83 + 0.45, 0, 0.9)); }
+      lf.push(pre(cone(0.42, 2, 8), 0, 13.1, 0));
+      const leaf2 = M(0xffffff, { tex: ['leaves', 3, 2], roughness: 1, side: THREE.DoubleSide }), gb = mergeGeometries(bk, false), gl = mergeGeometries(lf, false); gb.scale(K, K, K); gl.scale(K, K, K); gl.computeVertexNormals(); inst(gb, bark, trees); inst(gl, leaf2, trees); }
     inst(boulder(1), ROCK(2, 2), rocks);
     // 場面と場面の間をにぎやかに: しげみ・花・柵・ベンチ・背の高い街灯（背が低いか、道から離してあるのでカメラに当たらない）
     { const bush = [], flw = [[], [], []], post = [], rail = [], bench = [], tall = [];
@@ -996,8 +1002,8 @@ const firG = [];
     const sc2 = new THREE.Scene(); sc2.add(new THREE.HemisphereLight(0xffffff, 0x8090c0, 1.5)); const d2 = new THREE.DirectionalLight(0xffffff, 1.6); sc2.add(d2); sc2.add(d2.target);
     const size = () => { r2.setPixelRatio(Math.min(devicePixelRatio, 2)); r2.setSize(innerWidth, innerHeight, false); }; size(); addEventListener('resize', size);
     let shown = false;
-    const SKIN = { services: ['sign', 1, 'hop'], kata: ['scroll', -1, 'unroll'], auto: ['monitor', 1, 'zoom'], works: ['phone', -1, 'flip'], stats: ['plaque', 1, 'rise'], tools: ['box', -1, 'lid'], game: ['arcade', 1, 'power'], field: ['banner', 0, 'drop'], talent: ['board', -1, 'slide'], stories: ['book', 1, 'page'], pricing: ['station', -1, 'hop2'], company: ['plate', 1, 'swing'], contact: ['bubble', -1, 'pop'] };
-    const AIR = { scroll: 1, banner: 1, plate: 1, bubble: 1 };
+    const SKIN = { services: ['sign', 1, 'hop'], kata: ['scroll', -1, 'unroll'], auto: ['monitor', 1, 'zoom'], works: ['phone', -1, 'flip'], stats: ['plaque', 1, 'rise'], tools: ['box', -1, 'lid'], game: ['ema', 0, 'drop'], field: ['banner', 0, 'drop'], talent: ['board', -1, 'slide'], stories: ['book', 1, 'page'], pricing: ['station', -1, 'hop2'], company: ['plate', 1, 'swing'], contact: ['bubble', -1, 'pop'] };
+    const AIR = { scroll: 1, banner: 1, plate: 1, bubble: 1, ema: 1 };
     const skinOf = (i) => (STAGES[i] && SKIN[STAGES[i].id]) || ['sign', i % 2 ? 1 : -1, 'hop'];
     const uBox = new THREE.BoxGeometry(1, 1, 1), uCyl = new THREE.CylinderGeometry(1, 1, 1, 14), uBall = new THREE.SphereGeometry(1, 12, 8), uOct = new THREE.OctahedronGeometry(1), uCone = new THREE.ConeGeometry(1, 1, 4);
     // 枠（4 本のふち・4 つの角・背の板）と、その物らしい飾りをまとめて作る。道ばたの置き物と、画面のカードの枠で同じ形を使う
@@ -1021,6 +1027,7 @@ const firG = [];
       else if (type === 'book') { add(uBox, wood, (m, w, h, z, dp) => P(m, -w / 2 - T * 0.9, 0, z, T * 2.4, h + T * 2.6, dp * 1.5 + 0.06)); add(uBox, white, (m, w, h, z, dp) => P(m, w / 2 + T * 0.9, 0, z, T * 0.8, h * 0.97, dp)); add(uBox, red, (m, w, h, z) => P(m, w * 0.26, -h / 2 - 0.2, z, 0.09, 0.4, T * 0.4)); }
       else if (type === 'station') { for (const sd of [-1, 1]) add(uBox, dark, (m, w, h, z) => P(m, sd * (w / 2 + T * 1.7), -0.22, z, T * 1.4, h + 0.9, T * 1.4)); add(uBox, steel, (m, w, h, z) => P(m, 0, h / 2 + 0.26, z, w + 0.6, T, 0.42)); add(uBall, gold, (m, w, h, z) => P(m, 0, h / 2 + 0.12, z + 0.1, T * 1.1, T * 1.1, T * 1.1)); }
       else if (type === 'plate') { for (const sd of [-1, 1]) add(uBox, gold, (m, w, h, z) => P(m, sd * w * 0.3, h / 2 + 0.34, z, T * 0.45, 0.6, T * 0.45)); add(uBox, wood, (m, w, h, z) => P(m, 0, h / 2 + 0.66, z, w * 0.78, T * 1.3, T * 1.6)); }
+      else if (type === 'ema') { for (const sd of [-1, 1]) add(uBox, wood, (m, w, h, z, dp) => { P(m, sd * w * 0.26, h / 2 + 0.2, z, w * 0.58, T * 2.2, dp + 0.08); m.rotation.z = -sd * 0.36; }); add(uBox, red, (m, w, h, z) => P(m, 0, h / 2 + 0.72, z, T * 0.5, 0.7, T * 0.5)); add(uBall, gold, (m, w, h, z) => P(m, 0, h / 2 + 0.36, z + 0.08, T * 1.4, T * 1.4, T * 1.4)); for (const sd of [-1, 1]) add(uBox, white, (m, w, h, z) => { P(m, sd * w * 0.3, -h / 2 - 0.2, z, 0.1, 0.34, T * 0.3); m.rotation.z = Math.sin(performance.now() / 500 + sd) * 0.2; }); }   // 絵馬: 山形の屋根・赤いひも・鈴・紙垂
       else if (type === 'bubble') { add(uCone, mE, (m, w, h, z) => { P(m, -w * 0.26, -h / 2 - 0.15, z, 0.2, 0.34, T * 1.2); m.rotation.z = Math.PI + 0.35; }); for (let q = 0; q < 3; q++) add(uBall, white, (m, w, h, z, dp) => P(m, (q - 1) * 0.16, h / 2 + 0.16 + Math.abs(Math.sin(performance.now() / 300 + q)) * 0.05, z, T * 0.6, T * 0.6, T * 0.6)); }
       const upd = (cw, ch, dp, off, z) => { beams[0].position.set(0, ch / 2 + off, z); beams[0].scale.set(cw + TB, TB, dp); beams[1].position.set(0, -ch / 2 - off, z); beams[1].scale.set(cw + TB, TB, dp); beams[2].position.set(-cw / 2 - off, 0, z); beams[2].scale.set(TB, ch + TB, dp); beams[3].position.set(cw / 2 + off, 0, z); beams[3].scale.set(TB, ch + TB, dp);
         bolts.forEach((b, j) => { b.position.set((j % 2 ? 1 : -1) * (cw / 2 + off), (j < 2 ? 1 : -1) * (ch / 2 + off), z); b.scale.set(TB * 2.3, TB * 2.3, dp + 0.05); }); back.position.z = z - dp / 2; back.scale.set(cw, ch, 1); for (const [m, fn] of orn) fn(m, cw, ch, z, dp); };

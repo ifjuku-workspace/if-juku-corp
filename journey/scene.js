@@ -800,7 +800,7 @@ const firG = [];
   const qT = new THREE.Quaternion(), qR = new THREE.Quaternion(), eul = new THREE.Euler();
   // 立体は部品から組んだ版（身長 1・足もとが 0）。絵の色はそのままに、立体の影と輪郭線を足す（toon.js）
   let guideC = null;   // 案内役（たくみくん）: 場面には立たず、移動中に道を先導する
-  const loadChara = (n, guide) => loader.load(new URL(`./chara/${n}.glb`, import.meta.url).href, (gltf) => {
+  const loadChara = (n, guide) => loader.load(new URL(`./chara/${n}.glb`, import.meta.url).href + (guide ? '?v=2' : ''), (gltf) => {
     const root = new THREE.Group(), model = gltf.scene; model.scale.setScalar(CH); root.add(model); root.visible = false;
     const bones = {};
     if (n === 'getabako') trimNape(model);   // ちび高崎の襟足は短く

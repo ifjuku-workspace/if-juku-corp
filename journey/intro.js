@@ -12,6 +12,8 @@ const FC = ['#000000', '#fcfcfc', '#bcbcbc', '#7c7c7c', '#fcd8a8', '#f0a878', '#
 const near = (pal, r, g, b) => { let k = 0, bd = 1e9; for (let i = 0; i < pal.length; i++) { const p = pal[i], d = (p[0] - r) * (p[0] - r) * 0.9 + (p[1] - g) * (p[1] - g) * 1.2 + (p[2] - b) * (p[2] - b) * 0.8; if (d < bd) { bd = d; k = i; } } return pal[k]; };
 
 // 時代ごとの決まり: px = 1ドットの大きさ（画面のピクセル）、q = 色の落とし方、line = ふちどりの色
+// ひとことはドット文字の書体で出す（丸い書体だと軽く見える）。先に読み込んでおく
+try { document.fonts.load("32px 'DotGothic16'", '若者が育つ場所AIを使いこなして企業の課題を解決する会社'); } catch (e) {}
 const ERAS = [
   { id: 'mono', px: 8, label: '若者が育つ場所', fr: [2, 6], line: GB[0], q: (r, g, b) => { const l = r * 0.4 + g * 0.45 + b * 0.15; return GB[l > 168 ? 3 : l > 96 ? 2 : l > 44 ? 1 : 0]; } },
   { id: '8bit', px: 6, label: 'AIを使いこなして', fr: [0, 2, 4, 6], cols: 4, line: [0, 0, 0], q: (r, g, b) => { const m = (r + g + b) / 3, f = (v) => Math.max(0, Math.min(255, (m + (v - m) * 1.7) * 1.12 + 6)); return near(FC, f(r), f(g), f(b)); } },
@@ -120,7 +122,7 @@ export function playIntro({ onReveal, onDone, stage } = {}) {
     if (b.e.id === '8bit' || b.e.id === '16bit') { if (!vig) { vig = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.hypot(W, H) * 0.56); vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,.5)'); } g.fillStyle = vig; g.fillRect(0, 0, W, H); }
     if (b.e.id === 'mono') { g.fillStyle = 'rgba(15,56,15,.16)'; for (let i = 0; i < W; i += b.px) g.fillRect(i, 0, Math.max(1, b.px * 0.14), H); for (let i = 0; i < H; i += b.px) g.fillRect(0, i, W, Math.max(1, b.px * 0.14)); }
     else if (b.e.id !== '32bit') { g.fillStyle = 'rgba(0,0,0,.13)'; for (let i = 0; i < H; i += b.px) g.fillRect(0, i + b.px * 0.62, W, b.px * 0.38); }
-    const fz = Math.round(Math.min(W * 0.105, H * 0.06)), mono = b.e.id === 'mono'; g.font = `900 ${fz}px 'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const ty = Math.round(H * 0.86 - fz * 0.25);
+    const fz = Math.round(Math.min(W * 0.1, H * 0.06)), mono = b.e.id === 'mono'; g.font = `${fz}px 'DotGothic16',ui-monospace,Menlo,monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; const ty = Math.round(H * 0.86 - fz * 0.25);
     g.lineJoin = 'round'; g.lineWidth = Math.max(4, fz * 0.3); g.strokeStyle = mono ? '#0f380f' : b.e.id === '8bit' ? '#000000' : '#15154a'; g.strokeText(b.e.label, W / 2, ty);
     g.fillStyle = mono ? '#c4dc3c' : '#ffffff'; g.fillText(b.e.label, W / 2, ty);
     g.restore(); }

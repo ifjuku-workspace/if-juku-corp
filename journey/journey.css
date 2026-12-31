@@ -987,3 +987,15 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 #pricing .panel { background-image:radial-gradient(at 100% 100%,rgba(255,210,74,.15),transparent 55%),repeating-linear-gradient(120deg,rgba(255,210,74,.04) 0 3px,transparent 3px 22px); }
 #company .panel { background-image:radial-gradient(at 0 0,rgba(47,143,224,.2),transparent 55%),repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 26px); }
 #contact .panel { background-image:radial-gradient(at 50% 0,rgba(255,122,47,.2),transparent 60%),radial-gradient(rgba(255,255,255,.06) 1.2px,transparent 1.6px); background-size:100% 100%,16px 16px; }
+/* 幕開けのコード: 大きな文字で、画面いっぱいに打たれていく */
+.loading__in { justify-content:flex-start; align-items:stretch; gap:0; padding:max(7svh,28px) 14px 22px; }
+.code { width:min(100%,900px); min-height:0; flex:1; margin:0 auto; font:500 min(7vw,4.6svh,40px)/1.5 ui-monospace,Menlo,Consolas,monospace; overflow-wrap:anywhere; }
+.rail { width:min(100%,900px); margin:0 auto; }
+/* ---- カードの色: 3Dの背景（濃紺）と色味を分け、ふちをはっきりさせる。場面ごとに色を変える ---- */
+.panel, #hero .about { background-color:var(--pc,var(--ink)); border:2px solid var(--pb,var(--line)); box-shadow:0 0 0 5px rgba(3,6,22,.74); }
+#hero .about { --pc:#17386e; --pb:#8fd0ff; } #hero .about3 li { background:rgba(4,10,40,.45); }
+#services { --pc:#0f3b57; --pb:#7fe3ff; } #kata { --pc:#44263f; --pb:#ffb37a; } #auto { --pc:#1b3d40; --pb:#ffd24a; }
+#works { --pc:#1c3f2c; --pb:#7fe6a8; } #stats { --pc:#3d3214; --pb:#ffd24a; } #tools { --pc:#2f2256; --pb:#d2a8ff; }
+#field { --pc:#17412f; --pb:#8fe0a8; } #talent { --pc:#1d4136; --pb:#7fe6c0; } #stories { --pc:#4b2722; --pb:#ffa58a; }
+#pricing { --pc:#3f3413; --pb:#ffd24a; } #company { --pc:#1b3362; --pb:#9fc6ff; } #contact { --pc:#4b2c14; --pb:#ffb070; }
+.stop[id] .panel:not(.paper) { background-color:var(--pc,#0d1534); border-width:2px; border-color:var(--pb,var(--line)); }

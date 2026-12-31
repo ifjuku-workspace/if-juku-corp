@@ -102,7 +102,7 @@ function onScroll() {
     prevEnd = s.ye;
   }
   root.style.setProperty('--shade', shade.toFixed(3));
-  setTitle(title); if (nextG && nextId !== nextG._id) { nextG._id = nextId; nextG.lastElementChild.textContent = GUIDE[nextId] || ''; nextG.hidden = !GUIDE[nextId]; } nextEl.style.setProperty('--p', p.toFixed(3)); nextEl.style.setProperty('--out', out.toFixed(3));
+  setTitle(title); if (nextG) { const gOn = p > 0.5 && !!GUIDE[nextId]; if (nextG._id !== nextId || nextG._on !== gOn) { nextG._id = nextId; nextG._on = gOn; nextG.hidden = !GUIDE[nextId]; if (gOn) nextG.lastElementChild.innerHTML = [...GUIDE[nextId]].map((ch, k) => `<i style="--i:${k}">${ch}</i>`).join(''); nextG.classList.toggle('on', gOn); } }   // 吹き出しは、題名が出たあとにぴょこっと出て、1文字ずつしゃべる nextEl.style.setProperty('--p', p.toFixed(3)); nextEl.style.setProperty('--out', out.toFixed(3));
   body.toggleAttribute('data-reading', vis > 0.25);
   const ftop = foot.getBoundingClientRect().top, etop = endEl.getBoundingClientRect().top;
   const f = clamp((vh - ftop) / (vh * 0.85)), g0 = clamp((vh * 0.62 - etop) / (vh * 0.5)), h0 = clamp((vh * 0.45 - etop) / (vh * 0.8));
@@ -244,7 +244,10 @@ $$('.pin img').forEach((im) => { if (!im.complete) im.addEventListener('load', (
   // 幕開けのアニメは読み込みの時間でもある。この間にページの画像を全部先に読んでおき、開いたあとに絵が遅れて出ないようにする
   let warmed = fast; const warm = () => { const us = [...new Set($$('img').map((i) => { i.loading = 'eager'; return i.getAttribute('src'); }).filter(Boolean))]; Promise.all(us.map((u) => new Promise((r) => { const im = new Image(); im.onload = im.onerror = r; im.src = u; }))).then(() => { warmed = true; window.__warmMs = Math.round(performance.now()); }); setTimeout(() => { warmed = true; }, 14000); };
   if (!fast) { warm(); introLock.on(); }
-  const paint = () => { let left = n, h = ''; for (const [c, s] of SRC) { if (left <= 0) break; const part = [...s].slice(0, left).join(''); left -= [...s].length; h += c ? `<span class="${c}">${esc(part)}</span>` : esc(part); } code.innerHTML = h + '<span class="c"></span>'; bar.style.width = Math.min(100, (n / total) * 78 + glbP * 22) + '%'; };
+  // コンクリートの壁にスプレーで描いていく: 吹きたての字はにじんで大きく、少しずつくっきりする。ところどころ絵の具がたれる
+  const paint = () => { let left = n, h = '', gi = 0; for (const [c, s] of SRC) { if (left <= 0) break; const chars = [...s].slice(0, left); left -= [...s].length;
+      for (const ch of chars) { const age = n - gi; gi++; if (ch === '\n' || ch === ' ') { h += ch; continue; } const wet = age <= 1 ? ' w0' : age <= 3 ? ' w1' : age <= 6 ? ' w2' : '', drip = (gi * 7) % 23 === 3 ? `<i class="dr" style="height:${Math.min(1.4, age * 0.06).toFixed(2)}em"></i>` : ''; h += `<span class="g ${c}${wet}">${esc(ch)}${drip}</span>`; } }
+    code.innerHTML = h + '<span class="c"><i class="fa-solid fa-spray-can"></i></span>'; bar.style.width = Math.min(100, (n / total) * 78 + glbP * 22) + '%'; };
   const finish = () => {
     if (done) return; done = true; n = total; paint(); bar.style.width = '100%';
     // 3Dの最初の描画（重い）を先に済ませておく。演出の途中で止まらないように

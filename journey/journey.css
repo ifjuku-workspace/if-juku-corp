@@ -1175,3 +1175,28 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 
 /* ---- 見出しは角ばった字（トップの題字とは別の書体）---- */
 .next__t, .panel h2 { font-family:'Reggae One', 'Zen Maru Gothic', sans-serif; font-weight:400; letter-spacing:.04em; }
+
+/* ---- 幕開け: 打ちっぱなしのコンクリートの壁に、コードをスプレーで描いていく ---- */
+.loading { background-color:#9b9d9a; background-image:radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(20,22,24,.5) 100%), radial-gradient(circle, #5d5f5e 0 4.5px, #b3b5b2 5.5px 7px, transparent 8px), linear-gradient(90deg, rgba(40,42,44,.5) 0 2px, rgba(255,255,255,.14) 2px 3px, transparent 3px), linear-gradient(0deg, rgba(40,42,44,.45) 0 2px, rgba(255,255,255,.12) 2px 3px, transparent 3px), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23n)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:100% 100%, 50vw 30svh, 100vw 100%, 100% 60svh, 600px 600px, 300px 300px; background-position:0 0, 25vw 15svh, 50vw 0, 0 30svh, 0 0, 0 0; }
+.code { font-family:'Sedgwick Ave Display', 'Reggae One', cursive; font-weight:400; font-size:min(8.2vw,5svh,46px); line-height:1.38; letter-spacing:.03em; color:#fbfbf6; rotate:-1.5deg; padding-top:.3em; }
+.code .g { display:inline-block; position:relative; text-shadow:.05em .07em 0 rgba(0,0,0,.4), 0 0 .45em color-mix(in srgb, currentColor 45%, transparent); }
+.code .k { color:#ff7a12; } .code .f { color:#19d3ff; } .code .s { color:#b8ff2e; }
+.code .g.w0 { filter:blur(3.5px); scale:1.6; opacity:.65; } .code .g.w1 { filter:blur(1.4px); scale:1.18; } .code .g.w2 { filter:blur(.5px); }
+.code .dr { position:absolute; left:42%; top:76%; width:.085em; border-radius:0 0 .08em .08em; background:currentColor; opacity:.85; }
+.code .c { display:inline-block; width:auto; height:auto; vertical-align:-.1em; background:none; margin-left:.12em; color:#1b1d22; font-size:1.05em; rotate:-28deg; animation:canShake .16s linear infinite; position:relative; }
+.code .c::before { content:''; position:absolute; right:86%; top:-12%; width:1.1em; height:1.1em; border-radius:50%; background:radial-gradient(circle, rgba(255,255,255,.75), rgba(255,255,255,0) 68%); filter:blur(2px); }
+@keyframes canShake { 50% { translate:.03em -.03em; } }
+.rail { height:9px; background:rgba(20,22,24,.3); border-radius:5px; } .rail span { border-radius:5px; background:linear-gradient(90deg,#19d3ff,#b8ff2e,#ff7a12); }
+@media (prefers-reduced-motion: reduce) { .code .c { animation:none; } .code .g { filter:none !important; scale:1 !important; } }
+/* 吹き出し: ぴょこっと出て、1文字ずつ */
+.next__g { opacity:0; transform:none; scale:0; transform-origin:32px 50%; }
+.next__g.on { animation:gPop .5s cubic-bezier(.2,1.9,.4,1) both; }
+.next__g b i { display:inline-block; font-style:normal; opacity:0; } .next__g.on b i { animation:gCh .22s calc(.32s + var(--i) * 55ms) cubic-bezier(.2,1.7,.4,1) both; }
+@keyframes gPop { 0% { opacity:0; scale:0; rotate:-14deg; } 70% { opacity:1; scale:1.12; rotate:3deg; } 100% { opacity:1; scale:1; rotate:0deg; } }
+@keyframes gCh { from { opacity:0; translate:0 .5em; scale:.4; } to { opacity:1; } }
+@media (prefers-reduced-motion: reduce) { .next__g.on { animation:none; opacity:1; scale:1; } .next__g.on b i { animation:none; opacity:1; } }
+
+/* トップの題字: 太い書体をさらに太らせない（中がつぶれる）。ふちは外側に濃い色で付ける */
+#hero .h1, #hero .pg:first-child .h1, #hero .pg:first-child .eyebrow { font-weight:400; font-synthesis:none; paint-order:stroke fill; -webkit-text-stroke:.11em #0a0f2e; text-shadow:0 .06em 0 #0a0f2e; letter-spacing:.05em; }
+#hero .pg:first-child .eyebrow { -webkit-text-stroke:.16em #0a0f2e; }

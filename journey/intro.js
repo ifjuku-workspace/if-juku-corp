@@ -53,23 +53,25 @@ const BG = {
     fill(x, '#5c94fc', 0, 0, w, h);
     for (let i = 0; i < 4; i++) { const cx = ((i * 53 - sc * 0.2) % (w + 40) + w + 40) % (w + 40) - 20, cy = Math.round(h * (0.07 + (i % 3) * 0.04)); fill(x, '#fcfcfc', cx, cy, 16, 5); fill(x, '#fcfcfc', cx + 3, cy - 3, 9, 3); fill(x, '#a4e4fc', cx + 2, cy + 4, 12, 1); }
     hillsOf(x, w, gy, sc * 0.4, h * 0.075, 14, '#00a800', 2); hillsOf(x, w, gy, sc * 0.4 + 5, h * 0.03, 6, '#58d854', 2);
-    fill(x, '#c84c0c', 0, gy, w, h - gy); const o = Math.floor(sc) % 12;
-    for (let r = 0; gy + r * 12 < h; r++) { fill(x, '#fca044', 0, gy + r * 12, w, 1); fill(x, '#000000', 0, gy + r * 12 + 11, w, 1); for (let i = -12; i < w + 12; i += 12) fill(x, '#000000', i - o + (r % 2) * 6, gy + r * 12, 1, 12); }
+    // 足もとは、どの時代も同じ「石だたみの道」（3Dのページの道と同じもの）。描き方だけが時代で変わる
+    fill(x, '#e4c090', 0, gy, w, h - gy); const o = Math.floor(sc) % 12;
+    for (let r = 0; gy + r * 12 < h; r++) { fill(x, '#fcd8a8', 0, gy + r * 12, w, 1); fill(x, '#503000', 0, gy + r * 12 + 11, w, 1); for (let i = -12; i < w + 12; i += 12) fill(x, '#503000', i - o + (r % 2) * 6, gy + r * 12, 1, 12); }
   },
   '16bit'(x, w, h, gy, sc) {
     const top = [44, 60, 150], bot = [248, 176, 144], n = 14; for (let i = 0; i < n; i++) { const k = i / (n - 1); fill(x, `rgb(${top.map((v, j) => Math.round(v + (bot[j] - v) * k)).join()})`, 0, Math.floor(gy * i / n), w, Math.ceil(gy / n) + 1); }
     fill(x, '#fff0c8', w * 0.7, gy * 0.3, 10, 10); fill(x, '#fff0c8', w * 0.7 - 1, gy * 0.3 + 2, 12, 6); fill(x, '#fff0c8', w * 0.7 + 2, gy * 0.3 - 1, 6, 12);
     hillsOf(x, w, gy, sc * 0.15, h * 0.13, 30, '#6a5aa0'); hillsOf(x, w, gy, sc * 0.15 + 3, h * 0.105, 30, '#8a78b8'); hillsOf(x, w, gy, sc * 0.4, h * 0.06, 17, '#2f7a52'); hillsOf(x, w, gy, sc * 0.4 + 2, h * 0.045, 17, '#48a060');
-    fill(x, '#58b858', 0, gy, w, 3); fill(x, '#3a9048', 0, gy + 3, w, 2); fill(x, '#8a5a30', 0, gy + 5, w, h - gy); const o = Math.floor(sc);
-    x.fillStyle = '#74462a'; for (let y = gy + 6; y < h; y += 2) for (let i = ((y >> 1) % 2) * 2 - (o % 4); i < w; i += 4) x.fillRect(i, y, 1, 1);
-    x.fillStyle = '#a87040'; for (let i = -(o % 16); i < w; i += 16) { x.fillRect(i + 3, gy + 9, 3, 2); x.fillRect(i + 11, gy + 15, 2, 2); }
+    fill(x, '#dcc49a', 0, gy, w, h - gy); fill(x, '#f4e6c2', 0, gy, w, 1); const o = Math.floor(sc) % 20;
+    for (let r = 0; gy + r * 10 < h; r++) { const y = gy + r * 10; fill(x, '#f0dcb4', 0, y + 1, w, 1); fill(x, '#c8ae82', 0, y + 7, w, 2); fill(x, '#8a7250', 0, y + 9, w, 1);
+      for (let i = -20; i < w + 20; i += 20) { const tx = i - o + (r % 2) * 10; fill(x, '#8a7250', tx, y, 1, 10); fill(x, '#f0dcb4', tx + 1, y + 1, 1, 7); fill(x, '#cbb48a', tx + 6 + ((i / 20 + r) & 1) * 5, y + 4, 2, 1); } }
   },
   '32bit'(x, w, h, gy, sc, im) {
     // 初期の3D: 霧の空・面の少ない山・奥へのびる格子の床（色の段をあみ点でごまかす）
     const d = im.data, hz = Math.round(gy - h * 0.05);
     for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const k = (y * w + i) * 4, t = (BAYER[(i & 3) + (y & 3) * 4] - 7.5) / 16; let r, g, b;
       if (y < hz) { const q = Math.round((y / hz + t * 0.12) * 12) / 12; r = 14 + q * 70; g = 16 + q * 46; b = 60 + q * 96; }
-      else { const z = 26 / (y - hz + 1.2), u = (i - w / 2) * z * 0.11 + sc * 0.09, v = z * 1.4, c = (Math.floor(u) + Math.floor(v)) & 1, f = clamp(z / 14 + t * 0.1); const a = c ? [40, 190, 200] : [24, 60, 120]; r = a[0] + (84 - a[0]) * f; g = a[1] + (62 - a[1]) * f; b = a[2] + (156 - a[2]) * f; }
+      else { const z = 26 / (y - hz + 1.2), v = z * 1.4, row = Math.floor(v), u = (i - w / 2) * z * 0.055 + sc * 0.045 + (row & 1) * 0.5, fu = u - Math.floor(u), fv = v - row, f = clamp(z / 14 + t * 0.1);   // 奥へのびる石だたみ（1段ごとに半分ずらして並べる）
+        const line = fu < 0.05 || fv < 0.09, tone = ((Math.floor(u) * 7 + row * 3) & 3) * 6, a = line ? [128, 108, 80] : [214 - tone, 194 - tone, 158 - tone]; r = a[0] + (84 - a[0]) * f; g = a[1] + (62 - a[1]) * f; b = a[2] + (156 - a[2]) * f; }
       d[k] = Math.round(r / 8) * 8; d[k + 1] = Math.round(g / 8) * 8; d[k + 2] = Math.round(b / 8) * 8; d[k + 3] = 255; }
     x.putImageData(im, 0, 0);
     const tri = (a, b, c, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.lineTo(c[0], c[1]); x.fill(); };

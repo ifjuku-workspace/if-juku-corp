@@ -272,7 +272,7 @@ $$('.pin img').forEach((im) => { if (!im.complete) im.addEventListener('load', (
     // 3Dの最初の描画（重い）を先に済ませておく。演出の途中で止まらないように
     if (journey) journey.hold = false;
     const live = journey && !fast && !reduce;
-    const open = () => { body.classList.add('hello', 'opened', 'ready'); measure(); onScroll(); if (live) { journey.muralFly(); setTimeout(popOut, 420); setTimeout(() => journey.guideJump(), 1700); setTimeout(() => body.classList.add('landed'), 2500); } else body.classList.add('landed'); };   // カメラが止まってから、言葉が空間に出る
+    const open = () => { body.classList.add('hello', 'opened', 'ready'); measure(); onScroll(); if (live) { journey.muralFly(); setTimeout(popOut, 420); setTimeout(() => journey.runAhead(), 3300);   /* 着地したら、向こうを向いて門を走り抜ける */ setTimeout(() => journey.guideJump(), 1700); setTimeout(() => body.classList.add('landed'), 2500); } else body.classList.add('landed'); };   // カメラが止まってから、言葉が空間に出る
     // 幕開けの壁は、3D の中の壁そのもの。カメラが壁を画面いっぱいに映した所で画面を入れ替え、そのまま引いてトップの構図へ移る（切り替えは見えない）
     const start = () => { if (!live) { open(); introLock.off(); return; }
       const go = () => { if (!warmed) return setTimeout(go, 120); open(); introLock.off(); }; go(); };

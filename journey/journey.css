@@ -1152,3 +1152,16 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 
 #fx { position:fixed; inset:0; width:100vw; height:100lvh; display:block; z-index:3; pointer-events:none; }
 .nogl #fx, .bgonly #fx { display:none; } .nogl .panel.c3d, .nogl #hero .about.c3d { opacity:1; }
+
+/* ---- 巻き戻し: 一覧から前の場面へ戻るとき、来た道を逆走する ---- */
+.rewinding .pin, .rewinding #fx, .rewinding .next, .rewinding .outro, .rewinding .fab, .rewinding .cue { opacity:0 !important; visibility:hidden !important; }
+.rewinding .shade { opacity:0 !important; } .rewinding #foot { visibility:hidden; }
+.rew { position:fixed; inset:0; z-index:80; pointer-events:none; opacity:0; visibility:hidden; transition:opacity .18s, visibility 0s .18s; overflow:hidden;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.26) 0 2px, transparent 2px 5px), linear-gradient(90deg, rgba(255,0,80,.07), rgba(0,200,255,.07)); }
+.rew.on { opacity:1; visibility:visible; transition:opacity .12s; }
+.rew::before, .rew::after { content:''; position:absolute; left:0; right:0; height:16svh; background:linear-gradient(180deg, transparent, rgba(255,255,255,.2) 45%, rgba(255,255,255,.05) 55%, transparent); mix-blend-mode:screen; animation:rewBand .5s linear infinite; }
+.rew::after { height:7svh; animation-duration:.33s; animation-delay:-.12s; }
+.rew b { position:absolute; left:18px; top:calc(var(--hd) + 18px); display:flex; align-items:center; gap:.5em; font:400 1.7rem/1 'DotGothic16', monospace; letter-spacing:.08em; color:#fff; text-shadow:3px 0 0 rgba(255,0,80,.75), -3px 0 0 rgba(0,220,255,.75); animation:rewBlink .34s steps(2) infinite; }
+.rew span { position:absolute; right:18px; top:calc(var(--hd) + 20px); font:400 1.5rem/1 'DotGothic16', monospace; color:#fff; letter-spacing:.1em; text-shadow:2px 0 0 rgba(255,0,80,.7), -2px 0 0 rgba(0,220,255,.7); }
+.rew em { position:absolute; left:0; right:0; bottom:12svh; height:5px; background:repeating-linear-gradient(90deg, #fff 0 14px, transparent 14px 26px); opacity:.55; animation:rewSlide .25s linear infinite; }
+@keyframes rewBand { from { top:105%; } to { top:-20%; } } @keyframes rewBlink { 50% { opacity:.35; } } @keyframes rewSlide { to { background-position:26px 0; } }

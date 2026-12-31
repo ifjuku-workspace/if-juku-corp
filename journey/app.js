@@ -136,8 +136,24 @@ function go(id) {
   const s = stops.find((x) => x.el.id === id); if (!s) return;
   backY = id === 'contact' ? scrollY : null;
   closeSheet();
-  scrollTo({ top: s.first ? 0 : s.ys + Math.min(60, (s.ye - s.ys) * 0.3), behavior: 'instant' });
+  const top = s.first ? 0 : s.ys + Math.min(60, (s.ye - s.ys) * 0.3);
+  // 前の場面へ戻るときは、ビデオの巻き戻しのように、来た道を一気に逆走する
+  if (top < scrollY - innerHeight * 0.8 && !reducedMotion && !rewinding) { rewind(top, s); return; }
+  scrollTo({ top, behavior: 'instant' });
   if (journey) journey.jump(s.t); onScroll();
+}
+let rewinding = false, rewEl = null;
+function rewind(top, s) {
+  rewinding = true;
+  if (!rewEl) { rewEl = document.createElement('div'); rewEl.className = 'rew'; rewEl.setAttribute('aria-hidden', 'true'); rewEl.innerHTML = '<b><i class="fa-solid fa-backward"></i>巻き戻し</b><span></span><em></em>'; document.body.append(rewEl); }
+  const y0 = scrollY, t0 = performance.now(), dur = Math.min(2200, 900 + (y0 - top) / innerHeight * 45), tc = $('span', rewEl);
+  root.classList.add('rewinding'); rewEl.classList.add('on');
+  const step = (now) => { const q = Math.min(1, (now - t0) / dur), e = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2, y = y0 + (top - y0) * e;
+    scrollTo({ top: y, behavior: 'instant' }); if (journey) journey.jump(tAt(y)); onScroll();
+    const sec = Math.round(y / innerHeight * 6); tc.textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+    if (q < 1) { requestAnimationFrame(step); return; }
+    if (journey) journey.jump(s.t); rewEl.classList.remove('on'); root.classList.remove('rewinding'); rewinding = false; onScroll(); };
+  requestAnimationFrame(step);
 }
 
 /* ---------- 「ひらく」で出る紙 ---------- */

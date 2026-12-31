@@ -93,7 +93,7 @@ function onScroll() {
     shade = Math.max(shade, e * s.shade); vis = Math.max(vis, v);
     if (!found && s.ys > y) {
       found = true; title = s.title;
-      const gs = prevEnd + F, ge = s.ys - F, q = ge > gs ? (y - gs) / (ge - gs) : 1;
+      const gs = prevEnd + F, ge = s.ys - F, q = ge > gs ? (y - gs) / (ge - gs) : 0;   // すき間のない場面どうしでは、あいだの見出しを出さない
       p = clamp((q - 0.36) / 0.42); out = e;
     }
     prevEnd = s.ye;

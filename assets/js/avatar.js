@@ -273,7 +273,7 @@ const INTENTS = {
       { img: IMG('photo/yamazaki.jpg'), title: '取締役 山﨑 琢己', text: '現場責任者。育成と案件の割り振り' },
       { img: IMG('photo/lecture-group.jpg'), title: '秋田の現場で', text: '講演会・体験会・eスポーツ大会' },
     ]);
-    addActions([{ label: '会社案内PDF', icon: 'fa-solid fa-file-arrow-down', style: 'dark', href: 'assets/doc/if-juku-company-profile.pdf' }, { label: '普通のホームページで見る', icon: 'fa-solid fa-newspaper', href: 'home.html' }]);
+    addActions([{ label: '会社案内PDF', icon: 'fa-solid fa-file-arrow-down', style: 'dark', href: 'assets/doc/if-juku-company-profile.pdf' }, { label: 'トップへもどる', icon: 'fa-solid fa-arrow-left', href: './' }]);
     setChips([['開発を頼みたい', 'dev'], ['研修・講演', 'training'], ['ほかの話', 'menu']]);
   },
   async works() {

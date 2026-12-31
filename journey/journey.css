@@ -1211,3 +1211,9 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 .grafT.on { opacity:1; transition:opacity .25s; }
 .grafT.leap { animation:tkLeap .9s cubic-bezier(.3,0,.6,1) forwards; }
 @keyframes tkLeap { 0% { transform:translate(var(--x),var(--y)); } 28% { transform:translate(var(--x),calc(var(--y) + 16px)) scale(1.06,.86); } 100% { transform:translate(calc(var(--x) + 6vw),-120%) rotate(22deg) scale(.7); } }
+
+/* 幕開け: はしご（高い所を描くとき、たくみくんの足もとから床まで） */
+.grafL { position:absolute; left:0; top:0; z-index:1; width:clamp(26px,8vmin,46px); margin-left:calc(clamp(26px,8vmin,46px) / -2); opacity:0; pointer-events:none; transition:opacity .12s; filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));
+  background:linear-gradient(90deg,#d9b27a 0 14%,transparent 14% 86%,#d9b27a 86%), repeating-linear-gradient(180deg,#c69a5e 0 6px,transparent 6px 26px); }
+.grafT.leap { animation-duration:.65s; }
+.ready .loading .rail { display:none; }

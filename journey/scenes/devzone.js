@@ -1,4 +1,4 @@
-import { createMural, muralTokens, MURAL_ART, muralSpot } from '../spray.js';
+import { muralSpot } from '../spray.js';
 // はじまりの「コードの世界」: 門のまわりと、その先の道ばた（開発の色を強く出す）
 // scene.js から kit（部品一式）を受け取って、場面のグループ g に立体を置く。g の中の座標は「道の進む向きが -z、右が +x、地面が y=0」。
 // 置いてあるもの: 空中でコードが打たれていく画面 / 古民家が最新の施設に建て替わる見せ場（道が右へ曲がる外側・門の正面の奥。足場・クレーン・ドローンつき）/ サーバーの列と光るケーブル
@@ -48,9 +48,9 @@ export default function (g, kit) {
     // 板の下の投影機と、細い光の筋
     if (o.beam !== false) { const hh = y - o.h / 2; G.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, hh, 6), Ad(o.c === '#ffa24a' ? OR : CY, 0.5)), 0, -o.h / 2 - hh / 2, 0)); }
     // 壁画: 画面ではなく、厚みのあるコンクリートの壁。ゆれない
-    if (o.wall) { const slab = new THREE.Mesh(new THREE.BoxGeometry(o.w, o.h, 0.7), new THREE.MeshBasicMaterial({ color: 0x6f716f, toneMapped: false })); slab.position.z = -0.37; G.add(slab); keep(G); if (!muralSpot.o) { muralSpot.o = G; muralSpot.l = new THREE.Vector3(o.w * 0.2, o.h / 2 + 0.05, -0.3); } }
+    if (o.wall) { const slab = new THREE.Mesh(new THREE.BoxGeometry(o.w, o.h, 0.7), new THREE.MeshBasicMaterial({ color: 0x6f716f, toneMapped: false })); slab.position.z = -0.37; G.add(slab); keep(G); if (!muralSpot.o) { muralSpot.o = G; muralSpot.h = o.h; muralSpot.l = new THREE.Vector3(o.w * 0.2, o.h / 2 + 0.05, -0.3); } }
     else if (!reduce) anim(G, { bob: 0.5 });
-    panels.push(P); return P; };
+    panels.push(P); if (o.wall) drawWall(P); return P; };
   // 1 コマ進める（数文字打つ。端末の出力行は 1 行ずつ出す）
   const tick = (P) => {
     P.blink ^= 1;
@@ -59,8 +59,8 @@ export default function (g, kit) {
     if (/^(\[ok\]|>)/.test(ln) && P.c === 0) P.c = ln.length; else P.c += 2 + Math.floor(rnd() * 3);
     if (P.c >= ln.length) { P.c = 0; P.i++; P.wait = /^(\[ok\]|>)/.test(ln) ? 3 : ln === '' ? 4 : 1; if (P.i >= P.lines.length) P.wait = 26; }
   };
-  // ---- 壁画: 幕開けで描かれた壁（キャラの絵とコード）が、描き上がったまま立っている。描き直さない ----
-  const drawWall = (P) => { if (P.mural) return; P.mural = 1; const im = new Image(), make = () => { createMural({ canvas: P.ctx.canvas, W: P.W, H: P.H, tokens: muralTokens(), art: im.naturalWidth ? im : null, seed: 23 }).finish(); P.tex.needsUpdate = true; }; im.onload = im.onerror = make; im.src = MURAL_ART; };
+  // ---- 壁画: 幕開けでたくみくんが描いた壁そのもの。幕開けの canvas をそのまま貼る（app.js が muralSpot.walls へ入れる）。カメラはこの壁を画面いっぱいに映したところから動きだす ----
+  const drawWall = (P) => { if (P.mural) return; P.mural = 1; P.ctx.fillStyle = '#959793'; P.ctx.fillRect(0, 0, P.W, P.H); P.tex.generateMipmaps = true; P.tex.minFilter = THREE.LinearMipmapLinearFilter; P.tex.needsUpdate = true; muralSpot.walls.push(P.tex); if (muralSpot.canvas) { P.tex.dispose(); P.tex.image = muralSpot.canvas; P.tex.needsUpdate = true; } };
   const draw = (P) => { if (P.wall) return drawWall(P); const x = P.ctx, { W, H, gut, fs, lh, bar } = P;
     x.clearRect(0, 0, W, H);
     x.fillStyle = 'rgba(7,12,32,0.88)'; x.beginPath(); x.roundRect(3, 3, W - 6, H - 6, 16); x.fill();
@@ -84,10 +84,12 @@ export default function (g, kit) {
   let frameNo = 0;
 
   // 門のまわり: 縦長の画面ではロゴの上に大きな 1 枚、横長ではロゴの左右に 2 枚
-  if (mobile) codePanel(g, 0, 23.6, 0.6, 0, 0.42, { w: 12.6, h: 8.4, cols: 33, title: 'reserve.ts', src: ['reserve', 'test'], c: '#66f2ff', beam: false, wall: true });
+  const asp = Math.max(0.42, Math.min(2.4, innerWidth / Math.max(1, innerHeight)));
+  if (mobile) { const ww = Math.min(13, 9.5 * Math.max(1, asp / 0.56)), wh = ww / asp; codePanel(g, 0, 19.2 + wh / 2, 0.2, 0, 0.16, { w: ww, h: wh, cols: 33, title: 'reserve.ts', src: ['reserve', 'test'], c: '#66f2ff', beam: false, wall: true, px: 64 }); }
   else {
-    codePanel(g, -17.2, 14.2, 0.5, 0.3, 0.1, { w: 8, h: 6, cols: 34, title: 'reserve.ts', src: ['reserve', 'test'], c: '#66f2ff', wall: true, beam: false });
-    codePanel(g, 17.2, 14.6, -0.5, -0.3, 0.1, { w: 8, h: 6, cols: 34, title: 'terminal', src: ['test', 'agent'], c: '#ffa24a', wall: true, beam: false });
+    { const wh = Math.min(9, 10.5 / asp), ww = wh * asp;
+    codePanel(g, -17.2, 14.2, 0.5, 0.3, 0.1, { w: ww, h: wh, cols: 34, title: 'reserve.ts', src: ['reserve', 'test'], c: '#66f2ff', wall: true, beam: false, px: 64 });
+    codePanel(g, 17.2, 14.6, -0.5, -0.3, 0.1, { w: ww, h: wh, cols: 34, title: 'terminal', src: ['test', 'agent'], c: '#ffa24a', wall: true, beam: false, px: 64 }); }
   }
   // 門をくぐった先の道ばた（低い目線で走るので、目の高さに立てる）
   // 縦長の画面では、左の奥に建て替えの見せ場が見えるので、2 枚とも右側へ置く

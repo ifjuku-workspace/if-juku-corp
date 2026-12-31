@@ -52,7 +52,8 @@ export function createMural(o) {
   // 置き場所（壁いっぱいに使う）: 縦長は「上に絵・下にコード」、横長は「左に絵・右にコード」
   const pad = m * 0.05, art = o.art && o.art.naturalWidth ? o.art : null, ar = art ? art.naturalWidth / art.naturalHeight : 1.5;
   let A = null, B;
-  if (port) { const aw = Math.min(W * 0.99, H * 0.4 * ar), ah = aw / ar, ay = H * (o.top || 0.05); if (art) A = { x: (W - aw) / 2, y: ay, w: aw, h: ah }; const by = art ? ay + ah + H * 0.012 : H * 0.08; B = { x: pad * 0.8, y: by, w: W - pad * 1.6, h: H * (o.bottom || 0.95) - by }; }
+  if (o.full && art) { const top = H * (o.top || 0), bh = H * (o.bottom || 1) - top, k = Math.min(W / art.naturalWidth, bh / art.naturalHeight), aw = art.naturalWidth * k, ah = art.naturalHeight * k; A = { x: (W - aw) / 2, y: top + (bh - ah) / 2, w: aw, h: ah }; B = null; }
+  else if (port) { const aw = Math.min(W * 0.99, H * 0.4 * ar), ah = aw / ar, ay = H * (o.top || 0.05); if (art) A = { x: (W - aw) / 2, y: ay, w: aw, h: ah }; const by = art ? ay + ah + H * 0.012 : H * 0.08; B = { x: pad * 0.8, y: by, w: W - pad * 1.6, h: H * (o.bottom || 0.95) - by }; }
   else { const ah = art ? Math.min(H * 0.7, W * 0.56 / ar) : 0, aw = ah * ar; if (art) A = { x: pad * 0.4, y: pad * 0.5, w: aw, h: ah }; const bx = art ? A.x + aw + pad * 0.5 : pad; B = { x: bx, y: pad * 0.9, w: W - bx - pad * 0.7, h: H * (o.bottom || 1) - pad * 1.8 }; }
   const segs = [];   // seg = { p: [x,y,…], len, col, r, kind: 'cloud' | 'u' | 'd' | 'ink', f: 1 ピクセル進むのにかかる手間, ph } / 休み = { pause: 手間 }
   const push = (p, col, rr, kind, f) => { let len = 0; for (let i = 2; i < p.length; i += 2) len += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); segs.push({ p, len: Math.max(len, 0.01), col, r: rr, kind, f: f * R(0.75, 1.35), ph: rnd() * 6.28 }); };
@@ -60,29 +61,30 @@ export function createMural(o) {
   // 1. 色の霧: 壁いっぱいに、大きく
   for (let i = 0, n = 12 + Math.floor(rnd() * 5); i < n; i++) { const p = []; let x = R(0, W), y = R(0, H); for (let k = 0, q = 3 + Math.floor(rnd() * 3); k < q; k++) { p.push(x, y); x = Math.min(W, Math.max(0, x + R(-0.45, 0.45) * W)); y = Math.min(H, Math.max(0, y + R(-0.3, 0.3) * H)); } push(p, NEON[i % NEON.length], Math.round(m * R(0.08, 0.17) / 6) * 6, 'cloud', 0.1); }
   // 2. キャラの絵: 1 人ずつ。順番も、筆の向きも、ばらばら
-  if (A) { const cols = [0, 1, 2, 3, 4].sort(() => rnd() - 0.5), cwid = A.w / 5, detail = [];
-    for (const ci of cols) { const x0 = A.x + ci * cwid, lo = x0 - cwid * 0.12, hi = x0 + cwid * 1.12;
-      for (let u = 0; u < 2; u++) { const p = [], n = 5 + Math.floor(rnd() * 3), up = rnd() < 0.4; for (let k = 0; k <= n; k++) { const t = up ? 1 - k / n : k / n; p.push((k % 2 ? hi : lo) + R(-0.1, 0.1) * cwid, A.y + (t + R(-0.06, 0.06)) * A.h); } push(p, '#fff', Math.round(A.h * R(0.13, 0.19)), 'u', 0.3); }
-      rest(m * R(0.05, 0.25));
-      { const p = [], rows = 8 + Math.floor(rnd() * 3), up = rnd() < 0.3; for (let k = 0; k < rows; k++) { const t = up ? 1 - (k + 0.5) / rows : (k + 0.5) / rows, y = A.y + t * A.h, l = lo + R(-0.05, 0.3) * cwid, r2 = hi - R(-0.05, 0.3) * cwid; if (k % 2) p.push(r2, y + R(-0.02, 0.02) * A.h, l, y + R(-0.03, 0.03) * A.h); else p.push(l, y + R(-0.02, 0.02) * A.h, r2, y + R(-0.03, 0.03) * A.h); }
-        const rr = Math.round(A.h * R(0.065, 0.095)); push(p, '#fff', rr, 'd', 0.32); detail.push([p, rr]); }
-      rest(m * R(0.1, 0.5)); }
+  if (A) { const c0 = Math.min(A.w, A.h) * 0.36, nx = o.full ? Math.max(2, Math.round(A.w / c0)) : 5, ny = o.full ? Math.max(2, Math.round(A.h / c0)) : 1, cwid = A.w / nx, chh = A.h / ny, detail = [], cells = [];
+    for (let gy = 0; gy < ny; gy++) for (let gx = 0; gx < nx; gx++) cells.push([gx, gy]); cells.sort(() => rnd() - 0.5);
+    for (const [ci, cj] of cells) { const x0 = A.x + ci * cwid, yT = A.y + cj * chh, lo = x0 - cwid * 0.12, hi = x0 + cwid * 1.12;
+      for (let u = 0; u < 2; u++) { const p = [], n = 4 + Math.floor(rnd() * 3), up = rnd() < 0.4; for (let k = 0; k <= n; k++) { const t = up ? 1 - k / n : k / n; p.push((k % 2 ? hi : lo) + R(-0.1, 0.1) * cwid, yT + (t + R(-0.06, 0.06)) * chh); } push(p, '#fff', Math.round(cwid * R(0.42, 0.6)), 'u', 0.3); }
+      rest(m * R(0.02, 0.15));
+      { const rr = Math.round(cwid * R(0.2, 0.3)), p = [], rows = Math.max(3, Math.round(chh / (rr * 1.15)) + Math.floor(rnd() * 2)), up = rnd() < 0.3; for (let k = 0; k < rows; k++) { const t = up ? 1 - (k + 0.5) / rows : (k + 0.5) / rows, y = yT + t * chh, l = lo + R(-0.05, 0.3) * cwid, r2 = hi - R(-0.05, 0.3) * cwid; if (k % 2) p.push(r2, y + R(-0.02, 0.02) * chh, l, y + R(-0.03, 0.03) * chh); else p.push(l, y + R(-0.02, 0.02) * chh, r2, y + R(-0.03, 0.03) * chh); }
+        push(p, '#fff', rr, 'd', 0.32); detail.push([p, rr]); }
+      rest(m * R(0.05, 0.3)); }
     // 塗り残しを見つけて、あとから直す
-    const cell = A.h / 24, gw = Math.ceil(A.w / cell), gh = Math.ceil(A.h / cell), cov = new Uint8Array(gw * gh);
+    const cell = cwid / 8, gw = Math.ceil(A.w / cell), gh = Math.ceil(A.h / cell), cov = new Uint8Array(gw * gh);
     for (const [p, rr] of detail) for (let i = 2; i < p.length; i += 2) { const l = Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]), n = Math.ceil(l / (cell * 0.5)); for (let k = 0; k <= n; k++) { const x = p[i - 2] + (p[i] - p[i - 2]) * k / n - A.x, y = p[i - 1] + (p[i + 1] - p[i - 1]) * k / n - A.y, q = rr * 0.72; for (let gy = Math.max(0, Math.floor((y - q) / cell)); gy <= Math.min(gh - 1, Math.floor((y + q) / cell)); gy++) for (let gx = Math.max(0, Math.floor((x - q) / cell)); gx <= Math.min(gw - 1, Math.floor((x + q) / cell)); gx++) if (Math.hypot((gx + 0.5) * cell - x, (gy + 0.5) * cell - y) < q) cov[gy * gw + gx] = 1; } }
     const miss = []; for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) if (!cov[gy * gw + gx]) miss.push([gx, gy]);
     const blocks = new Map(); for (const [gx, gy] of miss) { const k = Math.floor(gx / 5) + ',' + Math.floor(gy / 5); if (!blocks.has(k)) blocks.set(k, []); blocks.get(k).push(gx, gy); }
-    for (const v of [...blocks.values()].sort(() => rnd() - 0.5)) { const p = []; for (let i = 0; i < v.length; i += 2) p.push(A.x + (v[i] + 0.5) * cell, A.y + (v[i + 1] + 0.5) * cell); if (p.length === 2) p.push(p[0] + cell, p[1] + cell * 0.4); push(p, '#fff', Math.round(A.h * 0.075), 'd', 0.5); if (rnd() < 0.3) rest(m * R(0.05, 0.2)); }
+    for (const v of [...blocks.values()].sort(() => rnd() - 0.5)) { const p = []; for (let i = 0; i < v.length; i += 2) p.push(A.x + (v[i] + 0.5) * cell, A.y + (v[i + 1] + 0.5) * cell); if (p.length === 2) p.push(p[0] + cell, p[1] + cell * 0.4); push(p, '#fff', Math.round(cwid * 0.25), 'd', 0.5); if (rnd() < 0.3) rest(m * R(0.05, 0.2)); }
     rest(m * 0.5); }
   // 3. コード: 書き順どおり。字の大きさ・傾き・すきま・太さは少しずつ不ぞろい
-  const lines = [[]]; for (const [str, col] of o.tokens) for (const ch of str) { if (ch === '\n') lines.push([]); else lines[lines.length - 1].push([ch, col]); }
+  const lines = [[]]; for (const [str, col] of (B && o.tokens) || []) for (const ch of str) { if (ch === '\n') lines.push([]); else lines[lines.length - 1].push([ch, col]); }
   const CX = 0.84, SP = 10, LH = 38, adv = (ch) => (ch === ' ' ? SP : ((GLYPH[ch] || GLYPH['?'])[0] + 1) * CX), lw = (l) => l.reduce((a, [ch]) => a + adv(ch), 0);
-  const sc = Math.min(B.w / Math.max(1, ...lines.map(lw)) * 0.95, B.h / (lines.length * LH)), lhp = Math.min(B.h / lines.length, sc * 70), r = Math.max(1.9, sc * 3.2), drips = [];
-  const q4 = (v) => Math.max(1.5, Math.round(v * 4) / 4), y0 = B.y + (B.h - lhp * lines.length) / 2;
+  const BB = B || { x: 0, y: 0, w: m, h: m }, sc = Math.min(BB.w / Math.max(1, ...lines.map(lw)) * 0.95, BB.h / (lines.length * LH)), lhp = Math.min(BB.h / lines.length, sc * 70), r = Math.max(1.9, sc * 3.2), drips = [];
+  const q4 = (v) => Math.max(1.5, Math.round(v * 4) / 4), y0 = BB.y + (BB.h - lhp * lines.length) / 2;
   const glyphAt = (ch, x, base, k, rot, col, rr, f) => { const g = GLYPH[ch] || GLYPH['?'], strokes = g[1].split('|'), cxm = x + g[0] * CX * k / 2, cym = base - 11 * k, cs = Math.cos(rot), sn = Math.sin(rot);
     strokes.forEach((st, si) => { const v = st.split(' ').map(Number), p = []; for (let i = 0; i < v.length; i += 2) { const px = x + (v[i] * CX + (22 - v[i + 1]) * 0.16) * k - cxm, py = base + (v[i + 1] - 22) * k - cym; p.push(cxm + px * cs - py * sn + R(-0.5, 0.5) * k, cym + px * sn + py * cs + R(-0.5, 0.5) * k); } if (p.length === 2) p.push(p[0] + 0.6, p[1]);
       push(p, col, q4(rr * R(0.78, 1.3)), 'ink', f); if (si === strokes.length - 1 && rnd() < 0.1) drips.push({ at: segs.length - 1, x: p[p.length - 2], y: p[p.length - 1], col, len: k * R(8, 34), w: q4(rr * 0.55), d: 0 }); }); };
-  lines.forEach((l, li) => { const slack = Math.max(0, B.w - lw(l) * sc * 1.04); let x = B.x + rnd() * Math.min(slack, B.w * 0.1); const base = y0 + (li + 0.5) * lhp + sc * 11 + R(-0.12, 0.12) * lhp, tilt = R(-0.03, 0.03), x00 = x; let word = true; if (l.length) rest(m * R(0.1, 0.4));
+  if (B) lines.forEach((l, li) => { const slack = Math.max(0, B.w - lw(l) * sc * 1.04); let x = B.x + rnd() * Math.min(slack, B.w * 0.1); const base = y0 + (li + 0.5) * lhp + sc * 11 + R(-0.12, 0.12) * lhp, tilt = R(-0.03, 0.03), x00 = x; let word = true; if (l.length) rest(m * R(0.1, 0.4));
     for (const [ch, col] of l) { if (ch === ' ') { x += SP * sc * R(0.7, 1.4); word = true; continue; } if (word) { rest(m * R(0, 0.12)); word = false; }
       const k = sc * R(0.86, 1.14); glyphAt(ch, x, base + R(-1.6, 1.6) * sc + (x - x00) * tilt, k, R(-0.09, 0.09) + tilt, col, r, 1); x += adv(ch) * sc * R(0.94, 1.04); } });
   // 4. 落書き: あいているところを埋める（星・矢印・ぐるぐる・短いタグ）
@@ -126,6 +128,7 @@ export function createMural(o) {
 // 幕開けのコード（ぱっと見はふつうの英語のコード。よく読むと if(塾) の考え方になっている）と、スプレーの色
 export const MURAL_TEXT = 'import { you } from "if(juku)";\n\nlet wish = you.dream("what if");\nfor (const step of wish.steps) {\n  if (!step.doable) continue;\n  try { step.start(); }\n  catch (e) { step.retry(); }\n}\nreturn you.life.open();';
 export const muralTokens = () => { const out = []; MURAL_TEXT.replace(/("[^"]*")|\b(import|from|let|const|for|of|if|continue|try|catch|while|return)\b|([A-Za-z_]\w*)(?=\()|([\s\S])/g, (m, str, kw, fn) => { out.push([m, str ? '#b8ff2e' : kw ? '#ff7a12' : fn ? '#19d3ff' : '#fdfdf6']); return m; }); return out; };
-export const MURAL_ART = new URL('./img/graf_cast.webp', import.meta.url).href;
+// 一体の壁画（Hello, ＋ if塾のロゴ ＋ 5人 ＋ コード）。縦長の画面用と、横長の画面・3D の壁用
+export const MURAL_ART_P = new URL('./img/mural_p.webp', import.meta.url).href, MURAL_ART_L = new URL('./img/mural_l.webp', import.meta.url).href;
 // 壁画の壁の上（たくみくんが乗り越えてくる場所）。3D の側で入れる: { o: 壁のかたまり, l: その中での位置 }
-export const muralSpot = { o: null, l: null };
+export const muralSpot = { o: null, l: null, h: 1, walls: [] };   // h = 壁の高さ, walls = 壁に貼る絵（幕開けで描いた canvas をそのまま貼る）

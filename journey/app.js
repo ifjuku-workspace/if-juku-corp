@@ -1,6 +1,6 @@
 // if塾株式会社 3Dの旅: スクロールと中身の出し入れ、幕開け、紙（ひらく）、各場面の部品
 import { createJourney, STAGES } from './scene.js';
-import { createMural, muralTokens, MURAL_ART } from './spray.js';
+import { createMural, MURAL_ART_P, MURAL_ART_L, muralSpot } from './spray.js';
 
 const root = document.documentElement, body = document.body;
 const $ = (s, p = document) => p.querySelector(s), $$ = (s, p = document) => [...p.querySelectorAll(s)];
@@ -230,12 +230,17 @@ $$('.pin img').forEach((im) => { if (!im.complete) im.addEventListener('load', (
 { // ぱっと見はふつうの英語のコード。よく読むと if(塾) の考え方になっている
   const bar = $('#bar');
   const lcv = document.createElement('canvas'); lcv.className = 'graf'; $('.loading__in').prepend(lcv); let mural = null, mp = 0;
-  const artImg = new Image(); artImg.src = MURAL_ART;
+  const artImg = new Image(); artImg.src = innerHeight > innerWidth ? MURAL_ART_P : MURAL_ART_L;
+  const toWall = () => { muralSpot.canvas = lcv; for (const t of muralSpot.walls) { t.dispose(); t.image = lcv; t.needsUpdate = true; } };   // 描いた壁を、そのまま 3D の壁に貼る
+  const lad = document.createElement('i'); lad.className = 'grafL'; $('.loading__in').append(lad);
   // 描いているのは、たくみくん。手のスプレーが、いま描いている所へ来るように動かす。描き終えたら壁を乗り越えていく
   const tk = document.createElement('img'); tk.className = 'grafT'; tk.alt = ''; tk.src = 'journey/img/taku_spray.webp?v=2'; $('.loading__in').append(tk); let tkx = null, tky = 0;
-  const tkMove = () => { const d = lcv.width / innerWidth, t = mural.tip, sz = tk.offsetWidth || 120, gx = t.x / d - sz * 0.15, gy = t.y / d - sz * 0.16; if (tkx == null) { tkx = gx; tky = gy; tk.classList.add('on'); } else { tkx += (gx - tkx) * 0.38; tky += (gy - tky) * 0.38; } tk.style.transform = `translate(${tkx.toFixed(1)}px,${tky.toFixed(1)}px) rotate(${(Math.sin(performance.now() / 90) * 1.5).toFixed(2)}deg)`; };
-  const tkLeap = () => { tk.style.setProperty('--x', tkx + 'px'); tk.style.setProperty('--y', tky + 'px'); tk.classList.add('leap'); };
-  const buildMural = () => { if (mural) return; const d = Math.min(2, devicePixelRatio || 1); mural = createMural({ canvas: lcv, W: Math.round(innerWidth * d), H: Math.round(innerHeight * d), tokens: muralTokens(), art: artImg.complete && artImg.naturalWidth ? artImg : null, bottom: 0.9 }); };
+  let tkv = 0;
+  const tkMove = () => { const d = lcv.width / innerWidth, t = mural.tip, sz = tk.offsetWidth || 120, gx = t.x / d - sz * 0.15, gy = t.y / d - sz * 0.16; if (tkx == null) { tkx = gx; tky = gy; tk.classList.add('on'); } else { const nx = tkx + (gx - tkx) * 0.5; tkv += ((nx - tkx) - tkv) * 0.4; tkx = nx; tky += (gy - tky) * 0.5; }
+    tk.style.transform = `translate(${tkx.toFixed(1)}px,${tky.toFixed(1)}px) rotate(${Math.max(-16, Math.min(16, tkv * 0.9)).toFixed(1)}deg)`;
+    const feet = tky + sz * 0.97, hgt = innerHeight - feet; lad.style.opacity = hgt > sz * 0.3 ? 1 : 0; lad.style.transform = `translate(${(tkx + sz * 0.5).toFixed(1)}px,${(feet - sz * 0.12).toFixed(1)}px)`; lad.style.height = Math.max(0, hgt + sz * 0.12) + 'px'; };   // 高い所は、はしごに登って描く
+  const tkLeap = () => { tk.style.setProperty('--x', tkx + 'px'); tk.style.setProperty('--y', tky + 'px'); tk.classList.add('leap'); lad.style.opacity = 0; };
+  const buildMural = () => { if (mural) return; const d = Math.min(2, devicePixelRatio || 1); mural = createMural({ canvas: lcv, W: Math.round(innerWidth * d), H: Math.round(innerHeight * d), art: artImg.complete && artImg.naturalWidth ? artImg : null, full: true }); };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, fast = qs.has('fast') || qs.has('bg') || qs.has('t');
   let done = false;
   // 幕開けのアニメの間はスクロールを止め、終わったら必ず一番上から始める
@@ -246,18 +251,21 @@ $$('.pin img').forEach((im) => { if (!im.complete) im.addEventListener('load', (
   // コンクリートの壁に、まずキャラの絵を、つづけてコードを、スプレーで描いていく（journey/spray.js）
   const paint = () => { bar.style.width = Math.min(100, mp * 78 + glbP * 22) + '%'; };
   const finish = () => {
-    if (done) return; done = true; mp = 1; try { buildMural(); mural.finish(); } catch (e) {} bar.style.width = '100%'; if (!tk.classList.contains('leap')) tk.style.display = 'none';
+    if (done) return; done = true; mp = 1; try { buildMural(); mural.finish(); } catch (e) {} bar.style.width = '100%'; if (!tk.classList.contains('leap')) tk.style.display = 'none'; lad.style.display = 'none'; toWall();
+    if (!(artImg.complete && artImg.naturalWidth)) artImg.onload = () => { try { mural = null; buildMural(); mural.finish(); toWall(); } catch (e) {} };   // 絵がまだなら、届いてから壁に描き上げる
     // 3Dの最初の描画（重い）を先に済ませておく。演出の途中で止まらないように
     if (journey) journey.hold = false;
-    const open = () => { body.classList.add('hello', 'opened', 'ready'); measure(); onScroll(); if (journey && !fast && !reduce) { journey.flyIn(); setTimeout(() => journey.guideJump(), 1250); setTimeout(() => body.classList.add('landed'), 1750); } else body.classList.add('landed'); };   // カメラが止まってから、言葉が空間に出る
-    const start = () => { if (fast || reduce) { open(); introLock.off(); return; }
-      if (journey) { journey.introHide = true; journey.guideWait(); }
-      import('./intro.js').then(({ playIntro }) => playIntro({ stage: journey, hold: () => !warmed, onReveal: open, onDone: () => { introLock.off(); measure(); onScroll(); } }), () => { open(); introLock.off(); }); };
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (fast || reduce) return start(); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(start)), 250); });
+    const live = journey && !fast && !reduce;
+    const open = () => { body.classList.add('hello', 'opened', 'ready'); measure(); onScroll(); if (live) { journey.muralFly(); setTimeout(() => journey.guideJump(), 1700); setTimeout(() => body.classList.add('landed'), 2500); } else body.classList.add('landed'); };   // カメラが止まってから、言葉が空間に出る
+    // 幕開けの壁は、3D の中の壁そのもの。カメラが壁を画面いっぱいに映した所で画面を入れ替え、そのまま引いてトップの構図へ移る（切り替えは見えない）
+    const start = () => { if (!live) { open(); introLock.off(); return; }
+      const go = () => { if (!warmed) return setTimeout(go, 120); open(); introLock.off(); }; go(); };
+    if (live) { journey.muralHold(); journey.guideWait(); }
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (fast || reduce) return start(); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(start)), 450); });
   };
   if (reduce || fast) finish();
   else { const DUR = 7200; let last = 0;
-    const step = (now) => { if (done) return; if (!last) last = now; mp = Math.min(1, mp + Math.min(50, now - last) / DUR); last = now; const end = mural.goTo(mp); mural.paint(true); tkMove(); paint(); if (end || mp >= 1) { mural.paint(false); tkLeap(); setTimeout(finish, 900); return; } requestAnimationFrame(step); };
+    const step = (now) => { if (done) return; if (!last) last = now; mp = Math.min(1, mp + Math.min(50, now - last) / DUR); last = now; const end = mural.goTo(mp); mural.paint(true); tkMove(); paint(); if (end || mp >= 1) { mural.paint(false); tkLeap(); setTimeout(finish, 650); return; } requestAnimationFrame(step); };
     const go = () => { if (done || mural) return; buildMural(); mural.paint(false); requestAnimationFrame(step); };
     if (artImg.complete) setTimeout(go, 200); else { artImg.onload = artImg.onerror = () => setTimeout(go, 60); setTimeout(go, 1800); }   // 絵が来るのを少しだけ待つ。来なければコードだけ描く
     $('#loading').addEventListener('pointerdown', finish, { once: true }); }

@@ -969,7 +969,7 @@ const firG = [];
     const s = t * LEN - 8 + doorP * (mobile ? 9 : 12) * clamp((t - 0.985) / 0.015) - fly * 64, w = t * (STAGES.length - 1);   // 最後は扉へ寄っていく
     const i = Math.max(0, Math.min(STAGES.length - 2, Math.floor(w))), k = clamp(w - i), e = k * k * (3 - 2 * k);
     // 走っている間だけ、区間ごとにカメラの動きを変える（止まる場面では必ず同じ正面の構図に戻る）
-    const b = reduce ? 0 : Math.pow(Math.sin(Math.PI * Math.pow(k, 1.25)), 2), kind = STAGES[i].cam;
+    const b = reduce ? 0 : Math.pow(Math.sin(Math.PI * Math.pow(clamp(k / 0.72), 1.25)), 2), kind = STAGES[i].cam;   /* 高い所や横からの構図は道のりの 7 割までで終え、次の場面が近づく前にいつもの高さへ戻る（真上まで見せてから手前へ降りると、戻されたように見えるため） */
     let up = 0, side = 0, lookY = 0, ahead = 30, dfov = 0, bank = 9;
     if (kind === 0) { up = 11; lookY = -8; }                       // 上がって見下ろす
     else if (kind === 1) { up = -2.5; dfov = 15; lookY = -2; }     // 地面すれすれを速く

@@ -383,15 +383,30 @@ body.lifting .find i { animation:findGo .35s linear infinite; } @keyframes findG
 /* ---- エレベーターをやめ、画面のふちにワイヤーを一周させる（階を移ると ぎゅるるっ と回る） ---- */
 .lift { display:none !important; } .sc::after { display:none; }
 .wire { position:fixed; inset:0; z-index:2; width:100%; height:100%; pointer-events:none; overflow:visible; }
-.wire rect { fill:none; }
-.wire .w-pipe { stroke:#1c1008; stroke-width:11; }
-.wire .w-rail { stroke:url(#brass); stroke-width:7; }
-.wire .w-rivet { stroke:#3a2208; stroke-width:7; stroke-dasharray:3 41; }
-.wire .w-chain { stroke:#fff1c2; stroke-width:3; stroke-dasharray:7 5; stroke-linecap:round; filter:drop-shadow(0 1px 0 #3a2208); }
-.wire .w-tag { stroke:url(#copper); stroke-width:13; stroke-dasharray:12 172; filter:drop-shadow(0 0 0 #1c1008) drop-shadow(0 2px 0 rgba(0,0,0,.5)); }
-.wire .cog { fill:url(#brass); stroke:#2a1806; stroke-width:1.6; stroke-linejoin:round; } .wire .ring { fill:#3a2410; stroke:#2a1806; stroke-width:1.5; } .wire .spoke { stroke:#e2b25a; stroke-width:2.4; } .wire .hub { fill:url(#copper); stroke:#2a1806; stroke-width:1.2; }
+.wire > rect { fill:none; }
+.wire .w-pipe { stroke:#140b05; stroke-width:13; }
+.wire .w-rail { stroke:url(#brassT); stroke-width:10; }
+.wire .w-rivet { stroke:#2a1806; stroke-width:10; stroke-dasharray:2 42; opacity:.8; }
+.wire .w-chain { stroke:url(#rope); stroke-width:5; filter:drop-shadow(0 1.5px 0 rgba(0,0,0,.75)) drop-shadow(0 -.5px 0 rgba(0,0,0,.5)); }
+.wire .w-tag { stroke:url(#copperT); stroke-width:15; stroke-dasharray:12 172; filter:drop-shadow(0 0 0 #1c1008) drop-shadow(0 2px 0 rgba(0,0,0,.5)); }
+.wire .cog { fill:url(#brassT); stroke:#2a1806; stroke-width:1.6; stroke-linejoin:round; } .wire .ring { fill:#3a2410; stroke:#2a1806; stroke-width:1.5; } .wire .spoke { stroke:#e2b25a; stroke-width:2.4; } .wire .hub { fill:url(#copper); stroke:#2a1806; stroke-width:1.2; }
 .wire .w-wheel { filter:drop-shadow(0 2px 0 rgba(0,0,0,.55)); }
 .wire .w-puff { fill:#f4ead6; opacity:0; transform-box:fill-box; transform-origin:center; }
 body.lifting .wire .w-puff { animation:puff .5s ease-out infinite; } @keyframes puff { 0% { opacity:.85; transform:translateY(0) scale(.5); } 100% { opacity:0; transform:translateY(-26px) scale(2.4); } }
-body.lifting .wire .w-chain { stroke:#fff; } body.lifting .wire .w-tag { filter:drop-shadow(0 0 7px #ff9a4a); } body.lifting .wire .w-wheel { filter:drop-shadow(0 0 6px #ffc45a); }
+body.lifting .wire .w-chain { filter:drop-shadow(0 0 3px #fff) drop-shadow(0 1.5px 0 rgba(0,0,0,.75)); } body.lifting .wire .w-tag { filter:drop-shadow(0 0 7px #ff9a4a); } body.lifting .wire .w-wheel { filter:drop-shadow(0 0 6px #ffc45a); }
 @media (prefers-reduced-motion: reduce) { body.lifting .wire .w-puff { animation:none; } }
+/* しくみの下の 1 行: 何のしくみかを具体的に言う（押せない説明なので平らに） */
+.sysp { display:flex; align-items:center; justify-content:center; gap:7px; margin:0; font-size:16px; line-height:1.7; letter-spacing:.03em; color:#dff6ff; white-space:nowrap; } .sysp i { color:#7fe3ff; font-size:14px; } .sys.chain .sysp i { color:var(--gold); }
+@media (max-width:370px) { .sysp { font-size:15px; letter-spacing:.01em; } }
+/* 各階の題（つくりかた・つくるもの…）: ワイヤーのすぐ下・すぐ内側に、横いっぱいの帯で出す。左上の階の表示にかからないよう、文字は右へ寄せる */
+.sc:has(.eyebrow) { padding-top:calc(var(--hd) + 26px); align-items:stretch; }
+.sc:has(.eyebrow) .in { display:flex; flex-direction:column; align-items:center; }
+.sc:has(.eyebrow) .in > * { flex:none; max-width:100%; } .sc:has(.eyebrow) .in > :last-child { margin-bottom:auto; }
+.sc .eyebrow { width:calc(100vw - 40px); max-width:none !important; margin:0 calc(50% - 50vw + 20px) auto; padding:3px 10px 3px 96px; justify-content:center; gap:10px; background:linear-gradient(#ffe46a,#ffc928); color:#15110a; box-shadow:none; border:3px solid #15110a; border-bottom-color:#ff3d7f; font:400 21px/1.7 "Dela Gothic One",'DotGothic16',sans-serif; letter-spacing:.08em; white-space:nowrap; transform:none !important; }
+.sc .eyebrow i { font-size:19px; }
+@media (max-width:370px) { .sc .eyebrow { font-size:18px; letter-spacing:.03em; padding-left:92px; } }
+@media (min-width:900px) { .sc .eyebrow { width:min(820px,100vw - 60px); margin-inline:auto; padding-left:10px; font-size:26px; } }
+.sc .eyebrow { font-family:'Zen Maru Gothic',sans-serif; font-weight:900; }
+#check .eyebrow { font-size:16px; letter-spacing:0; gap:6px; padding-left:92px; padding-right:4px; } #check .eyebrow i { font-size:15px; }
+@media (max-width:370px) { #check .eyebrow { font-size:15px; } }
+@media (max-width:899px) { #how h2 { font-size:clamp(21px,6.2vw,26px); } #how h2 .nb { display:inline; } }

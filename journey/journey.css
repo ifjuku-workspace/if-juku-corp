@@ -960,3 +960,30 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 .free3 li { display:grid; justify-items:center; gap:0; font-size:16px; line-height:1.6; letter-spacing:.03em; color:#fff; white-space:nowrap; } .free3 i { font-size:24px; color:var(--gold); }
 .free3 li + li { border-left:1.5px solid rgba(255,255,255,.25); }
 .step:has(.free3) .koma img { height:min(28svh,196px); } @media (max-height:700px) { .step:has(.free3) .koma img { height:23svh; } }
+
+/* ---- 強み「これまで」: くすんだ請求書の札（下はちぎれた紙）。「いま」の画面と対にして傾ける ---- */
+.swap .bf { position:relative; gap:1px; padding:16px 6px 16px; border:0; border-radius:3px; background:#ece6d8; color:#3a3340; transform:rotate(-2deg); -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/12px 100%; mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/12px 100%; }
+.swap .bf small { position:absolute; left:0; top:0; padding:0 10px; background:#59607f; color:#fff; font-size:14px; line-height:1.6; letter-spacing:.06em; border-radius:3px 0 8px 0; }
+.swap .bf img { display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:2px; filter:saturate(.75); margin-top:10px; }
+.swap .bf b { font-size:15px; line-height:1.45; color:#3a3340; }
+.swap .bf p { display:flex; align-items:center; justify-content:center; gap:5px; font:900 22px/1.4 'Zen Maru Gothic',sans-serif; letter-spacing:0; color:#2a2440; white-space:nowrap; }
+.swap .bf p em { font-style:normal; font-size:15px; line-height:1.3; padding:1px 4px; border:2px solid #d0402c; border-radius:6px; color:#d0402c; transform:rotate(-8deg); }
+.swap .bf span { display:flex; align-items:center; justify-content:center; gap:4px; font-size:15px; font-weight:700; line-height:1.5; letter-spacing:0; color:#c2331f; white-space:nowrap; }
+.swap .bf span i { font-size:15px; }
+.swap .sw { grid-template-columns:1fr 22px 1.1fr; }
+
+/* ---- カードの背景: 場面ごとにうすい模様と色の光を入れる（文字の読みやすさは変えない） ---- */
+.panel, #hero .about { background-color:var(--ink); }
+#hero .about { background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.4px),radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.4px),radial-gradient(at 0 0,rgba(127,227,255,.13),transparent 55%); background-size:46px 46px,29px 29px,100% 100%; background-position:0 0,13px 17px,0 0; }
+#services .panel { background-image:linear-gradient(135deg,rgba(127,227,255,.12),transparent 42%),repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px); }
+#kata .panel { background-image:linear-gradient(180deg,rgba(255,170,90,.13),transparent 46%),radial-gradient(rgba(255,255,255,.075) 1.2px,transparent 1.6px); background-size:100% 100%,14px 14px; }
+#auto .panel { background-image:radial-gradient(at 85% 0,rgba(255,210,74,.14),transparent 55%),linear-gradient(rgba(127,227,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(127,227,255,.06) 1px,transparent 1px); background-size:100% 100%,22px 22px,22px 22px; }
+#works .panel { background-image:radial-gradient(at 0 100%,rgba(95,224,160,.13),transparent 55%),repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 1px,transparent 1px 12px),repeating-linear-gradient(-45deg,rgba(255,255,255,.03) 0 1px,transparent 1px 12px); }
+#stats .panel { background-image:radial-gradient(at 50% 0,rgba(255,210,74,.17),transparent 55%),radial-gradient(rgba(255,210,74,.1) 2px,transparent 2.6px),radial-gradient(rgba(127,227,255,.09) 1.4px,transparent 2px); background-size:100% 100%,54px 54px,37px 37px; background-position:0 0,0 0,19px 23px; }
+#tools .panel { background-image:radial-gradient(at 100% 0,rgba(210,168,255,.16),transparent 55%),conic-gradient(rgba(210,168,255,.045) 25%,transparent 0 50%,rgba(210,168,255,.045) 0 75%,transparent 0); background-size:100% 100%,28px 28px; }
+#field .panel { background-image:radial-gradient(at 50% 100%,rgba(80,200,120,.18),transparent 60%),repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 10px); }
+#talent .panel { background-image:radial-gradient(at 0 0,rgba(95,224,160,.14),transparent 55%),repeating-linear-gradient(-45deg,rgba(95,224,160,.045) 0 10px,transparent 10px 20px); }
+#stories .panel { background-image:linear-gradient(180deg,rgba(255,120,80,.15),transparent 50%),radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.5px); background-size:100% 100%,18px 18px; }
+#pricing .panel { background-image:radial-gradient(at 100% 100%,rgba(255,210,74,.15),transparent 55%),repeating-linear-gradient(120deg,rgba(255,210,74,.04) 0 3px,transparent 3px 22px); }
+#company .panel { background-image:radial-gradient(at 0 0,rgba(47,143,224,.2),transparent 55%),repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 26px); }
+#contact .panel { background-image:radial-gradient(at 50% 0,rgba(255,122,47,.2),transparent 60%),radial-gradient(rgba(255,255,255,.06) 1.2px,transparent 1.6px); background-size:100% 100%,16px 16px; }

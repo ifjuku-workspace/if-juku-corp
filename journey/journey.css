@@ -941,3 +941,7 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 #services .s4 { padding-left:0; padding-right:0; } .tags3 { padding:0; list-style:none; }
 @media (max-height:700px) { #services .menu > img { height:17svh; } #services .studio .sshots img { height:17svh; } #services .hint { margin-top:6px; padding-top:4px; } #services .feat, #services .s4 { padding-top:6px; } #services .menu .lead { margin-top:4px; } .tags3 { margin-top:4px; } }
 @media (max-width:370px) { #services .menu .lead::before, #services .menu .lead::after { display:none; } #services .menu .lead { font-size:15px; letter-spacing:.02em; white-space:nowrap; } }
+
+/* スマホでは下の2項目を縦に並べ、右下の案内キャラに重ならないようにする */
+@media (max-width:560px) { .pts.two { grid-template-columns:1fr; gap:0; margin-top:6px; padding-right:64px; } .pts.two li { display:flex; align-items:center; justify-content:center; gap:8px; line-height:1.7; } .pts.two i { height:auto; font-size:16px; } }
+@media (max-height:740px) and (min-height:701px) { .about .duo2 img { height:21svh; } .about3 img { width:min(18vw,70px); } }

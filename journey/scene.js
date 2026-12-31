@@ -799,7 +799,8 @@ const firG = [];
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const qT = new THREE.Quaternion(), qR = new THREE.Quaternion(), eul = new THREE.Euler();
   // 立体は部品から組んだ版（身長 1・足もとが 0）。絵の色はそのままに、立体の影と輪郭線を足す（toon.js）
-  names.forEach((n) => loader.load(new URL(`./chara/${n}.glb`, import.meta.url).href, (gltf) => {
+  let guideC = null;   // 案内役（たくみくん）: 場面には立たず、移動中に道を先導する
+  const loadChara = (n, guide) => loader.load(new URL(`./chara/${n}.glb`, import.meta.url).href, (gltf) => {
     const root = new THREE.Group(), model = gltf.scene; model.scale.setScalar(CH); root.add(model); root.visible = false;
     const bones = {};
     if (n === 'getabako') trimNape(model);   // ちび高崎の襟足は短く
@@ -814,9 +815,10 @@ const firG = [];
     Object.values(bones).forEach((e) => { e.pm = e.b.parent.getWorldQuaternion(new THREE.Quaternion()).premultiply(inv); e.pmi = e.pm.clone().invert(); });
     // 影の代わりの丸い地面の色
     const sh = new THREE.Mesh(new THREE.CircleGeometry(1.5, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.04; root.add(sh);
-    scene.add(root); charas[n] = { root, model, bones, stage: -1 };
+    scene.add(root); if (guide) { guideC = { root, model, bones }; return; } charas[n] = { root, model, bones, stage: -1 };
     loaded++; onProgress && onProgress(loaded / names.length);
-  }, undefined, () => { loaded++; onProgress && onProgress(loaded / names.length); }));
+  }, undefined, () => { if (!guide) { loaded++; onProgress && onProgress(loaded / names.length); } });
+  names.forEach((n) => loadChara(n)); loadChara('takumi', true);
   guests.forEach((q) => loader.load(new URL(`./chara/${q.file}`, import.meta.url).href, (gltf) => { const model = gltf.scene, bones = {}; model.scale.setScalar(q.sc * 1.1); toonify(model, 0.0072, false);
     model.traverse((o) => { if (o.isMesh) o.frustumCulled = false; if (o.isBone) bones[o.name] = { b: o, rest: o.quaternion.clone() }; });
     q.holder.add(model); q.holder.updateMatrixWorld(true); const inv = model.getWorldQuaternion(new THREE.Quaternion()).invert();
@@ -878,7 +880,14 @@ const firG = [];
     for (const i of idxs) for (let j = 0; j < per; j++) { const sj = i * GAP + 4 + j, h = onPath(sj, 0, pt); o.rotation.set(0, -h, 0); o.position.set(pt.x, 0.07, pt.z); o.updateMatrix(); ties.setMatrixAt(b++, o.matrix);
       for (const sd of [-0.75, 0.75]) { onPath(sj, sd, pt); o.position.set(pt.x, 0.17, pt.z); o.updateMatrix(); rails.setMatrixAt(a++, o.matrix); } }
     rails.frustumCulled = ties.frustumCulled = false; scene.add(rails, ties); }
-  const tP1 = new THREE.Vector3(), tP2 = new THREE.Vector3();
+  const tP1 = new THREE.Vector3(), tP2 = new THREE.Vector3(); const gP = new THREE.Vector3();
+  // 案内役: 歩く区間は道の少し先を走り、列車の区間は最後尾の屋根の上から手を振る
+  function placeGuide(s, i, k, now) {
+    const c = guideC; if (!c) return; if (k < 0.14 || k > 0.9 || i >= STAGES.length - 2) { c.root.visible = false; return; }
+    const q = (k - 0.14) / 0.76, ez = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, sc = ez(q / 0.1) * ez((1 - q) / 0.1); c.root.visible = sc > 0.01; c.root.scale.setScalar(Math.max(0.001, sc));
+    if (TRAIN_AFTER.has(STAGES[i].id) && train.group.visible) { const tc = train.cars[2]; c.root.position.copy(tc.position); c.root.position.y += 4.3 * tc.scale.y; c.root.rotation.y = tc.rotation.y + Math.PI; if (!reduce) act(c, 'wave', now, 0); return; }
+    const h = onPath(s + 12.5, 1.9, gP); c.root.position.set(gP.x, 0, gP.z); c.root.rotation.y = -h + Math.PI; if (!reduce) act(c, 'walk', now, 0);
+  }
   function placeTrain(s, i, k, now) {
     if (!TRAIN_AFTER.has(STAGES[i].id) || k < 0.16 || k > 0.92) { train.group.visible = false; return; }
     const q = (k - 0.16) / 0.76, ez = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, sc = ez(q / 0.1) * ez((1 - q) / 0.08), d = 20 + 30 * q * q * q, pitch = train.L + train.gap;
@@ -919,7 +928,7 @@ const firG = [];
     grid.material.opacity = clamp(1 - w / 2.4) * 0.8; grid.visible = grid.material.opacity > 0.01;
     roadMat.color.setRGB(0.55 + lum * 0.42, 0.52 + lum * 0.4, 0.5 + lum * 0.3);
     for (const g of groups) g.visible = Math.abs(g.userData.s - s - 20) < 215;
-    placeCharas(s, now); placeTrain(s, i, k, now);
+    placeCharas(s, now); placeTrain(s, i, k, now); placeGuide(s, i, k, now);
     if (!reduce) for (const q of guests) if (q.c && q.g.visible) act(q.c, q.kind, now * q.sp, q.ph);
     // スギノオウ: 近づくと、タケノコのように地面からニョキニョキ伸びてきて威嚇する
     for (const q of guests) if (q.boss && q.c && q.g.visible) { q.holder.getWorldPosition(bossP); const d = Math.hypot(bossP.x - x, bossP.z - z), p = reduce ? 1 : clamp((66 - d) / 28), n = 5, st = Math.min(n - 1, Math.floor(p * n)), f = p * n - st, e = p >= 1 ? 1 : (st + (f < 0.45 ? 1 - Math.pow(1 - f / 0.45, 3) * 1 : 1) + (f < 0.45 ? Math.sin(f / 0.45 * Math.PI) * 0.12 : 0)) / n;

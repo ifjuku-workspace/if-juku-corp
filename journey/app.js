@@ -61,6 +61,9 @@ function tAt(y) {
   for (let i = 1; i < anchors.length; i++) if (y <= anchors[i].y) { const d = anchors[i].y - anchors[i - 1].y; return d <= 0 ? anchors[i].t : anchors[i - 1].t + ((y - anchors[i - 1].y) / d) * (anchors[i].t - anchors[i - 1].t); }
   return 1;
 }
+// 案内役のひとこと（場面と場面のあいだに、題名の下へ出る）
+const GUIDE = { services: 'まずは、たのめること', kata: '相談からの流れを見よう', auto: 'if塾の強みは、ここ', works: 'つくったものを見て', stats: '特急に乗って、実績へ', tools: '学べる場もあるよ', game: 'ゲームも作ってるんだ', field: '特急で、秋田の現場へ', talent: '若手が育つしくみ', stories: 'メンバーの物語だよ', pricing: '特急で、料金の駅へ', company: '会社のことも見てね', contact: '終点は、相談の駅', finale: 'ここまで、ありがとう' };
+const nextG = $('#nextG');
 function setTitle(title) {
   if (title === lastTitle) return; lastTitle = title;
   const lines = title ? title.split('|') : []; let n = 0;
@@ -74,7 +77,7 @@ function onScroll() {
   const y = scrollY, vh = innerHeight, F = vh * 0.12;
   header.style.setProperty('--progress', clamp(y / Math.max(1, root.scrollHeight - vh)));
   if (journey && !qs.has('t')) journey.setTarget(tAt(y));
-  let shade = 0, vis = 0, title = '', p = 0, out = 0, prevEnd = 0, found = false, on = ''; let cardS = null, cardV = 0.3;
+  let shade = 0, vis = 0, title = '', p = 0, out = 0, prevEnd = 0, found = false, on = ''; let cardS = null, cardV = 0.3; let nextId = '';
   for (const s of stops) {
     const a = s.first ? 1 : clamp((y - (s.ys - F)) / F), b = clamp((s.ye + F - y) / F), v = Math.min(a, b), e = v * v * (3 - 2 * v);
     s.pin.style.opacity = e.toFixed(3); s.pin.style.visibility = v > 0.001 ? 'visible' : 'hidden';
@@ -92,14 +95,14 @@ function onScroll() {
     if (s.pops.length) { const R = Math.max(1, s.ye - s.ys), q = s.first ? clamp((y - s.ys - R * 0.4) / (R * 0.42)) : clamp((y - s.ys + F * 0.6) / (R * 0.62)), n = s.pops.length; s.pops.forEach((el, i) => el.classList.toggle('in', q >= (i + 0.4) / (n + 0.4))); }
     shade = Math.max(shade, e * s.shade); vis = Math.max(vis, v);
     if (!found && s.ys > y) {
-      found = true; title = s.title;
+      found = true; title = s.title; nextId = s.el.id;
       const gs = prevEnd + F, ge = s.ys - F, q = ge > gs ? (y - gs) / (ge - gs) : 0;   // すき間のない場面どうしでは、あいだの見出しを出さない
       p = clamp((q - 0.36) / 0.42); out = e;
     }
     prevEnd = s.ye;
   }
   root.style.setProperty('--shade', shade.toFixed(3));
-  setTitle(title); nextEl.style.setProperty('--p', p.toFixed(3)); nextEl.style.setProperty('--out', out.toFixed(3));
+  setTitle(title); if (nextG && nextId !== nextG._id) { nextG._id = nextId; nextG.lastElementChild.textContent = GUIDE[nextId] || ''; nextG.hidden = !GUIDE[nextId]; } nextEl.style.setProperty('--p', p.toFixed(3)); nextEl.style.setProperty('--out', out.toFixed(3));
   body.toggleAttribute('data-reading', vis > 0.25);
   const ftop = foot.getBoundingClientRect().top, etop = endEl.getBoundingClientRect().top;
   const f = clamp((vh - ftop) / (vh * 0.85)), g0 = clamp((vh * 0.62 - etop) / (vh * 0.5)), h0 = clamp((vh * 0.45 - etop) / (vh * 0.8));

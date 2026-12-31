@@ -1165,3 +1165,10 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 .rew span { position:absolute; right:18px; top:calc(var(--hd) + 20px); font:400 1.5rem/1 'DotGothic16', monospace; color:#fff; letter-spacing:.1em; text-shadow:2px 0 0 rgba(255,0,80,.7), -2px 0 0 rgba(0,220,255,.7); }
 .rew em { position:absolute; left:0; right:0; bottom:12svh; height:5px; background:repeating-linear-gradient(90deg, #fff 0 14px, transparent 14px 26px); opacity:.55; animation:rewSlide .25s linear infinite; }
 @keyframes rewBand { from { top:105%; } to { top:-20%; } } @keyframes rewBlink { 50% { opacity:.35; } } @keyframes rewSlide { to { background-position:26px 0; } }
+
+/* ---- 案内役のひとこと: 場面のあいだ、題名の下に顔と吹き出しで出る（押せない表示なので平ら）---- */
+.next__g { display:flex; align-items:center; gap:10px; margin-top:6px; opacity:clamp(0, calc(var(--p,0) * 3 - 1.4), 1); transform:translateY(calc((1 - clamp(0, calc(var(--p,0) * 3 - 1.4), 1)) * 14px)); }
+.next__g[hidden] { display:none; }
+.next__g img { width:64px; height:64px; border-radius:50%; object-fit:cover; background:#fff; border:3px solid #fff; }
+.next__g b { position:relative; padding:.5em .9em; border-radius:14px; background:#fff; color:#172047; font-size:1.05rem; font-weight:900; letter-spacing:.05em; line-height:1.5; white-space:nowrap; }
+.next__g b::before { content:''; position:absolute; left:-9px; top:50%; translate:0 -50%; border:8px solid transparent; border-left:0; border-right-color:#fff; }

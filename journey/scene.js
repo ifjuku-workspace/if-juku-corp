@@ -868,7 +868,7 @@ const firG = [];
   }
 
   // ---- 進行 ----
-  let doorP = 0, doorT = 0, stepK = -1, fly = 0, flyT0 = 0;
+  let doorP = 0, doorT = 0, stepK = -1, fly = 0, flyT0 = 0; let cardZoom = 0;
   let api = { hold: false }, drawn = false; let target = 0, cur = 0, raf = 0, running = true, last = performance.now();
   const look = { x: 0, z: 0 }, baseFov = mobile ? 78 : 56;
   const cA = new THREE.Color(), cB = new THREE.Color(), gA = new THREE.Color(), gB = new THREE.Color(), bossP = new THREE.Vector3(), ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -887,7 +887,7 @@ const firG = [];
     const h = onPath(s, side * b + Math.sin(w * 1.3) * 1.1, camera.position); camera.position.y = 5.2 + up * b + Math.sin(w * 2.1) * 0.5 + fly * 15;
     onPath(s + ahead, Math.sin(w * 1.3 + 0.6) * 0.8, look); camera.lookAt(look.x, (mobile ? 8.4 : 7) + lookY * b, look.z);
     const curv = (samp(PH, s + 7) - samp(PH, s - 7)) / 14; if (!reduce) camera.rotateZ(Math.max(-0.17, Math.min(0.17, -curv * bank)));   // 傾けすぎない（題名が読めなくなるため）
-    const fov = baseFov + dfov * b; if (Math.abs(fov - camera.fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    const fov = baseFov + dfov * b - cardZoom; if (Math.abs(fov - camera.fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
     const x = camera.position.x, z = camera.position.z;
     cA.set(STAGES[i].sky); cB.set(STAGES[i + 1].sky); cA.lerp(cB, e);
     skyU.top.value.copy(cA).multiplyScalar(0.62); skyU.bot.value.copy(cA).lerp(cB.set(0xffffff), 0.3); scene.fog.color.copy(skyU.bot.value);
@@ -924,25 +924,40 @@ const firG = [];
     const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.5), mCore); core.renderOrder = 904; rig.add(core);
     const seeds = []; let rect = null, stage = -1, want = false, k = 0, curI = -1, fill = '#17386e', edge = '#8fd0ff', cb = null;
     const pS = new THREE.Vector3(), pT = new THREE.Vector3(), qS = new THREE.Quaternion(), qX = new THREE.Quaternion(), eu = new THREE.Euler(), v3 = new THREE.Vector3();
-    const seedPos = (i, out) => { onPath(i * GAP + 8, 0, out); out.y = 6.4; return out; };
+    // カードの素の置き場所は場面ごとに変える: 道の中央 / 道の左右の台の上 / その場面のキャラの頭の上 / 遠くの空（ズームして取りに行く）
+    const MODE = { services: 'chara', kata: 'left', auto: 'zoom', works: 'right', stats: 'chara', tools: 'road', talent: 'chara', stories: 'zoom', pricing: 'left', company: 'chara', contact: 'right' };
+    const modeOf = (i) => (STAGES[i] && MODE[STAGES[i].id]) || 'road';
+    const seedPos = (i, out) => { const m = modeOf(i);
+      if (m === 'chara') { const c = charas[STAGES[i].who]; if (c && c.root.visible) { out.copy(c.root.position); out.y += CH * c.root.scale.y + 1.3; return out; } }
+      if (m === 'left' || m === 'right') { onPath(i * GAP + 6, m === 'left' ? -5.2 : 5.2, out); out.y = 3.6; return out; }
+      if (m === 'zoom') { onPath(i * GAP + 38, 0, out); out.y = 11; return out; }
+      onPath(i * GAP + 8, 0, out); out.y = 6.4; return out; };
     const ez = (x) => x * x * (3 - 2 * x), bk = (x) => { const c = 1.70158, y = x - 1; return 1 + (c + 1) * y * y * y + c * y * y; };
-    function init(list) { if (seeds.length) return; for (const it of list) { const g = new THREE.Group(); g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.5, 1.5, 1.5)), new THREE.LineBasicMaterial({ color: it.edge, fog: false })), new THREE.Mesh(new THREE.OctahedronGeometry(0.5), new THREE.MeshBasicMaterial({ color: it.edge, fog: false }))); seedPos(it.i, g.position); scene.add(g); seeds.push({ i: it.i, g }); } }
+    function init(list) { if (seeds.length) return; for (const it of list) { const g = new THREE.Group(); g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.5, 1.5, 1.5)), new THREE.LineBasicMaterial({ color: it.edge, fog: false })), new THREE.Mesh(new THREE.OctahedronGeometry(0.5), new THREE.MeshBasicMaterial({ color: it.edge, fog: false }))); seedPos(it.i, g.position); scene.add(g); const m = modeOf(it.i); { const halo = new THREE.Mesh(new THREE.SphereGeometry(1.5, 12, 8), new THREE.MeshBasicMaterial({ color: it.edge, transparent: true, opacity: 0.22, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); g.add(halo); }
+        g.scale.setScalar(m === 'zoom' ? 3.2 : m === 'chara' ? 0.95 : 1.5);
+        if (m === 'left' || m === 'right') { const st = new THREE.Group(); const mt = new THREE.MeshLambertMaterial({ color: 0x2a3566 }); const b1 = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.4, 0.5, 8), mt); b1.position.y = 0.25; const b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, 1.7, 8), mt); b2.position.y = 1.35; const rg = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.09, 6, 20), new THREE.MeshBasicMaterial({ color: it.edge, fog: false })); rg.rotation.x = Math.PI / 2; rg.position.y = 2.3; st.add(b1, b2, rg); st.position.set(g.position.x, 0, g.position.z); scene.add(st); }
+        seeds.push({ i: it.i, g, m }); } }
     function set(i, r, f, e) { stage = i; if (i >= 0 && r) { rect = r; fill = f; edge = e; } want = i >= 0 && !!r; }
     function tick(dt, now) {
       const s = now / 1000;
-      for (const sd of seeds) { sd.g.rotation.y = s * 0.9 + sd.i; sd.g.rotation.x = s * 0.6; sd.g.position.y = 6.4 + Math.sin(s * 1.3 + sd.i) * 0.35; sd.g.visible = !(sd.i === curI && k > 0.02); }
+      for (const sd of seeds) { sd.g.rotation.y = s * 0.9 + sd.i; sd.g.rotation.x = s * 0.6; seedPos(sd.i, sd.g.position); sd.g.position.y += Math.sin(s * 1.3 + sd.i) * 0.3; sd.g.visible = !(sd.i === curI && k > 0.02); }
       if (curI !== stage && k <= 0.02) { curI = stage; if (curI >= 0) { mEdge.color.set(edge); mEdge.emissive.set(edge).multiplyScalar(0.4); mBack.color.set(fill); mCore.color.set(edge); } }
       const on = want && curI === stage;
       k = reduce ? (on ? 1 : 0) : clamp(k + dt * (on ? 1 / 1.1 : -1 / 0.42));
       if (cb) cb(curI, k);
+      cardZoom = 0;
       if (curI < 0 || k <= 0 || !rect) { rig.visible = false; if (shown) { shown = false; r2.clear(); } return; }
       rig.visible = true; shown = true; camera.updateMatrixWorld();
       const hh = D * Math.tan(camera.fov * Math.PI / 360), hw = hh * camera.aspect, W = innerWidth, H = innerHeight;
       const w = rect.w / W * 2 * hw, h = rect.h / H * 2 * hh;
       pT.set(((rect.x + rect.w / 2) / W * 2 - 1) * hw, (1 - (rect.y + rect.h / 2) / H * 2) * hh, -D); camera.localToWorld(pT);
-      seedPos(curI, pS); pS.y += Math.sin(s * 1.3 + curI) * 0.35;
+      seedPos(curI, pS); pS.y += Math.sin(s * 1.3 + curI) * 0.3;
       const g = curI % 6, kf = ez(clamp(k / 0.6)), ks = clamp((k - 0.3) / 0.7), e = ez(ks);
       rig.position.lerpVectors(pS, pT, kf);
+      { const m = modeOf(curI), arc = Math.sin(Math.PI * kf);
+        if (m === 'chara') { v3.set(0, arc * 2.6, 0).applyQuaternion(camera.quaternion); rig.position.add(v3); }                         // キャラが頭の上から放り投げる
+        else if (m === 'left' || m === 'right') { v3.set((m === 'left' ? 1 : -1) * arc * 2.2, arc * 0.8, 0).applyQuaternion(camera.quaternion); rig.position.add(v3); }   // 台から弧をえがいて飛んでくる
+        else if (m === 'zoom') cardZoom = Math.sin(Math.PI * clamp(k / 0.8)) * 26; }                                                     // 遠くの素へカメラがぐっと寄る
       eu.set(s * 0.6 * (1 - kf), (s * 0.9 + curI) * (1 - kf), 0); qS.setFromEuler(eu); rig.quaternion.copy(qS).slerp(camera.quaternion, kf);
       let sw = e, sh = e, rx = 0, ry = 0, rz = 0, off = 0, lift = 0;
       if (g === 0) { sw = ez(clamp(ks / 0.55)); sh = ez(clamp((ks - 0.45) / 0.55)); }                    // 横に開いてから、縦に開く

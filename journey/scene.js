@@ -883,10 +883,10 @@ const firG = [];
   const tP1 = new THREE.Vector3(), tP2 = new THREE.Vector3(); const gP = new THREE.Vector3();
   // 案内役: 歩く区間は道の少し先を走り、列車の区間は最後尾の屋根の上から手を振る
   function placeGuide(s, i, k, now) {
-    const c = guideC; if (!c) return; if (k < 0.14 || k > 0.9 || i >= STAGES.length - 2) { c.root.visible = false; return; }
-    const q = (k - 0.14) / 0.76, ez = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, sc = ez(q / 0.1) * ez((1 - q) / 0.1); c.root.visible = sc > 0.01; c.root.scale.setScalar(Math.max(0.001, sc));
+    const c = guideC; if (!c) return; if (i >= STAGES.length - 2) { c.root.visible = false; return; }
+    c.root.visible = true; c.root.scale.setScalar(1);   // カードが開く間も消さず、ずっと出したままにする
     if (TRAIN_AFTER.has(STAGES[i].id) && train.group.visible) { const tc = train.cars[2]; c.root.position.copy(tc.position); c.root.position.y += 4.3 * tc.scale.y; c.root.rotation.y = tc.rotation.y + Math.PI; if (!reduce) act(c, 'wave', now, 0); return; }
-    const h = onPath(s + 12.5, 1.9, gP); c.root.position.set(gP.x, 0, gP.z); c.root.rotation.y = -h + Math.PI; if (!reduce) act(c, 'walk', now, 0);
+    const h = onPath(s + 12.5, 1.9, gP); c.root.position.set(gP.x, 0, gP.z); c.root.rotation.y = -h + Math.PI; if (!reduce) act(c, k > 0.12 && k < 0.92 ? 'walk' : 'wave', now, 0);
   }
   function placeTrain(s, i, k, now) {
     if (!TRAIN_AFTER.has(STAGES[i].id) || k < 0.16 || k > 0.92) { train.group.visible = false; return; }

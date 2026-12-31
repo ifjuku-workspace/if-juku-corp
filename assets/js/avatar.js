@@ -10,7 +10,6 @@ const soundBtn = $('soundBtn');
 const SIGNUP = 'https://service.if-juku.net/Ashura/signup';
 const LINE_DEV = 'https://lin.ee/I4dbdzC';
 const LINE_ASHURA = 'https://lin.ee/vuQ0087';
-const MAIL = 'info@if-juku.net';
 const IMG = (p) => `assets/img/${p}`;
 
 let voiceOn = false;
@@ -205,10 +204,9 @@ async function submitLead() {
     await aiSays('送信しました！ 担当の高崎か山﨑から、2営業日以内にご連絡しますね。ほかに気になることはありますか？', { expr: 'smile', motion: 'nod' });
     setChips(MENU);
   } catch {
-    await aiSays('ごめんなさい、ここからは直接送れませんでした。下のボタンから、同じ内容をメールかLINEで送れます。');
+    await aiSays('ごめんなさい、ここからは直接送れませんでした。下のボタンから、LINEからご相談ください。');
     addActions([
-      { label: 'メールで送る', icon: 'fa-solid fa-envelope', style: 'primary', href: `mailto:${MAIL}?subject=${encodeURIComponent(`【ご相談】${lead.type}（${lead.name}）`)}&body=${encodeURIComponent(text)}` },
-      { label: 'LINEで相談する', icon: 'fa-brands fa-line', style: 'line', href: LINE_DEV },
+      { label: 'LINEで相談する', icon: 'fa-brands fa-line', style: 'primary', href: LINE_DEV },
     ]);
   }
 }

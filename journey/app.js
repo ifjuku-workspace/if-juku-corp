@@ -212,13 +212,6 @@ const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>'
   const show = () => { i = (i + 10) % 10; const n = String(i + 1).padStart(2, '0'); img.src = `journey/img/slide_${n}.webp`; img.alt = `会社案内 ${i + 1}枚目`; no.textContent = `${i + 1} / 10`; };
   $('#deckPrev').onclick = () => { i--; show(); }; $('#deckNext').onclick = () => { i++; show(); }; }
 
-/* ---------- お問い合わせ（今のページと同じく、メールソフトを開く）---------- */
-$('#contactForm').addEventListener('submit', (e) => {
-  e.preventDefault(); const f = e.target, name = f.elements.name, bodyEl = f.elements.body, note = $('#formNote');
-  if (!name.value.trim() || !bodyEl.value.trim()) { note.textContent = 'お名前とご相談内容をご記入ください。'; (name.value.trim() ? bodyEl : name).focus(); return; }
-  const type = f.elements.type.value, subject = `【ご相談】${type}（${name.value.trim()}）`, text = `お名前・会社名: ${name.value.trim()}\nご相談の種類: ${type}\n\n${bodyEl.value.trim()}`;
-  location.href = `mailto:info@if-juku.net?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
-});
 
 /* ---------- めくる場面のしるし・図のます目 ---------- */
 $$('[data-flip]').forEach((f) => { const pgs = $$('.pg', f), d = $('[data-dots]', f.closest('.stop')); pgs.forEach((p, i) => { p.style.zIndex = pgs.length - i; p.classList.toggle('on', i === 0); }); f.dataset.k = 0; $$('[data-node]', f.closest('.stop')).forEach((d, i) => { d.classList.toggle('on', i === 0); d.classList.toggle('cur', i === 0); }); if (d) d.innerHTML = pgs.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join(''); });

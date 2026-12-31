@@ -14,6 +14,7 @@ function wrapTexture(kind) {
     const base = g.createLinearGradient(0, 0, 0, H); base.addColorStop(0, '#7d0c16'); base.addColorStop(0.45, '#c2141f'); base.addColorStop(1, '#8e0e18'); g.fillStyle = base; g.fillRect(0, 0, Wc, H);
     // 細い横じま（窓の下のよろい戸のような筋）
     g.strokeStyle = 'rgba(40,0,6,.5)'; g.lineWidth = 3; for (let y = 262; y < 330; y += 11) { g.beginPath(); g.moveTo(0, y); g.lineTo(Wc, y); g.stroke(); }
+    if (kind !== 'nose') {
     // 黒い窓帯と窓
     g.fillStyle = '#12090b'; g.fillRect(0, 40, Wc, 212);
     const win = g.createLinearGradient(0, 60, 0, 236); win.addColorStop(0, '#2b4a66'); win.addColorStop(0.5, '#0c1a28'); win.addColorStop(1, '#1d3a50');
@@ -21,20 +22,32 @@ function wrapTexture(kind) {
     for (let i = 0; i < n; i++) { g.fillStyle = win; g.fillRect(x0 + i * pw + 8, 60, pw - 16, 176); g.fillStyle = 'rgba(255,255,255,.1)'; g.beginPath(); g.moveTo(x0 + i * pw + 8, 60); g.lineTo(x0 + i * pw + pw * 0.5, 60); g.lineTo(x0 + i * pw + 8, 180); g.fill(); }
     // とびら（細い金のふち）
     g.strokeStyle = '#d9b25a'; g.lineWidth = 4; for (const dx of kind === 'mid' ? [60, Wc - 130] : [Wc - 130]) { g.fillStyle = '#a3111b'; g.fillRect(dx, 44, 70, 420); g.strokeRect(dx, 44, 70, 420); g.fillStyle = win; g.fillRect(dx + 14, 70, 42, 150); }
+    }
     // 金の線
     g.fillStyle = '#e2bb62'; g.fillRect(0, 344, Wc, 7); g.fillStyle = 'rgba(226,187,98,.55)'; g.fillRect(0, 358, Wc, 3);
-    // if塾ラッピング: オレンジと黄の流れる帯・ドットの粒・コード柄・ロゴ
-    const sx = kind === 'mid' ? 240 : 420;
-    g.save(); g.beginPath(); g.rect(0, 366, Wc, H - 366); g.clip();
-    for (const [dx, col, w] of [[0, '#ff8a1e', 46], [70, '#ffd24a', 24], [112, '#ffffff', 8]]) { g.fillStyle = col; g.beginPath(); g.moveTo(sx + dx, H); g.lineTo(sx + dx + 150, 366); g.lineTo(sx + dx + 150 + w, 366); g.lineTo(sx + dx + w, H); g.fill(); }
+    // 炎のラッピング: 車体の下から炎が激しく舞い上がり、飛び散る火の粉は上へ行くほどデジタルな模様（四角い粒・0と1・回路の線）になる
+    let seed = kind === 'mid' ? 7 : 3; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const glow = g.createLinearGradient(0, H, 0, 250); glow.addColorStop(0, 'rgba(255,110,0,.5)'); glow.addColorStop(0.5, 'rgba(255,70,0,.28)'); glow.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = glow; g.fillRect(0, 250, Wc, H - 250);
+    for (const [n, hMin, hMax, wMin, wMax, c0, c1] of [[60, 220, 470, 70, 160, 'rgba(255,60,0,.85)', 'rgba(200,20,0,0)'], [52, 160, 360, 55, 130, 'rgba(255,140,10,.9)', 'rgba(255,80,0,0)'], [44, 100, 260, 40, 100, 'rgba(255,214,60,.95)', 'rgba(255,150,0,0)'], [26, 40, 120, 22, 54, 'rgba(255,250,200,.7)', 'rgba(255,220,80,0)']]) {
+      for (let k = 0; k < n; k++) { const x = rnd() * (Wc + 100) - 50, w = wMin + rnd() * (wMax - wMin), h = hMin + rnd() * (hMax - hMin) * (0.55 + 0.45 * Math.sin(x / 190 + n) ** 2), lean = (rnd() - 0.5) * w * 1.3, wig = (rnd() - 0.5) * w * 0.9;
+        const gr = g.createLinearGradient(0, H, 0, H - h); gr.addColorStop(0, c0); gr.addColorStop(0.55, c0.replace(/[\d.]+\)$/, '.6)')); gr.addColorStop(1, c1); g.fillStyle = gr;
+        g.beginPath(); g.moveTo(x, H + 4); g.bezierCurveTo(x - w * 0.1, H - h * 0.35, x + w * 0.5 + wig, H - h * 0.6, x + w * 0.5 + lean, H - h); g.bezierCurveTo(x + w * 0.5 - wig * 0.4, H - h * 0.55, x + w * 1.1, H - h * 0.3, x + w, H + 4); g.fill(); } }
     g.restore();
-    g.fillStyle = '#ffd24a'; for (let i = 0; i < 46; i++) { const px = sx - 40 - i * 17 - (i % 3) * 9, py = 380 + ((i * 37) % 110), s = 14 - Math.min(10, i * 0.24); if (px > 0) g.fillRect(px, py, s, s); }
-    g.font = "400 46px 'DotGothic16', monospace"; g.fillStyle = 'rgba(255,214,120,.8)'; g.textBaseline = 'middle';
-    g.fillText('if (もしも) { かたちに(); }', sx + 760, 425); g.font = "400 30px 'DotGothic16', monospace"; g.fillStyle = 'rgba(255,214,120,.5)'; g.fillText('// AI × 人の手', sx + 760, 478);
-    if (logo.complete && logo.naturalWidth) { const lh = 132, lw = lh * logo.naturalWidth / logo.naturalHeight, lx = sx + 250, ly = 372;
-      g.fillStyle = '#fff'; g.strokeStyle = '#e2bb62'; g.lineWidth = 6; g.beginPath(); g.roundRect(lx - 14, ly - 6, lw + 28, lh + 12, 18); g.fill(); g.stroke(); g.drawImage(logo, lx, ly, lw, lh); }
-    g.font = "400 78px 'Dela Gothic One', sans-serif"; g.fillStyle = '#fff'; g.strokeStyle = '#3a0408'; g.lineWidth = 10; g.lineJoin = 'round'; const tx = sx + 250 + 132 * 480 / 232 + 50;
-    g.strokeText('SPECIAL', tx, 412); g.fillText('SPECIAL', tx, 412); g.font = "400 34px 'Dela Gothic One', sans-serif"; g.fillStyle = '#ffd24a'; g.fillText('WRAPPING', tx + 4, 470);
+    // 火の粉: 下のほうは丸い火の粒、上へ行くほど四角い粒・0と1・回路の線に変わる
+    g.textBaseline = 'middle'; g.textAlign = 'center';
+    for (let k = 0; k < 420; k++) { const x = rnd() * Wc, t = Math.pow(rnd(), 1.5), y = 300 - t * 285, sz = 4 + rnd() * 13 * (1 - t * 0.55), hot = rnd(), col = hot > 0.7 ? '#fff6c8' : hot > 0.35 ? '#ffd24a' : '#ff8a1e';
+      g.globalAlpha = 0.95 - t * 0.5; g.fillStyle = col; g.strokeStyle = col;
+      if (t < 0.18) { g.beginPath(); g.arc(x, y, sz * 0.45, 0, 7); g.fill(); }
+      else { const m = rnd(); if (m < 0.5) g.fillRect(Math.round(x / 8) * 8, Math.round(y / 8) * 8, Math.round(sz), Math.round(sz));
+        else if (m < 0.68) { g.lineWidth = 2; g.strokeRect(Math.round(x / 8) * 8, Math.round(y / 8) * 8, sz + 4, sz + 4); }
+        else if (m < 0.86) { g.font = `400 ${Math.round(16 + sz)}px 'DotGothic16', monospace`; g.fillText(rnd() < 0.5 ? '0' : '1', x, y); }
+        else { g.lineWidth = 2; const len = 30 + rnd() * 70, up = 14 + rnd() * 30; g.beginPath(); g.moveTo(x, y); g.lineTo(x + len, y); g.lineTo(x + len + up, y - up); g.stroke(); g.fillRect(x + len + up - 4, y - up - 4, 8, 8); g.fillRect(x - 4, y - 4, 8, 8); } } }
+    g.globalAlpha = 1; g.textAlign = 'left';
+    // ロゴ（白い板に金のふち）: 先頭車は窓のない黒い帯のところ、中間車は車体の中央
+    if (kind === 'nose') { g.fillStyle = '#fff'; g.fillRect(0, 0, Wc, 212); }   // 先頭用: 窓帯より上は、形に塗った色（黒・ガラス）をそのまま見せる
+    else if (logo.complete && logo.naturalWidth) { const lh = kind === 'mid' ? 150 : 132, lw = lh * logo.naturalWidth / logo.naturalHeight, lx = kind === 'mid' ? (Wc - lw) / 2 : 36, ly = kind === 'mid' ? 345 : 80;
+      g.fillStyle = '#fff'; g.strokeStyle = '#e2bb62'; g.lineWidth = 7; g.beginPath(); g.roundRect(lx - 14, ly - 8, lw + 28, lh + 16, 18); g.fill(); g.stroke(); g.drawImage(logo, lx, ly, lw, lh); }
     tex.needsUpdate = true;
   };
   draw(); logo.onload = draw; if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => Promise.all([document.fonts.load("78px 'Dela Gothic One'"), document.fonts.load("46px 'DotGothic16'")]).then(draw, draw));
@@ -43,7 +56,7 @@ function wrapTexture(kind) {
 
 // ---- 先頭の形: 高さごとに「どこまで前に出るか」を決め、上から見た輪郭を回して面を張る ----
 function noseGeometry() {
-  const NJ = 44, NI = 80, pos = [], col = [], idx = [];
+  const NJ = 64, NI = 120, pos = [], col = [], idx = [], uv = [], wht = [1, 1, 1];
   const red = [0.72, 0.05, 0.08], blk = [0.05, 0.035, 0.04], gls = [0.06, 0.13, 0.2], roof = [0.16, 0.15, 0.17], gold = [0.85, 0.68, 0.3];
   const hw = (y) => y < YS ? W - Math.max(0, 1.1 - y) * 0.12 : W * Math.sqrt(Math.max(0, 1 - Math.pow((y - YS) / (YT - YS), 1.7)) * 0.86 + 0.0001);
   const zf = (y) => y < YB ? NL - (YB - y) * 0.22 - Math.pow(Math.max(0, 1.25 - y) / 0.65, 2) * 0.5 : NL - (y - YB) / (YT - YB) * 2.9;
@@ -61,11 +74,13 @@ function noseGeometry() {
       else if (y > YB - 0.02 && d < 4.6 + (y - YB) * 0.4) c = y > YS + 0.25 ? roof : blk;
       else if (y > YS + 0.22) c = roof;
       else if (Math.abs(y - 1.92) < 0.045 && !front) c = gold;
+      if (c === red && y < YB) c = wht; if (c === gold) c = wht;   // 窓帯より下は、炎のラッピング絵を貼る
+      uv.push(i / NI, (y - Y0) / (YS - Y0));
       col.push(c[0], c[1], c[2]);
     }
   }
   const row = NI + 1; for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) { const a = j * row + i, b = a + 1, c = a + row, d = c + 1; idx.push(a, b, c, b, d, c); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 
 // ---- 胴体の断面（押し出し用）----
@@ -84,7 +99,7 @@ export function makeTrain() {
   const mSteel = new THREE.MeshStandardMaterial({ color: 0x8d9299, metalness: 0.8, roughness: 0.35 });
   const mGold = new THREE.MeshStandardMaterial({ color: 0xe2bb62, metalness: 0.8, roughness: 0.3 });
   const mLed = new THREE.MeshBasicMaterial({ color: 0xffffff }), mTail = new THREE.MeshBasicMaterial({ color: 0xff3020 });
-  const texs = { head: wrapTexture('head'), mid: wrapTexture('mid') };
+  const texs = { head: wrapTexture('head'), mid: wrapTexture('mid') }; mNose.map = wrapTexture('nose');
   const shape = sectionShape(), noseG = noseGeometry();
   const wheelG = new THREE.CylinderGeometry(0.43, 0.43, 0.16, 16).rotateZ(Math.PI / 2), box = new THREE.BoxGeometry(1, 1, 1);
   const B = (m, sx, sy, sz, x, y, z, par) => { const o = new THREE.Mesh(box, m); o.scale.set(sx, sy, sz); o.position.set(x, y, z); par.add(o); return o; };

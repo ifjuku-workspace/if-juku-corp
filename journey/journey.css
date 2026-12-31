@@ -1087,3 +1087,24 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 /* ---- トップの見出し: 力強い角ばった極太の書体 ---- */
 #hero h1 { font-family:'Dela Gothic One','Zen Maru Gothic',sans-serif; font-weight:400; letter-spacing:.02em; line-height:1.32; font-size:clamp(29px,9.6vw,58px); text-shadow:0 4px 0 #0a0f2e, 0 0 18px rgba(5,8,30,.8); }
 #hero .pg:first-child .eyebrow { font-family:'Dela Gothic One','Zen Maru Gothic',sans-serif; font-weight:400; letter-spacing:.04em; text-shadow:0 2px 0 #0a0f2e, 0 0 10px #05081e; }
+
+/* ---- 結び: デジタル調のエンドカード（走査線・グリッチの題字・章の一覧・LINE） ---- */
+.outro { color:#e8f4ff; background:
+  repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 1px, transparent 1px 4px),
+  linear-gradient(rgba(90,200,255,.09) 1px, transparent 1px) 0 0 / 100% 34px,
+  linear-gradient(90deg, rgba(90,200,255,.09) 1px, transparent 1px) 0 0 / 34px 100%,
+  radial-gradient(ellipse at 50% 30%, #1b2f7a 0%, #0a1140 55%, #04061c 100%); }
+.outro > div { width:min(100%,460px); }
+.outro__cast { width:min(74vw,24svh,300px); filter:drop-shadow(0 0 14px rgba(110,220,255,.55)); }
+.outro b.glt { position:relative; margin-top:6px; font-family:'Dela Gothic One','Zen Maru Gothic',sans-serif; font-weight:400; font-size:clamp(26px,8.4vw,44px); line-height:1.3; letter-spacing:.03em; color:#fff; text-shadow:3px 0 0 #ff3f8f, -3px 0 0 #2fe6ff; animation:glt 3.2s steps(1) infinite; }
+@keyframes glt { 0%,100% { text-shadow:3px 0 0 #ff3f8f, -3px 0 0 #2fe6ff; transform:none; } 6% { text-shadow:-5px 0 0 #ff3f8f, 5px 0 0 #2fe6ff; transform:translateX(3px) skewX(-6deg); } 9% { text-shadow:3px 0 0 #ff3f8f, -3px 0 0 #2fe6ff; transform:none; } 52% { text-shadow:6px 0 0 #2fe6ff, -6px 0 0 #ff3f8f; transform:translateX(-2px); } 55% { text-shadow:3px 0 0 #ff3f8f, -3px 0 0 #2fe6ff; transform:none; } }
+.endtag { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:4px; font:400 17px/1.6 'DotGothic16',ui-monospace,monospace; letter-spacing:.5em; padding-left:.5em; color:#7dffb0; }
+.endtag i { flex:1; max-width:90px; height:2px; background:linear-gradient(90deg,transparent,#7dffb0); } .endtag i:last-child { background:linear-gradient(90deg,#7dffb0,transparent); }
+.chap { display:grid; grid-template-columns:repeat(3,1fr); gap:8px 7px; margin-top:8px; }
+.chap a { display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:2px 4px; border-radius:10px; background:#17306f; border:2px solid #5ad0ff; box-shadow:0 4px 0 #071238; color:#fff; font-size:15px; font-weight:700; letter-spacing:.02em; white-space:nowrap; text-decoration:none; }
+.chap a i { font-size:15px; color:#ffd84a; } .chap a:active { transform:translateY(3px); box-shadow:0 1px 0 #071238; }
+.outro .linebtn { margin-top:14px; display:flex; justify-content:center; }
+@media (max-height:700px) { .outro__cast { width:min(60vw,17svh); } .chap { gap:6px; } .outro .linebtn { margin-top:9px; } .endtag { margin-top:0; } }
+@media (prefers-reduced-motion: reduce) { .outro b.glt { animation:none; } }
+
+.outro__cast { width:min(88vw,30svh,340px); } @media (max-height:700px) { .outro__cast { width:min(80vw,26svh); } }

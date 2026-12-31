@@ -88,7 +88,7 @@ function onScroll() {
   const ftop = foot.getBoundingClientRect().top, etop = endEl.getBoundingClientRect().top;
   const f = clamp((vh - ftop) / (vh * 0.85)), g0 = clamp((vh * 0.62 - etop) / (vh * 0.5)), h0 = clamp((vh * 0.45 - etop) / (vh * 0.8));
   foot.style.setProperty('--f', f.toFixed(3)); foot.style.setProperty('--g', (g0 * g0 * (3 - 2 * g0)).toFixed(3)); foot.style.setProperty('--h', (h0 * h0 * (3 - 2 * h0)).toFixed(3));
-  const k0 = clamp((-etop - vh * 1.3) / (vh * 0.75)); foot.style.setProperty('--k', (k0 * k0 * (3 - 2 * k0)).toFixed(3)); outro.toggleAttribute('inert', k0 < 0.85);
+  const k0 = clamp((-etop - vh * 1.3) / (vh * 0.5)); foot.style.setProperty('--k', (k0 * k0 * (3 - 2 * k0)).toFixed(3)); outro.toggleAttribute('inert', k0 < 0.7);
   linePage.toggleAttribute('inert', h0 < 0.85 || k0 > 0.3);
   body.toggleAttribute('data-foot', f > 0.04); body.toggleAttribute('data-nofab', !!on && $('#' + CSS.escape(on)).hasAttribute('data-nofab'));
   if (on !== activeId) { activeId = on; if (on) $$('[data-count]', document.getElementById(on)).forEach(countUp); $$('video[data-play]').forEach((v) => { const mine = v.closest('.stop').id === on; if (mine && !reducedMotion) v.play().catch(() => {}); else v.pause(); }); }

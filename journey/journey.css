@@ -945,3 +945,12 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 /* スマホでは下の2項目を縦に並べ、右下の案内キャラに重ならないようにする */
 @media (max-width:560px) { .pts.two { grid-template-columns:1fr; gap:0; margin-top:6px; padding-right:64px; } .pts.two li { display:flex; align-items:center; justify-content:center; gap:8px; line-height:1.7; } .pts.two i { height:auto; font-size:16px; } }
 @media (max-height:740px) and (min-height:701px) { .about .duo2 img { height:21svh; } .about3 img { width:min(18vw,70px); } }
+
+/* 相談の流れ 2コマ目: AIで作った実物の資料を並べて見せる（押せない・平ら） */
+.real3 { display:grid; grid-template-columns:auto repeat(3,1fr); align-items:center; gap:6px; margin-top:6px; padding-top:6px; border-top:2px dashed rgba(255,215,106,.5); }
+.real3 p { margin:0; padding-right:2px; font-size:15px !important; line-height:1.4 !important; letter-spacing:0; color:var(--gold) !important; text-align:left; white-space:nowrap; } .real3 p i { display:block; font-size:16px; margin-bottom:1px; }
+.real3 img { display:block; width:100%; height:auto !important; aspect-ratio:16/9; object-fit:cover; border-radius:4px !important; border:1.5px solid #fff; animation:none !important; }
+.real3 img:nth-of-type(1) { transform:rotate(-2deg); } .real3 img:nth-of-type(3) { transform:rotate(2deg); }
+.step:has(.real3) .koma img { height:min(27svh,190px); }
+@media (max-height:700px) { .step:has(.real3) .koma img { height:22svh; } }
+.step:has(.real3) .koma img { object-position:50% 25%; }

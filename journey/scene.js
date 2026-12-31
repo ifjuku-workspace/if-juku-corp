@@ -8,6 +8,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toonify } from './toon.js';
 import { trimNape } from './nape.js';
+import { makeTrain } from './train.js';
 import buildKata from './scenes/kata.js';
 import buildWorks from './scenes/works.js';
 import buildDevzone from './scenes/devzone.js';
@@ -867,6 +868,25 @@ const firG = [];
     }
   }
 
+  // ---- 特急列車（if塾ラッピング）: 決まった区間では、線路の上を列車が先導して走る ----
+  const TRAIN_AFTER = new Set(['works', 'game', 'stories', 'company']);
+  const train = makeTrain(); train.group.visible = false; scene.add(train.group);
+  { const idxs = STAGES.map((st, i) => TRAIN_AFTER.has(st.id) ? i : -1).filter((i) => i >= 0), per = 66, n = idxs.length * per;
+    const mR = new THREE.MeshStandardMaterial({ color: 0x9aa0a8, metalness: 0.8, roughness: 0.35 }), mS = new THREE.MeshLambertMaterial({ color: 0x4a3b30 });
+    const rails = new THREE.InstancedMesh(new THREE.BoxGeometry(0.11, 0.14, 1.06), mR, n * 2), ties = new THREE.InstancedMesh(new THREE.BoxGeometry(2.3, 0.1, 0.36), mS, n);
+    const o = new THREE.Object3D(), pt = new THREE.Vector3(); let a = 0, b = 0;
+    for (const i of idxs) for (let j = 0; j < per; j++) { const sj = i * GAP + 4 + j, h = onPath(sj, 0, pt); o.rotation.set(0, -h, 0); o.position.set(pt.x, 0.07, pt.z); o.updateMatrix(); ties.setMatrixAt(b++, o.matrix);
+      for (const sd of [-0.75, 0.75]) { onPath(sj, sd, pt); o.position.set(pt.x, 0.17, pt.z); o.updateMatrix(); rails.setMatrixAt(a++, o.matrix); } }
+    rails.frustumCulled = ties.frustumCulled = false; scene.add(rails, ties); }
+  const tP1 = new THREE.Vector3(), tP2 = new THREE.Vector3();
+  function placeTrain(s, i, k, now) {
+    if (!TRAIN_AFTER.has(STAGES[i].id) || k < 0.16 || k > 0.92) { train.group.visible = false; return; }
+    const q = (k - 0.16) / 0.76, ez = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, sc = ez(q / 0.1) * ez((1 - q) / 0.08), d = 20 + 30 * q * q * q, pitch = train.L + train.gap;
+    train.group.visible = sc > 0.01;
+    train.cars.forEach((c, j) => { const cs = s + d + (2 - j) * pitch * sc; onPath(cs + train.L / 2 - 2.4, 0, tP1); onPath(cs - train.L / 2 + 2.4, 0, tP2);
+      c.position.set((tP1.x + tP2.x) / 2, 0.24 + (reduce ? 0 : Math.sin(now / 1000 * 19 + j) * 0.012), (tP1.z + tP2.z) / 2); c.rotation.y = Math.atan2(-(tP1.x - tP2.x), -(tP1.z - tP2.z)); c.scale.setScalar(Math.max(0.001, sc)); });
+  }
+
   // ---- 進行 ----
   let doorP = 0, doorT = 0, stepK = -1, fly = 0, flyT0 = 0; let cardZoom = 0;
   let api = { hold: false }, drawn = false; let target = 0, cur = 0, raf = 0, running = true, last = performance.now();
@@ -899,7 +919,7 @@ const firG = [];
     grid.material.opacity = clamp(1 - w / 2.4) * 0.8; grid.visible = grid.material.opacity > 0.01;
     roadMat.color.setRGB(0.55 + lum * 0.42, 0.52 + lum * 0.4, 0.5 + lum * 0.3);
     for (const g of groups) g.visible = Math.abs(g.userData.s - s - 20) < 215;
-    placeCharas(s, now);
+    placeCharas(s, now); placeTrain(s, i, k, now);
     if (!reduce) for (const q of guests) if (q.c && q.g.visible) act(q.c, q.kind, now * q.sp, q.ph);
     // スギノオウ: 近づくと、タケノコのように地面からニョキニョキ伸びてきて威嚇する
     for (const q of guests) if (q.boss && q.c && q.g.visible) { q.holder.getWorldPosition(bossP); const d = Math.hypot(bossP.x - x, bossP.z - z), p = reduce ? 1 : clamp((66 - d) / 28), n = 5, st = Math.min(n - 1, Math.floor(p * n)), f = p * n - st, e = p >= 1 ? 1 : (st + (f < 0.45 ? 1 - Math.pow(1 - f / 0.45, 3) * 1 : 1) + (f < 0.45 ? Math.sin(f / 0.45 * Math.PI) * 0.12 : 0)) / n;

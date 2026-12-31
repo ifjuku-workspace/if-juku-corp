@@ -232,8 +232,8 @@ $$('.pin img').forEach((im) => { if (!im.complete) im.addEventListener('load', (
   const lcv = document.createElement('canvas'); lcv.className = 'graf'; $('.loading__in').prepend(lcv); let mural = null, mp = 0;
   const artImg = new Image(); artImg.src = MURAL_ART;
   // 描いているのは、たくみくん。手のスプレーが、いま描いている所へ来るように動かす。描き終えたら壁を乗り越えていく
-  const tk = document.createElement('img'); tk.className = 'grafT'; tk.alt = ''; tk.src = 'journey/img/taku_spray.webp'; $('.loading__in').append(tk); let tkx = null, tky = 0;
-  const tkMove = () => { const d = lcv.width / innerWidth, t = mural.tip, sz = tk.offsetWidth || 120, gx = t.x / d - sz * 0.12, gy = t.y / d - sz * 0.02; if (tkx == null) { tkx = gx; tky = gy; tk.classList.add('on'); } else { tkx += (gx - tkx) * 0.38; tky += (gy - tky) * 0.38; } tk.style.transform = `translate(${tkx.toFixed(1)}px,${tky.toFixed(1)}px) rotate(${(Math.sin(performance.now() / 90) * 1.5).toFixed(2)}deg)`; };
+  const tk = document.createElement('img'); tk.className = 'grafT'; tk.alt = ''; tk.src = 'journey/img/taku_spray.webp?v=2'; $('.loading__in').append(tk); let tkx = null, tky = 0;
+  const tkMove = () => { const d = lcv.width / innerWidth, t = mural.tip, sz = tk.offsetWidth || 120, gx = t.x / d - sz * 0.15, gy = t.y / d - sz * 0.16; if (tkx == null) { tkx = gx; tky = gy; tk.classList.add('on'); } else { tkx += (gx - tkx) * 0.38; tky += (gy - tky) * 0.38; } tk.style.transform = `translate(${tkx.toFixed(1)}px,${tky.toFixed(1)}px) rotate(${(Math.sin(performance.now() / 90) * 1.5).toFixed(2)}deg)`; };
   const tkLeap = () => { tk.style.setProperty('--x', tkx + 'px'); tk.style.setProperty('--y', tky + 'px'); tk.classList.add('leap'); };
   const buildMural = () => { if (mural) return; const d = Math.min(2, devicePixelRatio || 1); mural = createMural({ canvas: lcv, W: Math.round(innerWidth * d), H: Math.round(innerHeight * d), tokens: muralTokens(), art: artImg.complete && artImg.naturalWidth ? artImg : null, bottom: 0.9 }); };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, fast = qs.has('fast') || qs.has('bg') || qs.has('t');

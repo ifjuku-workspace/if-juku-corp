@@ -905,6 +905,65 @@ const firG = [];
     for (const q of guests) if (q.boss && q.c && q.g.visible) { q.holder.getWorldPosition(bossP); const d = Math.hypot(bossP.x - x, bossP.z - z), p = reduce ? 1 : clamp((66 - d) / 28), n = 5, st = Math.min(n - 1, Math.floor(p * n)), f = p * n - st, e = p >= 1 ? 1 : (st + (f < 0.45 ? 1 - Math.pow(1 - f / 0.45, 3) * 1 : 1) + (f < 0.45 ? Math.sin(f / 0.45 * Math.PI) * 0.12 : 0)) / n;
       q.grow = e; const H = q.sc * 1.1; q.holder.position.y = -(1 - Math.min(1, e)) * H * 1.02; const sh = p >= 1 && !reduce ? Math.sin(now / 1000 * 2.2) : 0; q.holder.scale.set(1 + sh * 0.03, (0.72 + 0.28 * Math.min(1, e)) * (1 + sh * 0.04), 1 + sh * 0.03); q.holder.rotation.z = p > 0 && p < 1 && !reduce ? Math.sin(now / 1000 * 30) * 0.02 * (f < 0.45 ? 1 : 0) : 0; }
   }
+  // ---- カードの素と立体の枠: 道の上に光る箱が浮かんでいて、近づくと飛んできて開き、カードの枠になる ----
+  const card = (() => {
+    const D = 5, TB = 0.085, DP = 0.2;
+    const cv = document.createElement('canvas'); cv.id = 'fx'; cv.setAttribute('aria-hidden', 'true'); canvas.after(cv);
+    const r2 = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); r2.setClearColor(0x000000, 0);
+    const sc2 = new THREE.Scene(); sc2.add(new THREE.HemisphereLight(0xffffff, 0x8090c0, 1.5)); const d2 = new THREE.DirectionalLight(0xffffff, 1.6); sc2.add(d2); sc2.add(d2.target);
+    const size = () => { r2.setPixelRatio(Math.min(devicePixelRatio, 2)); r2.setSize(innerWidth, innerHeight, false); }; size(); addEventListener('resize', size);
+    let shown = false;
+    const rig = new THREE.Group(); rig.visible = false; sc2.add(rig);
+    const mEdge = new THREE.MeshLambertMaterial({ color: 0xffd24a, depthTest: false, transparent: true });
+    const mBack = new THREE.MeshBasicMaterial({ color: 0x17386e, transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false });
+    const mCore = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, fog: false });
+    const box = new THREE.BoxGeometry(1, 1, 1);
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mBack); back.renderOrder = 901; rig.add(back);
+    const beams = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(box, mEdge); m.renderOrder = 902; rig.add(m); return m; });
+    const bolts = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(box, mEdge); m.renderOrder = 903; rig.add(m); return m; });
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.5), mCore); core.renderOrder = 904; rig.add(core);
+    const seeds = []; let rect = null, stage = -1, want = false, k = 0, curI = -1, fill = '#17386e', edge = '#8fd0ff', cb = null;
+    const pS = new THREE.Vector3(), pT = new THREE.Vector3(), qS = new THREE.Quaternion(), qX = new THREE.Quaternion(), eu = new THREE.Euler(), v3 = new THREE.Vector3();
+    const seedPos = (i, out) => { onPath(i * GAP + 8, 0, out); out.y = 6.4; return out; };
+    const ez = (x) => x * x * (3 - 2 * x), bk = (x) => { const c = 1.70158, y = x - 1; return 1 + (c + 1) * y * y * y + c * y * y; };
+    function init(list) { if (seeds.length) return; for (const it of list) { const g = new THREE.Group(); g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.5, 1.5, 1.5)), new THREE.LineBasicMaterial({ color: it.edge, fog: false })), new THREE.Mesh(new THREE.OctahedronGeometry(0.5), new THREE.MeshBasicMaterial({ color: it.edge, fog: false }))); seedPos(it.i, g.position); scene.add(g); seeds.push({ i: it.i, g }); } }
+    function set(i, r, f, e) { stage = i; if (i >= 0 && r) { rect = r; fill = f; edge = e; } want = i >= 0 && !!r; }
+    function tick(dt, now) {
+      const s = now / 1000;
+      for (const sd of seeds) { sd.g.rotation.y = s * 0.9 + sd.i; sd.g.rotation.x = s * 0.6; sd.g.position.y = 6.4 + Math.sin(s * 1.3 + sd.i) * 0.35; sd.g.visible = !(sd.i === curI && k > 0.02); }
+      if (curI !== stage && k <= 0.02) { curI = stage; if (curI >= 0) { mEdge.color.set(edge); mEdge.emissive.set(edge).multiplyScalar(0.4); mBack.color.set(fill); mCore.color.set(edge); } }
+      const on = want && curI === stage;
+      k = reduce ? (on ? 1 : 0) : clamp(k + dt * (on ? 1 / 1.1 : -1 / 0.42));
+      if (cb) cb(curI, k);
+      if (curI < 0 || k <= 0 || !rect) { rig.visible = false; if (shown) { shown = false; r2.clear(); } return; }
+      rig.visible = true; shown = true; camera.updateMatrixWorld();
+      const hh = D * Math.tan(camera.fov * Math.PI / 360), hw = hh * camera.aspect, W = innerWidth, H = innerHeight;
+      const w = rect.w / W * 2 * hw, h = rect.h / H * 2 * hh;
+      pT.set(((rect.x + rect.w / 2) / W * 2 - 1) * hw, (1 - (rect.y + rect.h / 2) / H * 2) * hh, -D); camera.localToWorld(pT);
+      seedPos(curI, pS); pS.y += Math.sin(s * 1.3 + curI) * 0.35;
+      const g = curI % 6, kf = ez(clamp(k / 0.6)), ks = clamp((k - 0.3) / 0.7), e = ez(ks);
+      rig.position.lerpVectors(pS, pT, kf);
+      eu.set(s * 0.6 * (1 - kf), (s * 0.9 + curI) * (1 - kf), 0); qS.setFromEuler(eu); rig.quaternion.copy(qS).slerp(camera.quaternion, kf);
+      let sw = e, sh = e, rx = 0, ry = 0, rz = 0, off = 0, lift = 0;
+      if (g === 0) { sw = ez(clamp(ks / 0.55)); sh = ez(clamp((ks - 0.45) / 0.55)); }                    // 横に開いてから、縦に開く
+      else if (g === 1) rz = (1 - e) * Math.PI * 3;                                                         // 回りながら広がる
+      else if (g === 2) { ry = (1 - bk(ks)) * Math.PI * 0.95; sw = sh = ez(clamp(ks / 0.5)); }               // 扉のようにぐるっと向く
+      else if (g === 3) { lift = (1 - bk(ks)) * 5; sw = ez(clamp(ks / 0.4)); sh = ez(clamp((ks - 0.3) / 0.7)); }   // 上から落ちてきて、はずむ
+      else if (g === 4) { off = (1 - e) * 3.2; sw = sh = ez(clamp(ks / 0.35)); }                              // 4本のふちが外から飛んできて組み上がる
+      else rx = (1 - e) * Math.PI * 2;                                                                     // 縦に1回転して開く
+      eu.set(rx, ry, rz); qX.setFromEuler(eu); rig.quaternion.multiply(qX);
+      if (lift) { v3.set(0, lift, 0).applyQuaternion(camera.quaternion); rig.position.add(v3); }
+      const cw = 1.5 + (w - 1.5) * sw, ch = 1.5 + (h - 1.5) * sh, dp = DP + (1.5 - DP) * (1 - e), z = dp / 2 * e + 0 * (1 - e);
+      beams[0].position.set(0, ch / 2 + off, z); beams[0].scale.set(cw + TB, TB, dp); beams[1].position.set(0, -ch / 2 - off, z); beams[1].scale.set(cw + TB, TB, dp);
+      beams[2].position.set(-cw / 2 - off, 0, z); beams[2].scale.set(TB, ch + TB, dp); beams[3].position.set(cw / 2 + off, 0, z); beams[3].scale.set(TB, ch + TB, dp);
+      bolts.forEach((b, j) => { b.position.set((j % 2 ? 1 : -1) * (cw / 2 + off), (j < 2 ? 1 : -1) * (ch / 2 + off), z); b.scale.set(TB * 2.3, TB * 2.3, dp + 0.05); });
+      back.position.z = z - dp / 2; back.scale.set(cw, ch, 1); mBack.opacity = ez(clamp((k - 0.5) / 0.4)) * 0.96;
+      core.scale.setScalar(Math.max(0.001, 1 - ez(clamp(k / 0.5)))); core.rotation.y = s * 2;
+      v3.set(-0.5, 0.9, 1).applyQuaternion(camera.quaternion); d2.position.copy(rig.position).add(v3); d2.target.position.copy(rig.position); d2.target.updateMatrixWorld();
+      r2.render(sc2, camera);
+    }
+    return { init, set, tick, onK(f) { cb = f; } };
+  })();
   function frame(now) {
     if (!running) return;
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -913,6 +972,7 @@ const firG = [];
     doorP += (doorT - doorP) * (1 - Math.exp(-dt * 5)); if (flyT0) { const q = clamp((now - flyT0) / 2300); fly = Math.pow(1 - q, 3); if (q >= 1) { flyT0 = 0; fly = 0; } }
     if (doorCtl) doorCtl(doorP, now); if (stepCtl) stepCtl(stepK, now);
     place(cur, now);
+    card.tick(dt, now);
     if (!reduce) {
       const s = now / 1000;
       for (const l of live) {
@@ -945,7 +1005,7 @@ const firG = [];
   function resize() { renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
   resize(); place(0, last); raf = requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) { last = performance.now(); raf = requestAnimationFrame(frame); } else cancelAnimationFrame(raf); });
-  api = { hold: false, setTarget(t) { target = clamp(t); }, jump(t) { target = cur = clamp(t); }, resize, stageT: (i) => i / (STAGES.length - 1), setDoor(p) { doorT = clamp(p); if (reduce) doorP = doorT; }, setStep(k) { stepK = k; }, pick(cx, cy) { const r = renderer.domElement.getBoundingClientRect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); for (const h of ray.intersectObjects(scene.children, true)) { for (let o = h.object; o; o = o.parent) { if (o.visible === false) break; if (o.userData.href) return o.userData.href; } } return ''; }, flyPrep() { if (!reduce) fly = 1; }, introHide: false, introShown: {}, showHero(i) { if (!api.introShown[names[i]]) api.introShown[names[i]] = performance.now(); },
+  api = { hold: false, initCards: card.init, setCard: card.set, onCard: card.onK, setTarget(t) { target = clamp(t); }, jump(t) { target = cur = clamp(t); }, resize, stageT: (i) => i / (STAGES.length - 1), setDoor(p) { doorT = clamp(p); if (reduce) doorP = doorT; }, setStep(k) { stepK = k; }, pick(cx, cy) { const r = renderer.domElement.getBoundingClientRect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); for (const h of ray.intersectObjects(scene.children, true)) { for (let o = h.object; o; o = o.parent) { if (o.visible === false) break; if (o.userData.href) return o.userData.href; } } return ''; }, flyPrep() { if (!reduce) fly = 1; }, introHide: false, introShown: {}, showHero(i) { if (!api.introShown[names[i]]) api.introShown[names[i]] = performance.now(); },
     // 最初の舞台に立つキャラの、画面上の足もとの位置と背の高さ（CSS ピクセル）。まだ読みこめていなければ null
     screenOf(i) { const c = charas[names[i]]; if (!c || fly > 0.6) return null; const r = renderer.domElement.getBoundingClientRect(), a = new THREE.Vector3().copy(c.root.position).project(camera), b = new THREE.Vector3().copy(c.root.position); b.y += CH * HERO.sc; b.project(camera); if (a.z > 1 || a.z < -1) return null; return { x: r.left + (a.x + 1) / 2 * r.width, y: r.top + (1 - a.y) / 2 * r.height, h: Math.abs(b.y - a.y) / 2 * r.height }; }, flyIn() { if (fly > 0) flyT0 = performance.now(); } };
   if (/[?&]dbg\b/.test(location.search)) window.__journey = { THREE, scene, camera, renderer, groups, place, api };   // 確認用

@@ -1145,3 +1145,10 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 @media (prefers-reduced-motion: reduce) { .st:not(.in) { opacity:1 !important; pointer-events:auto; } .st.in, .st-type.in .ch { animation:none !important; } }
 
 .st.in { animation-delay:calc(var(--sd,0) * 1ms) !important; } .st-type.in .ch { animation-delay:calc(var(--sd,0) * 1ms + var(--c) * 34ms); } .chs { display:inline; }
+
+/* ---- 立体の枠: カードの面とふちは3Dが描く。中身は枠が開ききってから出る ---- */
+.panel.c3d, #hero .about.c3d { background:none !important; border-color:transparent !important; box-shadow:none !important; opacity:var(--ck,0); }
+@media (prefers-reduced-motion: reduce) { .panel.c3d, #hero .about.c3d { opacity:1; } }
+
+#fx { position:fixed; inset:0; width:100vw; height:100lvh; display:block; z-index:3; pointer-events:none; }
+.nogl #fx, .bgonly #fx { display:none; } .nogl .panel.c3d, .nogl #hero .about.c3d { opacity:1; }

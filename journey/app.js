@@ -51,6 +51,7 @@ function measure() {
       el._steps = $$('[data-flip]', el).map((f) => $$('.pg', f).map((pg) => pg.querySelector('[data-pop], [data-rev]') ? [] : mark(gather(pg))));
       const pn = $('.panel', el); el._solo = (!$$('[data-flip]', el).length && pn && !pn.querySelector('[data-pop], [data-rev]')) ? mark(gather(pn)) : []; el._solo.forEach((x, j) => x.style.setProperty('--sd', j * 75)); }
     stops.push({ el, pin, ys, ye, first, t, shade: +(el.dataset.shade ?? 1), title: el.dataset.title || '', rev: $$('[data-rev]', el), pops: $$('[data-pop]', el).map((x, i) => [x.dataset.pop ? +x.dataset.pop - 0.5 : i, x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]), types: $$('[data-type]', el), flips: $$('[data-flip]', el).map((f) => ({ el: f, pgs: $$('.pg', f), nodes: $$('[data-node]', el), dots: $$('[data-dots] i', el) })) });
+    { const pn = $('.panel', el); stops[stops.length - 1].cardEl = pn && !['hero', 'game', 'comic', 'finale'].includes(el.id) && !el.classList.contains('extra') ? pn : null; }
   });
   anchors.push({ y: max, t: 1 });
   const ef = $('.fit', endEl), eb = ef.firstElementChild;
@@ -68,16 +69,16 @@ function setTitle(title) {
   // 半角は幅が半分なので 0.6 文字ぶんに数える（英字の題名を小さくしすぎない）
   nextT.style.setProperty('--m', Math.max(2.4, ...lines.map((l) => [...l].reduce((a, c) => a + (c.charCodeAt(0) < 256 ? 0.62 : 1), 0))));
 }
-let activeId = ''; const FLIP = 0.8;
+let activeId = ''; const FLIP = 0.8; let cardsReady = false;
 function onScroll() {
   const y = scrollY, vh = innerHeight, F = vh * 0.12;
   header.style.setProperty('--progress', clamp(y / Math.max(1, root.scrollHeight - vh)));
   if (journey && !qs.has('t')) journey.setTarget(tAt(y));
-  let shade = 0, vis = 0, title = '', p = 0, out = 0, prevEnd = 0, found = false, on = '';
+  let shade = 0, vis = 0, title = '', p = 0, out = 0, prevEnd = 0, found = false, on = ''; let cardS = null, cardV = 0.3;
   for (const s of stops) {
     const a = s.first ? 1 : clamp((y - (s.ys - F)) / F), b = clamp((s.ye + F - y) / F), v = Math.min(a, b), e = v * v * (3 - 2 * v);
     s.pin.style.opacity = e.toFixed(3); s.pin.style.visibility = v > 0.001 ? 'visible' : 'hidden';
-    s.pin.style.setProperty('--in', e.toFixed(3)); s.pin.toggleAttribute('data-on', v > 0.6);
+    s.pin.style.setProperty('--in', e.toFixed(3)); s.pin.toggleAttribute('data-on', v > 0.6); if (s.cardEl && v > cardV && (s.el.id !== 'hero' || (s.cardEl.closest('.pg') || s.cardEl).classList.contains('on'))) { cardV = v; cardS = s; }
     if (v > 0.6) on = s.el.id;
     // 場面の中でスクロールすると、1つずつ出てくる。出きったら、せりふを1文字ずつ
     if (s.rev.length) { const q = clamp((y - s.ys) / Math.max(1, (s.ye - s.ys) * 0.82)), n = s.rev.length; s.rev.forEach((el, i) => el.classList.toggle('in', v > 0.2 && q >= i / n - 0.001)); }
@@ -106,6 +107,11 @@ function onScroll() {
   const k0 = clamp((-etop - vh * 1.3) / (vh * 0.5)); foot.style.setProperty('--k', (k0 * k0 * (3 - 2 * k0)).toFixed(3)); outro.toggleAttribute('inert', k0 < 0.7); outro.classList.toggle('play', k0 >= 0.7);
   linePage.toggleAttribute('inert', h0 < 0.85 || k0 > 0.3);
   body.toggleAttribute('data-foot', f > 0.04); body.toggleAttribute('data-nofab', !!on && $('#' + CSS.escape(on)).hasAttribute('data-nofab'));
+  // カードの素: いま見えているカードの位置と色を3Dへ伝える（3Dの箱が飛んできて、その位置で枠になる）
+  if (journey && journey.setCard) { const NS = Math.round(1 / journey.stageT(1));
+    if (!cardsReady) { cardsReady = true; const list = []; stops.forEach((x) => { if (!x.cardEl) return; const cs = getComputedStyle(x.cardEl); const c = x.cardEl; c._ci = Math.round(x.t * NS); c._cf = cs.getPropertyValue('--pc').trim() || '#17386e'; c._ce = cs.getPropertyValue('--pb').trim() || '#8fd0ff'; c.classList.add('c3d'); list.push({ i: c._ci, edge: c._ce }); });
+      journey.initCards(list); journey.onCard((i, k) => { const g = Math.min(1, Math.max(0, (k - 0.84) / 0.16)); for (const x of stops) if (x.cardEl) x.cardEl.style.setProperty('--ck', x.cardEl._ci === i ? g.toFixed(3) : 0); }); }
+    if (cardS) { const r = cardS.cardEl.getBoundingClientRect(); const c = cardS.cardEl; journey.setCard(c._ci, { x: r.left + 5, y: r.top + 5, w: r.width - 10, h: r.height - 10 }, c._cf, c._ce); } else journey.setCard(-1); }
   if (on !== activeId) { activeId = on; if (on) $$('[data-count]', document.getElementById(on)).forEach(countUp); $$('video[data-play]').forEach((v) => { const mine = v.closest('.stop').id === on; if (mine && !reducedMotion) v.play().catch(() => {}); else v.pause(); }); }
 }
 function countUp(el) {

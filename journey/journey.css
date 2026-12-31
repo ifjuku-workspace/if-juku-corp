@@ -1084,3 +1084,6 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
   content:''; position:absolute; top:-20%; bottom:-20%; left:-60%; width:38%; background:linear-gradient(100deg, transparent, rgba(255,255,255,.85), transparent); transform:skewX(-20deg); animation:sheen 2.8s ease-in-out infinite; pointer-events:none; }
 @keyframes sheen { 0%,55% { left:-60%; } 100% { left:140%; } }
 @media (prefers-reduced-motion: reduce) { .rankbig::after, .ranks li::after { animation:none; display:none; } }
+/* ---- トップの見出し: 力強い角ばった極太の書体 ---- */
+#hero h1 { font-family:'Dela Gothic One','Zen Maru Gothic',sans-serif; font-weight:400; letter-spacing:.02em; line-height:1.32; font-size:clamp(29px,9.6vw,58px); text-shadow:0 4px 0 #0a0f2e, 0 0 18px rgba(5,8,30,.8); }
+#hero .pg:first-child .eyebrow { font-family:'Dela Gothic One','Zen Maru Gothic',sans-serif; font-weight:400; letter-spacing:.04em; text-shadow:0 2px 0 #0a0f2e, 0 0 10px #05081e; }

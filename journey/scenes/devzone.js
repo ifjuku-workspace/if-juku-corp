@@ -1,3 +1,4 @@
+import { createMural, muralTokens, MURAL_ART } from '../spray.js';
 // はじまりの「コードの世界」: 門のまわりと、その先の道ばた（開発の色を強く出す）
 // scene.js から kit（部品一式）を受け取って、場面のグループ g に立体を置く。g の中の座標は「道の進む向きが -z、右が +x、地面が y=0」。
 // 置いてあるもの: 空中でコードが打たれていく画面 / 古民家が最新の施設に建て替わる見せ場（道が右へ曲がる外側・門の正面の奥。足場・クレーン・ドローンつき）/ サーバーの列と光るケーブル
@@ -36,7 +37,7 @@ export default function (g, kit) {
   const panels = [];
   // 画面 1 枚: canvas に描いて板に貼る。o = { w, h（板の大きさ）, px（canvas の横）, cols（1行の文字数）, title, src: [台本の名前], c: ふちの色 }
   const codePanel = (parent, x, y, z, ry, rx, o) => {
-    const W = o.px || (o.wall ? 768 : 512), H = Math.round(W * o.h / o.w), c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d');
+    const W = o.px || (o.wall ? 1024 : 512), H = Math.round(W * o.h / o.w), c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d');
     const gut = Math.round(W * 0.1), fs = Math.floor((W - gut - 14) / (o.cols || 34) / 0.602), lh = Math.round(fs * 1.38), bar = Math.round(W * 0.07);
     const lines = []; o.src.forEach((k, i) => { if (i) lines.push(''); lines.push(...SRC[k]); });
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; tex.anisotropy = 2;
@@ -58,39 +59,8 @@ export default function (g, kit) {
     if (/^(\[ok\]|>)/.test(ln) && P.c === 0) P.c = ln.length; else P.c += 2 + Math.floor(rnd() * 3);
     if (P.c >= ln.length) { P.c = 0; P.i++; P.wait = /^(\[ok\]|>)/.test(ln) ? 3 : ln === '' ? 4 : 1; if (P.i >= P.lines.length) P.wait = 26; }
   };
-  // ---- 壁画: 打ちっぱなしのコンクリートに、コードをスプレーで描いていく ----
-  const GF = "'Sedgwick Ave Display'", SPRAY = { [COL.txt]: '#fbfbf4', [COL.kw]: '#ff7a12', [COL.fn]: '#19d3ff', [COL.str]: '#b8ff2e', [COL.num]: '#ffd21f', [COL.com]: '#ff4fa3', [COL.pun]: '#fbfbf4', [COL.ok]: '#b8ff2e' };
-  try { document.fonts.load(`40px ${GF}`, 'export reserve'); } catch (e) {}
-  const concrete = (W, H) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-    const gr = x.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#a9aba7'); gr.addColorStop(0.5, '#9c9e9a'); gr.addColorStop(1, '#8e908d'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
-    for (let i = 0; i < 26; i++) { const cx = rnd() * W, cy = rnd() * H, r = (0.08 + rnd() * 0.2) * W, d = rnd() < 0.6, g2 = x.createRadialGradient(cx, cy, 0, cx, cy, r); g2.addColorStop(0, d ? 'rgba(60,62,62,.16)' : 'rgba(235,235,228,.13)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g2; x.fillRect(cx - r, cy - r, r * 2, r * 2); }
-    for (let i = 0; i < 5200; i++) { const d = rnd() < 0.55; x.fillStyle = d ? `rgba(40,42,44,${0.05 + rnd() * 0.13})` : `rgba(255,255,250,${0.04 + rnd() * 0.1})`; const r = rnd() < 0.06 ? 2 + rnd() * 2.5 : 1; x.fillRect(rnd() * W, rnd() * H, r, r); }
-    for (let i = 0; i < 9; i++) { const sx = rnd() * W, sl = (0.15 + rnd() * 0.4) * H, g3 = x.createLinearGradient(0, 0, 0, sl); g3.addColorStop(0, 'rgba(50,52,54,.2)'); g3.addColorStop(1, 'rgba(50,52,54,0)'); x.fillStyle = g3; x.fillRect(sx, 0, 3 + rnd() * 9, sl); }   // 雨だれ
-    const nx = 3, ny = 2; x.lineWidth = 2;
-    for (let i = 1; i < nx; i++) { const lx = Math.round(W * i / nx); x.strokeStyle = 'rgba(40,42,44,.55)'; x.beginPath(); x.moveTo(lx, 0); x.lineTo(lx, H); x.stroke(); x.strokeStyle = 'rgba(255,255,255,.2)'; x.beginPath(); x.moveTo(lx + 2, 0); x.lineTo(lx + 2, H); x.stroke(); }
-    for (let i = 1; i < ny; i++) { const ly = Math.round(H * i / ny); x.strokeStyle = 'rgba(40,42,44,.5)'; x.beginPath(); x.moveTo(0, ly); x.lineTo(W, ly); x.stroke(); x.strokeStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.moveTo(0, ly + 2); x.lineTo(W, ly + 2); x.stroke(); }
-    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) for (const [u, v] of [[0.22, 0.25], [0.78, 0.25], [0.22, 0.75], [0.78, 0.75]]) { const hx = W * (i + u) / nx, hy = H * (j + v) / ny, r = W * 0.011; x.fillStyle = '#5a5c5b'; x.beginPath(); x.arc(hx, hy, r, 0, 7); x.fill(); x.strokeStyle = 'rgba(225,225,220,.5)'; x.lineWidth = 1.5; x.beginPath(); x.arc(hx, hy, r + 1.5, 0.6, 3.6); x.stroke(); }   // 型枠の穴
-    const vg = x.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.72); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(20,22,24,.34)'); x.fillStyle = vg; x.fillRect(0, 0, W, H);
-    x.strokeStyle = '#55575a'; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6); return c; };
-  const drawWall = (P) => { const x = P.ctx, { W, H } = P; if (!P.bg) P.bg = concrete(W, H);
-    const ready = document.fonts.check(`40px ${GF}`), fam = ready ? `${GF}, sans-serif` : `'Reggae One', sans-serif`, pad = Math.round(W * 0.06);
-    if (P.gf !== ready) { P.gf = ready; x.font = `100px ${fam}`; let mw = 1; for (const l of P.lines) mw = Math.max(mw, x.measureText(l).width); P.wfs = Math.min(H / 9.6, Math.floor((W - pad * 2) / mw * 100)); P.wlh = Math.round(P.wfs * 1.22); P.wmax = Math.floor((H - pad * 1.4) / P.wlh); }
-    const fs = P.wfs, lh = P.wlh; x.globalAlpha = 1; x.shadowBlur = 0; x.drawImage(P.bg, 0, 0);
-    x.font = `${fs}px ${fam}`; x.textBaseline = 'middle'; x.textAlign = 'left'; x.lineJoin = 'round';
-    const done = P.i >= P.lines.length, cur = done ? P.lines.length - 1 : P.i, first = Math.max(0, cur - P.wmax + 1); let px = pad, py = pad;
-    for (let j = first; j <= cur; j++) { const yy = pad * 0.8 + (j - first + 0.5) * lh, live = j === cur && !done, n = live ? P.c : 1e9, rot = ((j * 37) % 5 - 2) * 0.006; let col = 0, xx = pad + ((j * 13) % 4) * 3;
-      x.save(); x.translate(0, yy); x.rotate(rot);
-      for (const [str, c0] of P.toks[j]) { if (col >= n) break; const part = col + str.length > n ? str.slice(0, n - col) : str, c = SPRAY[c0] || '#fbfbf4', wet = live && col + part.length >= n - 2;
-        x.shadowColor = c; x.shadowBlur = wet ? fs * 0.7 : fs * 0.16; x.globalAlpha = 0.9; x.strokeStyle = 'rgba(18,20,24,.55)'; x.lineWidth = fs * 0.13; x.strokeText(part, xx + fs * 0.03, fs * 0.05); x.fillStyle = c; x.fillText(part, xx, 0); x.shadowBlur = 0; x.globalAlpha = 1;
-        for (let k = 0; k < part.length; k++) if (part[k] !== ' ' && ((j * 31 + (col + k) * 17) % 19) === 4) { const dx = xx + x.measureText(part.slice(0, k)).width + fs * 0.2, dl = fs * (0.5 + ((j + col + k) % 4) * 0.22); x.fillStyle = c; x.globalAlpha = 0.85; x.beginPath(); x.roundRect(dx, fs * 0.22, fs * 0.07, dl, fs * 0.04); x.fill(); x.beginPath(); x.arc(dx + fs * 0.035, fs * 0.22 + dl, fs * 0.06, 0, 7); x.fill(); x.globalAlpha = 1; }   // たれ
-        xx += x.measureText(part).width; col += str.length; }
-      x.restore(); if (j === cur) { px = xx; py = yy; } }
-    if (!done) {   // 吹きつけの霧と、スプレー缶
-      const mist = x.createRadialGradient(px, py, 0, px, py, fs * 1.5); mist.addColorStop(0, 'rgba(255,255,255,.6)'); mist.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = mist; x.fillRect(px - fs * 1.5, py - fs * 1.5, fs * 3, fs * 3);
-      x.save(); x.translate(px + fs * 0.95 + (P.blink ? 2 : 0), py + fs * 0.5 - (P.blink ? 2 : 0)); x.rotate(-0.5); const cw = fs * 0.62, ch = fs * 1.25;
-      x.fillStyle = '#1b1d22'; x.beginPath(); x.roundRect(-cw / 2, -ch * 0.3, cw, ch, cw * 0.18); x.fill(); x.fillStyle = '#ff7a12'; x.fillRect(-cw / 2, ch * 0.05, cw, ch * 0.3);
-      x.fillStyle = '#c9ccd2'; x.beginPath(); x.roundRect(-cw * 0.32, -ch * 0.44, cw * 0.64, ch * 0.16, 3); x.fill(); x.fillStyle = '#1b1d22'; x.fillRect(-cw * 0.14, -ch * 0.56, cw * 0.28, ch * 0.13); x.restore(); }
-    P.tex.needsUpdate = true; };
+  // ---- 壁画: 幕開けで描かれた壁（キャラの絵とコード）が、描き上がったまま立っている。描き直さない ----
+  const drawWall = (P) => { if (P.mural) return; P.mural = 1; const im = new Image(), make = () => { createMural({ canvas: P.ctx.canvas, W: P.W, H: P.H, tokens: muralTokens(), art: im.naturalWidth ? im : null, seed: 23 }).finish(); P.tex.needsUpdate = true; }; im.onload = im.onerror = make; im.src = MURAL_ART; };
   const draw = (P) => { if (P.wall) return drawWall(P); const x = P.ctx, { W, H, gut, fs, lh, bar } = P;
     x.clearRect(0, 0, W, H);
     x.fillStyle = 'rgba(7,12,32,0.88)'; x.beginPath(); x.roundRect(3, 3, W - 6, H - 6, 16); x.fill();
@@ -355,7 +325,7 @@ export default function (g, kit) {
     if (scan.visible) { const m = scan.userData.pts.material; m.size = 1.2 + Math.sin(s * 31) * 0.5; scan.userData.pts.position.y = Math.sin(s * 23) * 0.15; }
     flow(s);
     // 画面の描きなおしは、見えているものを 1 フレームに 1 枚まで（1 枚あたり毎秒 9 回ほど）
-    for (let n = 0; n < panels.length; n++) { const P = panels[(turn + n) % panels.length]; if (s < P.next || frameNo - P.seen > 2) continue; if (P.sync) syncTo(P, u); else tick(P); draw(P); P.next = s + 0.105; turn = (turn + n + 1) % panels.length; break; }
+    for (let n = 0; n < panels.length; n++) { const P = panels[(turn + n) % panels.length]; if (s < P.next || frameNo - P.seen > 2) continue; if (P.sync) syncTo(P, u); else if (!P.wall) tick(P); draw(P); P.next = s + 0.105; turn = (turn + n + 1) % panels.length; break; }
     if (s > ledNext) { ledNext = s + 0.22; ledDraw(); }
   });
 }

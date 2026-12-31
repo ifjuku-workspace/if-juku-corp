@@ -1,5 +1,6 @@
 // if塾株式会社 3Dの旅: スクロールと中身の出し入れ、幕開け、紙（ひらく）、各場面の部品
 import { createJourney, STAGES } from './scene.js';
+import { createMural, muralTokens, MURAL_ART } from './spray.js';
 
 const root = document.documentElement, body = document.body;
 const $ = (s, p = document) => p.querySelector(s), $$ = (s, p = document) => [...p.querySelectorAll(s)];
@@ -227,22 +228,21 @@ $$('.pin img').forEach((im) => { if (!im.complete) im.addEventListener('load', (
 
 /* ---------- 幕開け: 黒い画面にコードが打たれ、5人がドット絵から3Dへ進化しながら歩いて、本物のページがあらわれる（intro.js）---------- */
 { // ぱっと見はふつうの英語のコード。よく読むと if(塾) の考え方になっている
-  const TEXT = 'import { you } from "if(juku)";\n\nlet wish = you.dream("what if");\nfor (const step of wish.steps) {\n  if (!step.doable) continue;\n  try { step.start(); }\n  catch (e) { step.retry(); }\n}\nreturn you.life.open();';
-  const SRC = []; TEXT.replace(/("[^"]*")|\b(import|from|let|const|for|of|if|continue|try|catch|while|return)\b|([A-Za-z_]\w*)(?=\()|([\s\S])/g, (m, str, kw, fn) => { const c = str ? 's' : kw ? 'k' : fn ? 'f' : ''; const l = SRC[SRC.length - 1]; if (l && l[0] === c && !c) l[1] += m; else SRC.push([c, m]); return m; });
-  const code = $('#code'), bar = $('#bar'), total = SRC.reduce((a, s) => a + [...s[1]].length, 0);
+  const bar = $('#bar');
+  const lcv = document.createElement('canvas'); lcv.className = 'graf'; $('.loading__in').prepend(lcv); let mural = null, mp = 0;
+  const artImg = new Image(); artImg.src = MURAL_ART;
+  const buildMural = () => { if (mural) return; const d = Math.min(2, devicePixelRatio || 1); mural = createMural({ canvas: lcv, W: Math.round(innerWidth * d), H: Math.round(innerHeight * d), tokens: muralTokens(), art: artImg.complete && artImg.naturalWidth ? artImg : null, bottom: 0.9 }); };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, fast = qs.has('fast') || qs.has('bg') || qs.has('t');
-  let n = 0, done = false;
+  let done = false;
   // 幕開けのアニメの間はスクロールを止め、終わったら必ず一番上から始める
   const introLock = (() => { const stop = (e) => { if (e.cancelable) e.preventDefault(); }, keys = (e) => { if ([' ', 'PageDown', 'PageUp', 'End', 'Home', 'ArrowDown', 'ArrowUp'].includes(e.key)) e.preventDefault(); }, pin = () => { if (scrollY > 0) scrollTo(0, 0); }; let on = false; return { on() { if (on) return; on = true; try { history.scrollRestoration = 'manual'; } catch (e) {} scrollTo(0, 0); root.style.overflow = 'hidden'; addEventListener('wheel', stop, { passive: false }); addEventListener('touchmove', stop, { passive: false }); addEventListener('keydown', keys); addEventListener('scroll', pin); }, off() { if (!on) return; on = false; root.style.overflow = ''; scrollTo(0, 0); removeEventListener('wheel', stop); removeEventListener('touchmove', stop); removeEventListener('keydown', keys); removeEventListener('scroll', pin); } }; })();
   // 幕開けのアニメは読み込みの時間でもある。この間にページの画像を全部先に読んでおき、開いたあとに絵が遅れて出ないようにする
   let warmed = fast; const warm = () => { const us = [...new Set($$('img').map((i) => { i.loading = 'eager'; return i.getAttribute('src'); }).filter(Boolean))]; Promise.all(us.map((u) => new Promise((r) => { const im = new Image(); im.onload = im.onerror = r; im.src = u; }))).then(() => { warmed = true; window.__warmMs = Math.round(performance.now()); }); setTimeout(() => { warmed = true; }, 14000); };
   if (!fast) { warm(); introLock.on(); }
-  // コンクリートの壁にスプレーで描いていく: 吹きたての字はにじんで大きく、少しずつくっきりする。ところどころ絵の具がたれる
-  const paint = () => { let left = n, h = '', gi = 0; for (const [c, s] of SRC) { if (left <= 0) break; const chars = [...s].slice(0, left); left -= [...s].length;
-      for (const ch of chars) { const age = n - gi; gi++; if (ch === '\n' || ch === ' ') { h += ch; continue; } const wet = age <= 1 ? ' w0' : age <= 3 ? ' w1' : age <= 6 ? ' w2' : '', drip = (gi * 7) % 23 === 3 ? `<i class="dr" style="height:${Math.min(1.4, age * 0.06).toFixed(2)}em"></i>` : ''; h += `<span class="g ${c}${wet}">${esc(ch)}${drip}</span>`; } }
-    code.innerHTML = h + '<span class="c"><i class="fa-solid fa-spray-can"></i></span>'; bar.style.width = Math.min(100, (n / total) * 78 + glbP * 22) + '%'; };
+  // コンクリートの壁に、まずキャラの絵を、つづけてコードを、スプレーで描いていく（journey/spray.js）
+  const paint = () => { bar.style.width = Math.min(100, mp * 78 + glbP * 22) + '%'; };
   const finish = () => {
-    if (done) return; done = true; n = total; paint(); bar.style.width = '100%';
+    if (done) return; done = true; mp = 1; try { buildMural(); mural.finish(); } catch (e) {} bar.style.width = '100%';
     // 3Dの最初の描画（重い）を先に済ませておく。演出の途中で止まらないように
     if (journey) journey.hold = false;
     const open = () => { body.classList.add('hello', 'opened', 'ready'); measure(); onScroll(); if (journey && !fast && !reduce) { journey.flyIn(); setTimeout(() => body.classList.add('landed'), 1750); } else body.classList.add('landed'); };   // カメラが止まってから、言葉が空間に出る
@@ -252,7 +252,11 @@ $$('.pin img').forEach((im) => { if (!im.complete) im.addEventListener('load', (
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (fast || reduce) return start(); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(start)), 250); });
   };
   if (reduce || fast) finish();
-  else { const step = () => { if (done) return; n += 1; paint(); if (n >= total) return finish(); const ch = [...SRC.map((s) => s[1]).join('')][n - 1]; setTimeout(step, ch === '\n' ? 70 : ch === ' ' ? 5 : 12); }; setTimeout(step, 300); $('#loading').addEventListener('pointerdown', finish, { once: true }); }
+  else { const DUR = 5200; let last = 0;
+    const step = (now) => { if (done) return; if (!last) last = now; mp = Math.min(1, mp + Math.min(50, now - last) / DUR); last = now; const end = mural.goTo(mp); mural.paint(true); paint(); if (end || mp >= 1) return finish(); requestAnimationFrame(step); };
+    const go = () => { if (done || mural) return; buildMural(); mural.paint(false); requestAnimationFrame(step); };
+    if (artImg.complete) setTimeout(go, 200); else { artImg.onload = artImg.onerror = () => setTimeout(go, 60); setTimeout(go, 1800); }   // 絵が来るのを少しだけ待つ。来なければコードだけ描く
+    $('#loading').addEventListener('pointerdown', finish, { once: true }); }
 }
 
 /* ---------- 終幕（追記）: スクロールで扉がひらき、みんなが歩いて入り、光が広がって結びへつながる。流れの場面では、今の段を背景へ伝える ---------- */

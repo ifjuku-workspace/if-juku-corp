@@ -1200,3 +1200,8 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 /* トップの題字: 太い書体をさらに太らせない（中がつぶれる）。ふちは外側に濃い色で付ける */
 #hero .h1, #hero .pg:first-child .h1, #hero .pg:first-child .eyebrow { font-weight:400; font-synthesis:none; paint-order:stroke fill; -webkit-text-stroke:.11em #0a0f2e; text-shadow:0 .06em 0 #0a0f2e; letter-spacing:.05em; }
 #hero .pg:first-child .eyebrow { -webkit-text-stroke:.16em #0a0f2e; }
+
+/* 幕開け: 壁もスプレーの絵も 1 枚の canvas に描く（journey/spray.js）。字の出し方は canvas 側 */
+.loading__in { padding:0; } .loading__in .graf { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.loading .code { display:none; }
+.loading .rail { position:absolute; left:14px; right:14px; bottom:max(22px,3svh); width:auto; z-index:2; }

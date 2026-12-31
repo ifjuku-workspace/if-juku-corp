@@ -129,9 +129,9 @@ export function createMural(o) {
 export const MURAL_TEXT = 'import { you } from "if(juku)";\n\nlet wish = you.dream("what if");\nfor (const step of wish.steps) {\n  if (!step.doable) continue;\n  try { step.start(); }\n  catch (e) { step.retry(); }\n}\nreturn you.life.open();';
 export const muralTokens = () => { const out = []; MURAL_TEXT.replace(/("[^"]*")|\b(import|from|let|const|for|of|if|continue|try|catch|while|return)\b|([A-Za-z_]\w*)(?=\()|([\s\S])/g, (m, str, kw, fn) => { out.push([m, str ? '#b8ff2e' : kw ? '#ff7a12' : fn ? '#19d3ff' : '#fdfdf6']); return m; }); return out; };
 // 一体の壁画（Hello, ＋ if塾のロゴ ＋ 5人 ＋ コード）。縦長の画面用と、横長の画面・3D の壁用
-export const MURAL_ART_P = new URL('./img/mural_p.webp?v=2', import.meta.url).href, MURAL_ART_L = new URL('./img/mural_l.webp?v=2', import.meta.url).href;
+export const MURAL_ART_P = new URL('./img/mural_p.webp?v=3', import.meta.url).href, MURAL_ART_L = new URL('./img/mural_l.webp?v=3', import.meta.url).href;
 // 5人が壁から飛び出したあとの壁画（人の形に抜けている）と、絵の中の 5 人の位置（絵の左上を 0,0・右下を 1,1 として）
 export const MURAL_EMPTY_P = new URL('./img/mural_p_empty.webp', import.meta.url).href, MURAL_EMPTY_L = new URL('./img/mural_l_empty.webp', import.meta.url).href;
-export const MURAL_WHO = { p: { toshiya: [0.17, 0.22], suguru: [0.5, 0.2], ai: [0.8, 0.22], gengoro: [0.2, 0.85], getabako: [0.8, 0.82] }, l: { toshiya: [0.13, 0.35], suguru: [0.32, 0.33], ai: [0.5, 0.3], gengoro: [0.68, 0.33], getabako: [0.87, 0.32] } };
+export const MURAL_WHO = { p: { getabako: [0.17, 0.22], suguru: [0.5, 0.2], ai: [0.8, 0.22], toshiya: [0.2, 0.85], gengoro: [0.8, 0.82] }, l: { getabako: [0.13, 0.35], suguru: [0.32, 0.33], ai: [0.5, 0.3], toshiya: [0.68, 0.33], gengoro: [0.87, 0.32] } };
 // 壁画の壁の上（たくみくんが乗り越えてくる場所）。3D の側で入れる: { o: 壁のかたまり, l: その中での位置 }
 export const muralSpot = { o: null, l: null, w: 1, h: 1, walls: [] };   // h = 壁の高さ, walls = 壁に貼る絵（幕開けで描いた canvas をそのまま貼る）

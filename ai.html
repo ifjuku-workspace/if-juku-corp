@@ -50,7 +50,7 @@
           <span>SIGNAL</span>
         </div>
         <div class="vu" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <button type="button" class="a-sound" id="soundBtn" aria-pressed="true" aria-label="声のオン・オフ"><span class="tog"></span><span class="tog-label">VOICE</span></button>
+        <button type="button" class="a-call" id="callBtn" aria-pressed="false" aria-label="音声で通話する"><i class="fa-solid fa-phone" aria-hidden="true"></i><span>通話</span></button><button type="button" class="a-sound" id="soundBtn" aria-pressed="false" aria-label="アイの声のオン・オフ"><i class="fa-solid fa-volume-xmark" id="soundIc" aria-hidden="true"></i><span class="tog"></span></button>
       </div>
     </div>
   </section>
@@ -70,16 +70,7 @@
   </section>
 </main>
 
-<div class="a-start" id="startLayer">
-  <div class="a-start-card">
-    <img src="assets/live2d/ai/base.png" alt="" class="a-start-face">
-    <p class="a-start-hi">こんにちは！ if塾の案内役、アイです。</p>
-    <p class="a-start-sub">開発・研修・講演のご相談から、お申し込みまで。<br>話しかけるだけでご案内します。</p>
-    <button type="button" class="a-start-btn" id="startBtn"><i class="fa-solid fa-comments"></i>アイと話す</button>
-    <button type="button" class="a-start-quiet" id="startQuiet">声なしで始める</button>
-    <a href="home.html" class="a-start-link">普通のホームページで見る<i class="fa-solid fa-arrow-right"></i></a>
-  </div>
-</div>
+
 
 <script src="assets/js/portal.js"></script>
 <script src="assets/js/avatar.js" type="module"></script>

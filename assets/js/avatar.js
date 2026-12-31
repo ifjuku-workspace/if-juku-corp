@@ -13,7 +13,7 @@ const LINE_ASHURA = 'https://lin.ee/vuQ0087';
 const MAIL = 'info@if-juku.net';
 const IMG = (p) => `assets/img/${p}`;
 
-let voiceOn = true;
+let voiceOn = false;
 let player = null;
 let speaking = false; document.body.classList.remove('is-talking');
 const history = [];
@@ -76,7 +76,7 @@ function speak(text) {
   u.lang = 'ja-JP'; u.rate = 1.08; u.pitch = 1.25;
   if (jpVoice) u.voice = jpVoice;
   u.onstart = () => { speaking = true; document.body.classList.add('is-talking'); mouthLoop(); };
-  u.onend = u.onerror = () => { speaking = false; document.body.classList.remove('is-talking'); };
+  u.onend = u.onerror = () => { speaking = false; document.body.classList.remove('is-talking'); if (window.__callOn) setTimeout(() => window.__listen && window.__listen(), 250); };
   speechSynthesis.speak(u);
 }
 
@@ -359,9 +359,11 @@ form.addEventListener('submit', (e) => { e.preventDefault(); const t = input.val
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!SR) micBtn.hidden = true;
 let rec = null;
-micBtn.addEventListener('click', () => {
-  if (!SR) return;
-  if (rec) { rec.stop(); return; }
+const callBtn = $('callBtn'); let callOn = false, idleRounds = 0;
+if (!SR) callBtn.hidden = true;
+const setVoice = (on) => { voiceOn = on; soundBtn.setAttribute('aria-pressed', String(on)); $('soundIc').className = on ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark'; if (!on) try { speechSynthesis.cancel(); } catch {} };
+function listen() {
+  if (!SR || rec) return;
   try { speechSynthesis.cancel(); } catch {}
   rec = new SR(); rec.lang = 'ja-JP'; rec.interimResults = true; rec.maxAlternatives = 1;
   micBtn.classList.add('listening');
@@ -371,29 +373,23 @@ micBtn.addEventListener('click', () => {
     for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) finalText += t; else interim += t; }
     input.value = finalText || interim;
   };
-  rec.onend = () => { micBtn.classList.remove('listening'); const t = input.value; rec = null; if (t.trim()) { input.value = ''; onUserText(t); } };
-  rec.onerror = () => { micBtn.classList.remove('listening'); rec = null; };
-  rec.start();
-});
-
-soundBtn.addEventListener('click', () => {
-  voiceOn = !voiceOn;
-  soundBtn.setAttribute('aria-pressed', String(voiceOn));
-  soundBtn.querySelector('.tog-label').textContent = voiceOn ? 'VOICE' : 'MUTE';
-  if (!voiceOn) try { speechSynthesis.cancel(); } catch {}
-});
-
-/* ---------------- start ---------------- */
-function start(withVoice) {
-  voiceOn = withVoice;
-  soundBtn.setAttribute('aria-pressed', String(voiceOn));
-  soundBtn.querySelector('.tog-label').textContent = voiceOn ? 'VOICE' : 'MUTE';
-  $('startLayer').classList.add('hide');
-  if (withVoice && 'speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(''); speechSynthesis.speak(u); }
-  INTENTS.greet();
+  rec.onend = () => { micBtn.classList.remove('listening'); const t = input.value; rec = null;
+    if (t.trim()) { idleRounds = 0; input.value = ''; onUserText(t); }
+    else if (callOn && ++idleRounds < 3) setTimeout(listen, 300);   /* 通話中は、黙っていても少しのあいだ聞き続ける */
+    else if (callOn) setCall(false); };
+  rec.onerror = () => { micBtn.classList.remove('listening'); rec = null; if (callOn) setCall(false); };
+  try { rec.start(); } catch { rec = null; micBtn.classList.remove('listening'); }
 }
-$('startBtn').addEventListener('click', () => start(true));
-$('startQuiet').addEventListener('click', () => start(false));
+window.__listen = listen;
+/* 通話: アイが声で答え、答え終わるとまた聞き取りに戻る */
+function setCall(on) { callOn = on; window.__callOn = on; idleRounds = 0; callBtn.setAttribute('aria-pressed', String(on)); callBtn.querySelector('i').className = on ? 'fa-solid fa-phone-slash' : 'fa-solid fa-phone'; callBtn.querySelector('span').textContent = on ? '切る' : '通話'; document.body.classList.toggle('on-call', on);
+  if (on) { setVoice(true); if ('speechSynthesis' in window) speechSynthesis.speak(new SpeechSynthesisUtterance('')); listen(); } else { if (rec) try { rec.stop(); } catch {} try { speechSynthesis.cancel(); } catch {} } }
+micBtn.addEventListener('click', () => { if (rec) { rec.stop(); return; } listen(); });
+callBtn.addEventListener('click', () => setCall(!callOn));
+soundBtn.addEventListener('click', () => { setVoice(!voiceOn); if (voiceOn && 'speechSynthesis' in window) speechSynthesis.speak(new SpeechSynthesisUtterance('')); });
+
+/* ---------------- start: 何も聞かず、声なし・音なしで会話を始める ---------------- */
 const q = new URLSearchParams(location.search).get('q');
+setVoice(false);
 loadAvatar();
-if (q) { $('startLayer').classList.add('hide'); voiceOn = false; INTENTS.greet().then(() => onUserText(q)); }
+if (q) INTENTS.greet().then(() => onUserText(q)); else INTENTS.greet();

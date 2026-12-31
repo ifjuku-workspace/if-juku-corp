@@ -37,6 +37,19 @@ function measure() {
     const ys = first ? 0 : Math.min(max, top), ye = Math.min(max, Math.max(ys, top + el.offsetHeight - (last ? vh * 0.95 : 0)));
     const t = +el.dataset.t;
     anchors.push({ y: ys, t }, { y: ye, t });
+    // カードの中身を要素に分ける。出方は種類ごとに変える（絵=ズーム、見出しと一文=1文字ずつ、並び=左右交互やポン、ボタン=はずむ）
+    if (!el._st) { el._st = 1; const tag = (x, j, sib) => { if (x._stc) return; let c = 'st-rise'; const T = x.tagName, img = T === 'IMG' || T === 'FIGURE' || (x.children.length === 1 && x.children[0].tagName === 'IMG') || x.classList.contains('shot') || x.classList.contains('ash');
+        const plain = !x.querySelector('img, a, button, table, ul, ol, [data-type], input') && !x.hasAttribute('data-type'), len = x.textContent.trim().length;
+        if (img) c = j % 2 ? 'st-zoomr' : 'st-zoom'; else if (T === 'A' || T === 'BUTTON' || x.classList.contains('btns')) c = 'st-bounce'; else if ((T === 'H3' || T === 'P' || T === 'SMALL') && plain && len > 3 && len <= 34) c = 'st-type'; else if (T === 'TABLE' || T === 'TR') c = 'st-wipe'; else if (T === 'LI' && sib >= 5) c = 'st-pop'; else if (T === 'LI' || T === 'SECTION' || T === 'DIV') c = j % 2 ? 'st-right' : 'st-left';
+        if (c === 'st-type') { let n = 0; const walk = (nd) => { for (const ch of [...nd.childNodes]) { if (ch.nodeType === 3) { if (!ch.textContent.trim()) continue; const fr = document.createElement('span'); fr.className = 'chs'; for (const t of ch.textContent) { if (/\s/.test(t)) { fr.append(t); continue; } const sp = document.createElement('span'); sp.className = 'ch'; sp.style.setProperty('--c', n++); sp.textContent = t; fr.append(sp); } ch.replaceWith(fr); } else if (ch.nodeType === 1 && !/(^| )fa-/.test(ch.className) && ch.tagName !== 'BR') walk(ch); } }; walk(x); }
+        x._stc = 1; x.classList.add('st', c); };
+      const gather = (root, d = 0) => { const out = []; [...root.children].forEach((c) => { if (c.matches('br, script, style, [data-nost], [data-pop], [data-rev], .hint, [data-flip], .pg') || c.querySelector('[data-pop], [data-rev], [data-flip]')) return;
+          const kids = [...c.children].filter((k) => k.tagName !== 'BR');
+          if (c.matches('ul, ol, nav') && kids.length >= 2 && kids.length <= 12) out.push(...kids); else if (c.matches('table') && c.rows.length >= 2 && c.rows.length <= 6) out.push(...c.rows); else if (d < 2 && c.matches('div, section, article') && kids.length >= 2 && kids.length <= 6 && !c.matches('.shot, .ash, .real3, .free3, .phones')) out.push(...gather(c, d + 1)); else out.push(c); });
+        return out; };
+      const mark = (list) => { list.forEach((x, j) => tag(x, j, x.parentElement ? x.parentElement.children.length : 1)); return list; };
+      el._steps = $$('[data-flip]', el).map((f) => $$('.pg', f).map((pg) => pg.querySelector('[data-pop], [data-rev]') ? [] : mark(gather(pg))));
+      const pn = $('.panel', el); el._solo = (!$$('[data-flip]', el).length && pn && !pn.querySelector('[data-pop], [data-rev]')) ? mark(gather(pn)) : []; el._solo.forEach((x, j) => x.style.setProperty('--sd', j * 75)); }
     stops.push({ el, pin, ys, ye, first, t, shade: +(el.dataset.shade ?? 1), title: el.dataset.title || '', rev: $$('[data-rev]', el), pops: $$('[data-pop]', el).map((x, i) => [x.dataset.pop ? +x.dataset.pop - 0.5 : i, x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]), types: $$('[data-type]', el), flips: $$('[data-flip]', el).map((f) => ({ el: f, pgs: $$('.pg', f), nodes: $$('[data-node]', el), dots: $$('[data-dots] i', el) })) });
   });
   anchors.push({ y: max, t: 1 });
@@ -71,6 +84,8 @@ function onScroll() {
     // めくる場面: スクロールの進みぐあいで、何枚めを見せるかが決まる
     // 最後の1枚は、読み終わるまで長めに止まる（FLIP = めくりに使う区間の割合）
     for (const f of s.flips) { const n = f.pgs.length, k = Math.min(n - 1, Math.floor(clamp((y - s.ys) / Math.max(1, (s.ye - s.ys) * FLIP)) * n)); if (f.k !== k) { f.k = k; f.el.dataset.k = k; s.pin.style.setProperty('--k', k); f.pgs.forEach((p, i) => { p.classList.toggle('past', i < k); p.classList.toggle('on', i === k); }); f.nodes.forEach((d, i) => { d.classList.toggle('on', i <= k); d.classList.toggle('cur', i === k); }); f.dots.forEach((d, i) => d.classList.toggle('on', i === k)); } }
+    if (s.el._steps) s.flips.forEach((f, fi) => { const n = f.pgs.length, raw = Math.max(0, (y - s.ys) / Math.max(1, (s.ye - s.ys) * FLIP) * n), k = Math.min(n - 1, Math.floor(raw)); (s.el._steps[fi] || []).forEach((st, i) => { const m = st.length; if (!m) return; const sub = i < k ? 9 : i > k ? -1 : raw - k; st.forEach((x, j) => x.classList.toggle('in', v > 0.2 && sub >= Math.max(0, j - 1) / m * 0.74)); }); });
+    if (s.el._solo && s.el._solo.length) { const onNow = v > 0.55; if (s.el._soloOn !== onNow && (onNow || v < 0.05)) { s.el._soloOn = onNow; s.el._solo.forEach((x) => x.classList.toggle('in', onNow)); } }   // 1枚だけのカードは、着いたら上から順に出る
     for (const el of s.types) { const rv = el.closest('[data-rev]'), pg = el.closest('.pg'), mine = (!rv || rv.classList.contains('in')) && (!pg || pg.classList.contains('on')); if (v > 0.6 && mine && !el._t) typeOut(el); else if ((v < 0.05 || !mine) && el._t) { clearTimeout(el._t); el._t = 0; el.classList.remove('done'); $$('i', el).forEach((c) => c.classList.remove('on')); } }
     // 「どんな会社？」: スクロールに合わせて、人物・3つの柱・3つの約束が1つずつポンと出る
     if (s.pops.length) { const R = Math.max(1, s.ye - s.ys), q = s.first ? clamp((y - s.ys - R * 0.4) / (R * 0.42)) : clamp((y - s.ys + F * 0.6) / (R * 0.62)), n = s.pops.length; s.pops.forEach((el, i) => el.classList.toggle('in', q >= (i + 0.4) / (n + 0.4))); }

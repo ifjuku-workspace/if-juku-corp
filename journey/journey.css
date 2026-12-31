@@ -1128,3 +1128,20 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 .outro.play .chap a:nth-child(1) { animation-delay:1.21s; } .outro.play .chap a:nth-child(2) { animation-delay:1.27s; } .outro.play .chap a:nth-child(3) { animation-delay:1.33s; } .outro.play .chap a:nth-child(4) { animation-delay:1.39s; } .outro.play .chap a:nth-child(5) { animation-delay:1.45s; } .outro.play .chap a:nth-child(6) { animation-delay:1.51s; } .outro.play .chap a:nth-child(7) { animation-delay:1.57s; } .outro.play .chap a:nth-child(8) { animation-delay:1.63s; } .outro.play .chap a:nth-child(9) { animation-delay:1.69s; } .outro.play .chap a:nth-child(10) { animation-delay:1.75s; } .outro.play .chap a:nth-child(11) { animation-delay:1.81s; } .outro.play .chap a:nth-child(12) { animation-delay:1.87s; } 
 .outro.play .linebtn { animation:rise6 .45s 2s both; }
 @media (prefers-reduced-motion: reduce) { .outro::before, .outro.play::after, .outro.play .outro__cast, .outro.play b.glt, .outro.play .endtag, .outro.play .chap a, .outro.play .linebtn { animation:none; } }
+
+/* ---- カードの中身: スクロールで1つずつ、種類ごとに違う動きで出る ---- */
+.st:not(.in) { opacity:0 !important; pointer-events:none; animation:none !important; }
+.st.in { animation:stRise .5s cubic-bezier(.2,.9,.3,1) both !important; }
+.st-left.in { animation-name:stLeft !important; } .st-right.in { animation-name:stRight !important; }
+.st-zoom.in { animation:stZoom .6s cubic-bezier(.2,1.5,.4,1) both !important; } .st-zoomr.in { animation:stZoomR .6s cubic-bezier(.2,1.5,.4,1) both !important; }
+.st-pop.in { animation:stPop .42s cubic-bezier(.2,1.9,.4,1) both !important; } .st-bounce.in { animation:stBounce .6s cubic-bezier(.2,1.6,.4,1) both !important; }
+.st-wipe.in { animation:stWipe .5s ease-out both !important; }
+.st-type.in { animation:none !important; } .st-type .ch { display:inline-block; } .st-type.in .ch { animation:chIn .26s calc(var(--c) * 34ms) cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes stRise { from { opacity:0; translate:0 26px; } } @keyframes stLeft { from { opacity:0; translate:-46px 0; } } @keyframes stRight { from { opacity:0; translate:46px 0; } }
+@keyframes stZoom { from { opacity:0; scale:.55; rotate:-7deg; } } @keyframes stZoomR { from { opacity:0; scale:.55; rotate:7deg; } }
+@keyframes stPop { from { opacity:0; scale:.3; } } @keyframes stBounce { 0% { opacity:0; scale:.5; translate:0 20px; } 60% { scale:1.08; } }
+@keyframes stWipe { from { opacity:0; clip-path:inset(0 100% 0 0); } to { opacity:1; clip-path:inset(0 -10px 0 -10px); } }
+@keyframes chIn { from { opacity:0; translate:0 .5em; scale:.4; } }
+@media (prefers-reduced-motion: reduce) { .st:not(.in) { opacity:1 !important; pointer-events:auto; } .st.in, .st-type.in .ch { animation:none !important; } }
+
+.st.in { animation-delay:calc(var(--sd,0) * 1ms) !important; } .st-type.in .ch { animation-delay:calc(var(--sd,0) * 1ms + var(--c) * 34ms); } .chs { display:inline; }

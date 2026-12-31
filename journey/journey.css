@@ -1205,3 +1205,9 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 .loading__in { padding:0; } .loading__in .graf { position:absolute; inset:0; width:100%; height:100%; display:block; }
 .loading .code { display:none; }
 .loading .rail { position:absolute; left:14px; right:14px; bottom:max(22px,3svh); width:auto; z-index:2; }
+
+/* 幕開け: 描いているたくみくん（スプレーを持つ手が左上）。描き終えたら、しゃがんで、壁の上へ跳んで越えていく */
+.grafT { position:absolute; left:0; top:0; z-index:1; width:clamp(96px,30vmin,200px); height:auto; opacity:0; transform-origin:30% 60%; pointer-events:none; filter:drop-shadow(0 6px 5px rgba(0,0,0,.35)); will-change:transform; }
+.grafT.on { opacity:1; transition:opacity .25s; }
+.grafT.leap { animation:tkLeap .9s cubic-bezier(.3,0,.6,1) forwards; }
+@keyframes tkLeap { 0% { transform:translate(var(--x),var(--y)); } 28% { transform:translate(var(--x),calc(var(--y) + 16px)) scale(1.06,.86); } 100% { transform:translate(calc(var(--x) + 6vw),-120%) rotate(22deg) scale(.7); } }

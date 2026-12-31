@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toonify } from './toon.js';
 import { trimNape } from './nape.js';
 import { makeTrain } from './train.js';
+import { muralSpot } from './spray.js';
 import buildKata from './scenes/kata.js';
 import buildWorks from './scenes/works.js';
 import buildDevzone from './scenes/devzone.js';
@@ -882,11 +883,17 @@ const firG = [];
     rails.frustumCulled = ties.frustumCulled = false; scene.add(rails, ties); }
   const tP1 = new THREE.Vector3(), tP2 = new THREE.Vector3(); const gP = new THREE.Vector3();
   // 案内役: 歩く区間は道の少し先を走り、列車の区間は最後尾の屋根の上から手を振る
+  let gWait = false, gJump = -1; const gFrom = new THREE.Vector3();   // 幕開けのあと、たくみくんは壁画の壁を乗り越えて飛び降りてくる
   function placeGuide(s, i, k, now) {
-    const c = guideC; if (!c) return; if (i >= STAGES.length - 2) { c.root.visible = false; return; }
+    const c = guideC; if (!c) return; if (gWait || i >= STAGES.length - 2) { c.root.visible = false; return; }
     c.root.visible = true; c.root.scale.setScalar(1);   // カードが開く間も消さず、ずっと出したままにする
     if (TRAIN_AFTER.has(STAGES[i].id) && train.group.visible) { const tc = train.cars[2]; c.root.position.copy(tc.position); c.root.position.y += 4.3 * tc.scale.y; c.root.rotation.y = tc.rotation.y + Math.PI; if (!reduce) act(c, 'wave', now, 0); return; }
     const h = onPath(s + 12.5, 1.9, gP); c.root.position.set(gP.x, 0, gP.z); c.root.rotation.y = -h + Math.PI; if (!reduce) act(c, k > 0.12 && k < 0.92 ? 'walk' : 'wave', now, 0);
+    if (gJump > 0 && muralSpot.o) { const u = (performance.now() - gJump) / 1700; if (u >= 1 || i > 0) { gJump = -1; return; }
+      muralSpot.o.updateWorldMatrix(true, false); gFrom.copy(muralSpot.l); muralSpot.o.localToWorld(gFrom);
+      const v = clamp((u - 0.28) / 0.6), e = v * v * (3 - 2 * v), tx = c.root.position.x, tz = c.root.position.z, land = clamp((u - 0.88) / 0.12);
+      c.root.position.set(gFrom.x + (tx - gFrom.x) * e, gFrom.y * (1 - e * e) + Math.sin(Math.PI * v) * 3.2, gFrom.z + (tz - gFrom.z) * e); c.root.rotation.y = -h + v * Math.PI * 3;   // 壁の上に立つ → くるっと回りながら飛び降りる → 着地
+      c.root.scale.set(1 + Math.sin(Math.PI * land) * 0.12, 1 - Math.sin(Math.PI * land) * 0.2, 1 + Math.sin(Math.PI * land) * 0.12); }
   }
   function placeTrain(s, i, k, now) {
     if (!TRAIN_AFTER.has(STAGES[i].id) || k < 0.16 || k > 0.92) { train.group.visible = false; return; }
@@ -1049,7 +1056,7 @@ const firG = [];
   function resize() { renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
   resize(); place(0, last); raf = requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) { last = performance.now(); raf = requestAnimationFrame(frame); } else cancelAnimationFrame(raf); });
-  api = { hold: false, initCards: card.init, setCard: card.set, onCard: card.onK, setTarget(t) { target = clamp(t); }, jump(t) { target = cur = clamp(t); }, resize, stageT: (i) => i / (STAGES.length - 1), setDoor(p) { doorT = clamp(p); if (reduce) doorP = doorT; }, setStep(k) { stepK = k; }, pick(cx, cy) { const r = renderer.domElement.getBoundingClientRect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); for (const h of ray.intersectObjects(scene.children, true)) { for (let o = h.object; o; o = o.parent) { if (o.visible === false) break; if (o.userData.href) return o.userData.href; } } return ''; }, flyPrep() { if (!reduce) fly = 1; }, introHide: false, introShown: {}, showHero(i) { if (!api.introShown[names[i]]) api.introShown[names[i]] = performance.now(); },
+  api = { hold: false, guideWait() { gWait = true; }, guideJump() { gWait = false; gJump = performance.now(); }, initCards: card.init, setCard: card.set, onCard: card.onK, setTarget(t) { target = clamp(t); }, jump(t) { target = cur = clamp(t); }, resize, stageT: (i) => i / (STAGES.length - 1), setDoor(p) { doorT = clamp(p); if (reduce) doorP = doorT; }, setStep(k) { stepK = k; }, pick(cx, cy) { const r = renderer.domElement.getBoundingClientRect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); for (const h of ray.intersectObjects(scene.children, true)) { for (let o = h.object; o; o = o.parent) { if (o.visible === false) break; if (o.userData.href) return o.userData.href; } } return ''; }, flyPrep() { if (!reduce) fly = 1; }, introHide: false, introShown: {}, showHero(i) { if (!api.introShown[names[i]]) api.introShown[names[i]] = performance.now(); },
     // 最初の舞台に立つキャラの、画面上の足もとの位置と背の高さ（CSS ピクセル）。まだ読みこめていなければ null
     screenOf(i) { const c = charas[names[i]]; if (!c || fly > 0.6) return null; const r = renderer.domElement.getBoundingClientRect(), a = new THREE.Vector3().copy(c.root.position).project(camera), b = new THREE.Vector3().copy(c.root.position); b.y += CH * HERO.sc; b.project(camera); if (a.z > 1 || a.z < -1) return null; return { x: r.left + (a.x + 1) / 2 * r.width, y: r.top + (1 - a.y) / 2 * r.height, h: Math.abs(b.y - a.y) / 2 * r.height }; }, flyIn() { if (fly > 0) flyT0 = performance.now(); } };
   if (/[?&]dbg\b/.test(location.search)) window.__journey = { THREE, scene, camera, renderer, groups, place, api };   // 確認用

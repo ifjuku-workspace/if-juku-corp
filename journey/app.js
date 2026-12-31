@@ -231,6 +231,10 @@ $$('.pin img').forEach((im) => { if (!im.complete) im.addEventListener('load', (
   const bar = $('#bar');
   const lcv = document.createElement('canvas'); lcv.className = 'graf'; $('.loading__in').prepend(lcv); let mural = null, mp = 0;
   const artImg = new Image(); artImg.src = MURAL_ART;
+  // 描いているのは、たくみくん。手のスプレーが、いま描いている所へ来るように動かす。描き終えたら壁を乗り越えていく
+  const tk = document.createElement('img'); tk.className = 'grafT'; tk.alt = ''; tk.src = 'journey/img/taku_spray.webp'; $('.loading__in').append(tk); let tkx = null, tky = 0;
+  const tkMove = () => { const d = lcv.width / innerWidth, t = mural.tip, sz = tk.offsetWidth || 120, gx = t.x / d - sz * 0.12, gy = t.y / d - sz * 0.02; if (tkx == null) { tkx = gx; tky = gy; tk.classList.add('on'); } else { tkx += (gx - tkx) * 0.38; tky += (gy - tky) * 0.38; } tk.style.transform = `translate(${tkx.toFixed(1)}px,${tky.toFixed(1)}px) rotate(${(Math.sin(performance.now() / 90) * 1.5).toFixed(2)}deg)`; };
+  const tkLeap = () => { tk.style.setProperty('--x', tkx + 'px'); tk.style.setProperty('--y', tky + 'px'); tk.classList.add('leap'); };
   const buildMural = () => { if (mural) return; const d = Math.min(2, devicePixelRatio || 1); mural = createMural({ canvas: lcv, W: Math.round(innerWidth * d), H: Math.round(innerHeight * d), tokens: muralTokens(), art: artImg.complete && artImg.naturalWidth ? artImg : null, bottom: 0.9 }); };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, fast = qs.has('fast') || qs.has('bg') || qs.has('t');
   let done = false;
@@ -242,18 +246,18 @@ $$('.pin img').forEach((im) => { if (!im.complete) im.addEventListener('load', (
   // コンクリートの壁に、まずキャラの絵を、つづけてコードを、スプレーで描いていく（journey/spray.js）
   const paint = () => { bar.style.width = Math.min(100, mp * 78 + glbP * 22) + '%'; };
   const finish = () => {
-    if (done) return; done = true; mp = 1; try { buildMural(); mural.finish(); } catch (e) {} bar.style.width = '100%';
+    if (done) return; done = true; mp = 1; try { buildMural(); mural.finish(); } catch (e) {} bar.style.width = '100%'; if (!tk.classList.contains('leap')) tk.style.display = 'none';
     // 3Dの最初の描画（重い）を先に済ませておく。演出の途中で止まらないように
     if (journey) journey.hold = false;
-    const open = () => { body.classList.add('hello', 'opened', 'ready'); measure(); onScroll(); if (journey && !fast && !reduce) { journey.flyIn(); setTimeout(() => body.classList.add('landed'), 1750); } else body.classList.add('landed'); };   // カメラが止まってから、言葉が空間に出る
+    const open = () => { body.classList.add('hello', 'opened', 'ready'); measure(); onScroll(); if (journey && !fast && !reduce) { journey.flyIn(); setTimeout(() => journey.guideJump(), 1250); setTimeout(() => body.classList.add('landed'), 1750); } else body.classList.add('landed'); };   // カメラが止まってから、言葉が空間に出る
     const start = () => { if (fast || reduce) { open(); introLock.off(); return; }
-      if (journey) journey.introHide = true;
+      if (journey) { journey.introHide = true; journey.guideWait(); }
       import('./intro.js').then(({ playIntro }) => playIntro({ stage: journey, hold: () => !warmed, onReveal: open, onDone: () => { introLock.off(); measure(); onScroll(); } }), () => { open(); introLock.off(); }); };
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (fast || reduce) return start(); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(start)), 250); });
   };
   if (reduce || fast) finish();
-  else { const DUR = 5200; let last = 0;
-    const step = (now) => { if (done) return; if (!last) last = now; mp = Math.min(1, mp + Math.min(50, now - last) / DUR); last = now; const end = mural.goTo(mp); mural.paint(true); paint(); if (end || mp >= 1) return finish(); requestAnimationFrame(step); };
+  else { const DUR = 7200; let last = 0;
+    const step = (now) => { if (done) return; if (!last) last = now; mp = Math.min(1, mp + Math.min(50, now - last) / DUR); last = now; const end = mural.goTo(mp); mural.paint(true); tkMove(); paint(); if (end || mp >= 1) { mural.paint(false); tkLeap(); setTimeout(finish, 900); return; } requestAnimationFrame(step); };
     const go = () => { if (done || mural) return; buildMural(); mural.paint(false); requestAnimationFrame(step); };
     if (artImg.complete) setTimeout(go, 200); else { artImg.onload = artImg.onerror = () => setTimeout(go, 60); setTimeout(go, 1800); }   // 絵が来るのを少しだけ待つ。来なければコードだけ描く
     $('#loading').addEventListener('pointerdown', finish, { once: true }); }

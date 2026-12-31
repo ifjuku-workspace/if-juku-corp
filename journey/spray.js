@@ -31,58 +31,101 @@ function dab(col, r, rnd, core = 0.6) { const s = Math.ceil(r * 2) + 2, c = cv(s
   x.globalCompositeOperation = 'destination-out'; x.globalAlpha = 0.45; const n = Math.round(s * s / 12); for (let i = 0; i < n; i++) x.fillRect(rnd() * s, rnd() * s, 1, 1); return c; }
 
 /* o = { W, H（描く大きさ・ピクセル）, tokens: [[文字, 色], …], art: 絵（背景が透明の Image。無ければ文字だけ）, seed }
-   返すもの: canvas と、goTo(p)（0〜1 まで描き進める）, finish()（一気に描き上げる）, paint(tip)（画面へ出す） */
+   描く順: 色の霧を壁いっぱいに → キャラを 1 人ずつ（まず大きく色を置き、つぎに細かく描きこむ）→ 塗り残しを直す → コード → すきまに落書き
+   手で描くので、太さ・速さ・傾き・大きさは 1 本ごとにばらつかせる。壁いっぱいに描く
+   返すもの: canvas と、goTo(p)（0〜1 まで描き進める）, finish()（一気に描き上げる）, paint(mist)（画面へ出す）, tip（いま吹いている場所） */
+const NEON = ['#ff7a12', '#19d3ff', '#b8ff2e', '#ff3fa0', '#ffd21f', '#a56bff'];
+const DOODLE = {   // -1〜1 の中に描いた落書き
+  star: [[0, -1, 0.59, 0.81, -0.95, -0.31, 0.95, -0.31, -0.59, 0.81, 0, -1]],
+  arrow: [[-1, 0.5, -0.4, -0.1, 0.2, -0.3, 0.9, -0.2], [0.45, -0.75, 0.95, -0.2, 0.4, 0.3]],
+  zig: [[-1, -0.3, -0.5, 0.4, 0, -0.4, 0.5, 0.4, 1, -0.3]],
+  ring: [[0.9, 0, 0.6, 0.65, 0, 0.9, -0.65, 0.6, -0.9, 0, -0.6, -0.65, 0, -0.9, 0.65, -0.6, 0.95, 0.1]],
+  cross: [[-0.8, -0.8, 0.8, 0.8], [0.8, -0.8, -0.8, 0.8]],
+  crown: [[-1, 0.6, -1, -0.5, -0.5, 0.1, 0, -0.8, 0.5, 0.1, 1, -0.5, 1, 0.6, -1, 0.6]],
+  bolt: [[0.3, -1, -0.5, 0.1, 0.15, 0.1, -0.3, 1]],
+  swirl: [[0, 0, 0.3, -0.2, 0.3, 0.3, -0.3, 0.5, -0.7, 0, -0.4, -0.7, 0.4, -0.9, 0.95, -0.3, 0.9, 0.5]],
+};
+const TAGS = ['{}', '</>', 'if', '=>', '01', '?!', '()', '++'];
 export function createMural(o) {
-  const W = o.W, H = o.H, rnd = rng(o.seed || 11), port = H > W * 0.6, c = o.canvas || cv(W, H); c.width = W; c.height = H; const ctx = c.getContext('2d');
-  const { wall, grain } = concrete(W, H, 7), ink = cv(W, H), ix = ink.getContext('2d');
-  // 置き場所: 縦長は「上に絵・下にコード」、横長は「左に絵・右にコード」
-  const pad = Math.min(W, H) * 0.06, art = o.art && o.art.naturalWidth ? o.art : null, ar = art ? art.naturalWidth / art.naturalHeight : 1.5;
+  const W = o.W, H = o.H, rnd = rng(o.seed || 11), R = (a, b) => a + (b - a) * rnd(), pick = (a) => a[Math.floor(rnd() * a.length)], port = H > W, c = o.canvas || cv(W, H); c.width = W; c.height = H; const ctx = c.getContext('2d');
+  const { wall, grain } = concrete(W, H, 7), ink = cv(W, H), ix = ink.getContext('2d'), haze = cv(W, H), hx = haze.getContext('2d'), m = Math.min(W, H);
+  // 置き場所（壁いっぱいに使う）: 縦長は「上に絵・下にコード」、横長は「左に絵・右にコード」
+  const pad = m * 0.05, art = o.art && o.art.naturalWidth ? o.art : null, ar = art ? art.naturalWidth / art.naturalHeight : 1.5;
   let A = null, B;
-  if (port) { const aw = Math.min(W - pad * 1.2, H * (H > W ? 0.31 : 0.44) * ar), ah = aw / ar, ay = H * (o.top || (H > W ? 0.075 : 0.05)); if (art) A = { x: (W - aw) / 2, y: ay, w: aw, h: ah }; const by = art ? ay + ah + H * 0.025 : H * 0.1; B = { x: pad, y: by, w: W - pad * 2, h: H * (o.bottom || 0.93) - by }; }
-  else { const aw = art ? Math.min(W * 0.46, (H - pad * 2) * ar) : 0, ah = aw / ar; if (art) A = { x: pad * 0.8, y: (H - ah) / 2, w: aw, h: ah }; const bx = art ? pad * 1.4 + aw : pad; B = { x: bx, y: pad * 1.2, w: W - bx - pad, h: H - pad * 2.4 }; }
-  // ---- コードを線に直す ----
+  if (port) { const aw = Math.min(W * 0.99, H * 0.4 * ar), ah = aw / ar, ay = H * (o.top || 0.05); if (art) A = { x: (W - aw) / 2, y: ay, w: aw, h: ah }; const by = art ? ay + ah + H * 0.012 : H * 0.08; B = { x: pad * 0.8, y: by, w: W - pad * 1.6, h: H * (o.bottom || 0.95) - by }; }
+  else { const ah = art ? Math.min(H * 0.7, W * 0.56 / ar) : 0, aw = ah * ar; if (art) A = { x: pad * 0.4, y: pad * 0.5, w: aw, h: ah }; const bx = art ? A.x + aw + pad * 0.5 : pad; B = { x: bx, y: pad * 0.9, w: W - bx - pad * 0.7, h: H * (o.bottom || 1) - pad * 1.8 }; }
+  const segs = [];   // seg = { p: [x,y,…], len, col, r, kind: 'cloud' | 'u' | 'd' | 'ink', f: 1 ピクセル進むのにかかる手間, ph } / 休み = { pause: 手間 }
+  const push = (p, col, rr, kind, f) => { let len = 0; for (let i = 2; i < p.length; i += 2) len += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); segs.push({ p, len: Math.max(len, 0.01), col, r: rr, kind, f: f * R(0.75, 1.35), ph: rnd() * 6.28 }); };
+  const rest = (v) => segs.push({ pause: v });
+  // 1. 色の霧: 壁いっぱいに、大きく
+  for (let i = 0, n = 12 + Math.floor(rnd() * 5); i < n; i++) { const p = []; let x = R(0, W), y = R(0, H); for (let k = 0, q = 3 + Math.floor(rnd() * 3); k < q; k++) { p.push(x, y); x = Math.min(W, Math.max(0, x + R(-0.45, 0.45) * W)); y = Math.min(H, Math.max(0, y + R(-0.3, 0.3) * H)); } push(p, NEON[i % NEON.length], Math.round(m * R(0.08, 0.17) / 6) * 6, 'cloud', 0.1); }
+  // 2. キャラの絵: 1 人ずつ。順番も、筆の向きも、ばらばら
+  if (A) { const cols = [0, 1, 2, 3, 4].sort(() => rnd() - 0.5), cwid = A.w / 5, detail = [];
+    for (const ci of cols) { const x0 = A.x + ci * cwid, lo = x0 - cwid * 0.12, hi = x0 + cwid * 1.12;
+      for (let u = 0; u < 2; u++) { const p = [], n = 5 + Math.floor(rnd() * 3), up = rnd() < 0.4; for (let k = 0; k <= n; k++) { const t = up ? 1 - k / n : k / n; p.push((k % 2 ? hi : lo) + R(-0.1, 0.1) * cwid, A.y + (t + R(-0.06, 0.06)) * A.h); } push(p, '#fff', Math.round(A.h * R(0.13, 0.19)), 'u', 0.3); }
+      rest(m * R(0.05, 0.25));
+      { const p = [], rows = 8 + Math.floor(rnd() * 3), up = rnd() < 0.3; for (let k = 0; k < rows; k++) { const t = up ? 1 - (k + 0.5) / rows : (k + 0.5) / rows, y = A.y + t * A.h, l = lo + R(-0.05, 0.3) * cwid, r2 = hi - R(-0.05, 0.3) * cwid; if (k % 2) p.push(r2, y + R(-0.02, 0.02) * A.h, l, y + R(-0.03, 0.03) * A.h); else p.push(l, y + R(-0.02, 0.02) * A.h, r2, y + R(-0.03, 0.03) * A.h); }
+        const rr = Math.round(A.h * R(0.065, 0.095)); push(p, '#fff', rr, 'd', 0.32); detail.push([p, rr]); }
+      rest(m * R(0.1, 0.5)); }
+    // 塗り残しを見つけて、あとから直す
+    const cell = A.h / 24, gw = Math.ceil(A.w / cell), gh = Math.ceil(A.h / cell), cov = new Uint8Array(gw * gh);
+    for (const [p, rr] of detail) for (let i = 2; i < p.length; i += 2) { const l = Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]), n = Math.ceil(l / (cell * 0.5)); for (let k = 0; k <= n; k++) { const x = p[i - 2] + (p[i] - p[i - 2]) * k / n - A.x, y = p[i - 1] + (p[i + 1] - p[i - 1]) * k / n - A.y, q = rr * 0.72; for (let gy = Math.max(0, Math.floor((y - q) / cell)); gy <= Math.min(gh - 1, Math.floor((y + q) / cell)); gy++) for (let gx = Math.max(0, Math.floor((x - q) / cell)); gx <= Math.min(gw - 1, Math.floor((x + q) / cell)); gx++) if (Math.hypot((gx + 0.5) * cell - x, (gy + 0.5) * cell - y) < q) cov[gy * gw + gx] = 1; } }
+    const miss = []; for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) if (!cov[gy * gw + gx]) miss.push([gx, gy]);
+    const blocks = new Map(); for (const [gx, gy] of miss) { const k = Math.floor(gx / 5) + ',' + Math.floor(gy / 5); if (!blocks.has(k)) blocks.set(k, []); blocks.get(k).push(gx, gy); }
+    for (const v of [...blocks.values()].sort(() => rnd() - 0.5)) { const p = []; for (let i = 0; i < v.length; i += 2) p.push(A.x + (v[i] + 0.5) * cell, A.y + (v[i + 1] + 0.5) * cell); if (p.length === 2) p.push(p[0] + cell, p[1] + cell * 0.4); push(p, '#fff', Math.round(A.h * 0.075), 'd', 0.5); if (rnd() < 0.3) rest(m * R(0.05, 0.2)); }
+    rest(m * 0.5); }
+  // 3. コード: 書き順どおり。字の大きさ・傾き・すきま・太さは少しずつ不ぞろい
   const lines = [[]]; for (const [str, col] of o.tokens) for (const ch of str) { if (ch === '\n') lines.push([]); else lines[lines.length - 1].push([ch, col]); }
-  const CX = 0.84, SP = 10, LH = 40, adv = (ch) => (ch === ' ' ? SP : ((GLYPH[ch] || GLYPH['?'])[0] + 1) * CX), lw = (l) => l.reduce((a, [ch]) => a + adv(ch), 0);
-  const sc = Math.min(B.w / Math.max(1, ...lines.map(lw)), B.h / (lines.length * LH)) * 0.98, lhp = Math.min(B.h / lines.length, sc * 52), r = Math.max(1.6, sc * 2.5);
-  const segs = [], drips = [];   // seg = { p: [x,y,…], len, col, r, art }
-  const push = (p, col, rr, isArt) => { let len = 0; for (let i = 2; i < p.length; i += 2) len += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); segs.push({ p, len: Math.max(len, 0.01), col, r: rr, art: !!isArt }); };
-  if (A) { const rows = 7, rr = A.h / rows * 1.05, p = []; for (let j = 0; j < rows; j++) { const y = A.y + (j + 0.5) * A.h / rows, n = 9; for (let k = 0; k <= n; k++) { const t = j % 2 ? 1 - k / n : k / n; p.push(A.x + t * A.w, y + Math.sin(k * 1.7 + j) * rr * 0.16); } } push(p, '#fff', rr, true); }
-  const y0 = B.y + (B.h - lhp * lines.length) / 2;
-  lines.forEach((l, li) => { let x = B.x + (li % 3) * sc * 3; const base = y0 + (li + 0.5) * lhp + sc * 11, tilt = (rnd() - 0.5) * 0.018;
-    for (const [ch, col] of l) { if (ch === ' ') { x += SP * sc; continue; } const g = GLYPH[ch] || GLYPH['?'], k = sc * (0.95 + rnd() * 0.1), oy = (rnd() - 0.5) * sc * 2.2, strokes = g[1].split('|');
-      strokes.forEach((s, si) => { const v = s.split(' ').map(Number), p = []; for (let i = 0; i < v.length; i += 2) { const ux = v[i] * CX + (22 - v[i + 1]) * 0.16, uy = v[i + 1] - 22; p.push(x + ux * k, base + oy + uy * k + (x - B.x) * tilt); } if (p.length === 2) p.push(p[0] + 0.5, p[1]); push(p, col, r);
-        if (si === strokes.length - 1 && rnd() < 0.085) drips.push({ at: segs.length - 1, x: p[p.length - 2], y: p[p.length - 1], col, len: sc * (9 + rnd() * 22), w: r * 0.55, d: 0 }); });
-      x += adv(ch) * sc; } });
-  const total = segs.reduce((a, s) => a + s.len, 0);
+  const CX = 0.84, SP = 10, LH = 38, adv = (ch) => (ch === ' ' ? SP : ((GLYPH[ch] || GLYPH['?'])[0] + 1) * CX), lw = (l) => l.reduce((a, [ch]) => a + adv(ch), 0);
+  const sc = Math.min(B.w / Math.max(1, ...lines.map(lw)) * 0.95, B.h / (lines.length * LH)), lhp = Math.min(B.h / lines.length, sc * 70), r = Math.max(1.9, sc * 3.2), drips = [];
+  const q4 = (v) => Math.max(1.5, Math.round(v * 4) / 4), y0 = B.y + (B.h - lhp * lines.length) / 2;
+  const glyphAt = (ch, x, base, k, rot, col, rr, f) => { const g = GLYPH[ch] || GLYPH['?'], strokes = g[1].split('|'), cxm = x + g[0] * CX * k / 2, cym = base - 11 * k, cs = Math.cos(rot), sn = Math.sin(rot);
+    strokes.forEach((st, si) => { const v = st.split(' ').map(Number), p = []; for (let i = 0; i < v.length; i += 2) { const px = x + (v[i] * CX + (22 - v[i + 1]) * 0.16) * k - cxm, py = base + (v[i + 1] - 22) * k - cym; p.push(cxm + px * cs - py * sn + R(-0.5, 0.5) * k, cym + px * sn + py * cs + R(-0.5, 0.5) * k); } if (p.length === 2) p.push(p[0] + 0.6, p[1]);
+      push(p, col, q4(rr * R(0.78, 1.3)), 'ink', f); if (si === strokes.length - 1 && rnd() < 0.1) drips.push({ at: segs.length - 1, x: p[p.length - 2], y: p[p.length - 1], col, len: k * R(8, 34), w: q4(rr * 0.55), d: 0 }); }); };
+  lines.forEach((l, li) => { const slack = Math.max(0, B.w - lw(l) * sc * 1.04); let x = B.x + rnd() * Math.min(slack, B.w * 0.1); const base = y0 + (li + 0.5) * lhp + sc * 11 + R(-0.12, 0.12) * lhp, tilt = R(-0.03, 0.03), x00 = x; let word = true; if (l.length) rest(m * R(0.1, 0.4));
+    for (const [ch, col] of l) { if (ch === ' ') { x += SP * sc * R(0.7, 1.4); word = true; continue; } if (word) { rest(m * R(0, 0.12)); word = false; }
+      const k = sc * R(0.86, 1.14); glyphAt(ch, x, base + R(-1.6, 1.6) * sc + (x - x00) * tilt, k, R(-0.09, 0.09) + tilt, col, r, 1); x += adv(ch) * sc * R(0.94, 1.04); } });
+  // 4. 落書き: あいているところを埋める（星・矢印・ぐるぐる・短いタグ）
+  { const g = m * 0.17, gw = Math.ceil(W / g), gh = Math.ceil(H / g), free = [], hit = (b, x, y) => b && x > b.x - g * 0.35 && x < b.x + b.w + g * 0.35 && y > b.y - g * 0.3 && y < b.y + b.h + g * 0.3;
+    for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) { const x = (gx + 0.5) * W / gw, y = (gy + 0.5) * H / gh; if (!hit(A, x, y) && !hit(B, x, y) && y < H * (o.bottom || 1)) free.push([x, y]); }
+    free.sort(() => rnd() - 0.5); rest(m * 0.3);
+    for (const [fx, fy] of free.slice(0, 22)) { const col = pick(NEON), size = g * R(0.3, 0.46), cx = fx + R(-0.12, 0.12) * g, cy = fy + R(-0.12, 0.12) * g, rot = R(-0.5, 0.5), rr = q4(m * R(0.006, 0.012));
+      if (rnd() < 0.42) { const t = pick(TAGS), k = size * 2 / (t.length * 20); let x = cx - t.length * 10 * CX * k; for (const ch of t) { glyphAt(ch, x, cy + 11 * k, k, rot * 0.4, col, rr, 0.7); x += adv(ch) * k; } }
+      else for (const st of DOODLE[pick(Object.keys(DOODLE))]) { const p = [], cs = Math.cos(rot), sn = Math.sin(rot); for (let i = 0; i < st.length; i += 2) { const px = st[i] * size * R(0.92, 1.08), py = st[i + 1] * size * R(0.92, 1.08); p.push(cx + px * cs - py * sn, cy + px * sn + py * cs); } push(p, col, rr, 'ink', 0.7); if (rnd() < 0.25) drips.push({ at: segs.length - 1, x: p[p.length - 2], y: p[p.length - 1], col, len: size * R(0.3, 0.9), w: q4(rr * 0.55), d: 0 }); }
+      rest(m * R(0.02, 0.2)); } }
+  const cost = (s) => (s.pause != null ? s.pause : s.len * s.f), total = segs.reduce((a, s) => a + cost(s), 0);
   // ---- 描く ----
-  const dabs = new Map(), dabOf = (col, rr, core) => { const k = col + '|' + rr.toFixed(1) + (core || ''); let d = dabs.get(k); if (!d) dabs.set(k, d = dab(col, rr, rnd, core)); return d; };
-  const mask = A ? cv(A.w, A.h) : null, mx = mask && mask.getContext('2d'), artL = A ? cv(A.w, A.h) : null, ax = artL && artL.getContext('2d'); let artDirty = true;
-  let si = 0, sd = 0, done = 0, tipX = segs.length ? segs[0].p[0] : 0, tipY = segs.length ? segs[0].p[1] : 0, tipCol = '#fff', fresh = 0;
-  const stamp = (s, x, y) => {
-    if (s.art) { const d = dabOf('#fff', s.r, 0.45); mx.globalAlpha = 0.7; mx.drawImage(d, x - A.x - d.width / 2 + (rnd() - 0.5) * s.r * 0.3, y - A.y - d.height / 2 + (rnd() - 0.5) * s.r * 0.3); artDirty = true; return; }
-    const d = dabOf(s.col, s.r), j = s.r * 0.35; ix.globalAlpha = 0.95; ix.drawImage(d, x - d.width / 2 + (rnd() - 0.5) * j, y - d.height / 2 + (rnd() - 0.5) * j);
-    if (rnd() < 0.5) { const h = dabOf(s.col, s.r * 4.2, 0.02); ix.globalAlpha = 0.07; ix.drawImage(h, x - h.width / 2, y - h.height / 2); }   // まわりにふわっと広がる霧
-    if (rnd() < 0.2) { const a = rnd() * 6.28, q = s.r * (2 + rnd() * 5); ix.globalAlpha = 0.5; ix.fillStyle = s.col; ix.fillRect(x + Math.cos(a) * q, y + Math.sin(a) * q, Math.max(1, s.r * 0.3), Math.max(1, s.r * 0.3)); } };
-  const goTo = (p) => { const target = Math.min(1, p) * total;
-    while (si < segs.length && done < target) { const s = segs[si], step = Math.max(0.6, s.r * (s.art ? 0.22 : 0.3)), room = Math.min(s.len - sd, target - done);
-      for (let t = 0; t < room; t += step) { let d = sd + t, i = 2; for (; i < s.p.length - 2; i += 2) { const l = Math.hypot(s.p[i] - s.p[i - 2], s.p[i + 1] - s.p[i - 1]); if (d <= l) break; d -= l; }
-        const l = Math.hypot(s.p[i] - s.p[i - 2], s.p[i + 1] - s.p[i - 1]) || 1, f = Math.min(1, d / l); tipX = s.p[i - 2] + (s.p[i] - s.p[i - 2]) * f; tipY = s.p[i - 1] + (s.p[i + 1] - s.p[i - 1]) * f; stamp(s, tipX, tipY); }
-      sd += room; done += room; tipCol = s.art ? '#ffffff' : s.col; if (sd >= s.len - 1e-6) { si++; sd = 0; } }
-    for (const dr of drips) if (dr.at < si && dr.d < dr.len) { const to = Math.min(dr.len, dr.d + (p >= 1 ? dr.len : Math.max(0.4, (dr.len - dr.d) * 0.06))), d = dabOf(dr.col, dr.w, 0.7); ix.globalAlpha = 0.8; for (let y = dr.d; y < to; y += 0.5) ix.drawImage(d, dr.x - d.width / 2, dr.y + y - d.height / 2); dr.d = to; }   // たれ
-    fresh = 1; return done >= total - 1e-3; };
-  const paint = (showTip) => { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.drawImage(wall, 0, 0);
-    if (A) { if (artDirty) { artDirty = false; ax.globalCompositeOperation = 'source-over'; ax.clearRect(0, 0, artL.width, artL.height); ax.drawImage(art, 0, 0, artL.width, artL.height); ax.globalCompositeOperation = 'destination-in'; ax.drawImage(mask, 0, 0); } ctx.globalAlpha = 0.93; ctx.drawImage(artL, A.x, A.y); }
+  const dabs = new Map(), dabOf = (col, rr, core) => { const k = col + '|' + rr.toFixed(2) + (core || ''); let d = dabs.get(k); if (!d) dabs.set(k, d = dab(col, rr, rnd, core)); return d; };
+  const mk = () => (A ? cv(A.w, A.h) : null), m1 = mk(), m2 = mk(), L1 = mk(), L2 = mk(), under = mk(); let dirty1 = true, dirty2 = true;
+  if (A) { const t = cv(A.w / 6, A.h / 6), tx = t.getContext('2d'); tx.imageSmoothingQuality = 'high'; tx.drawImage(art, 0, 0, t.width, t.height); const t2 = cv(A.w / 16, A.h / 16), t2x = t2.getContext('2d'); t2x.imageSmoothingQuality = 'high'; t2x.drawImage(t, 0, 0, t2.width, t2.height); tx.clearRect(0, 0, t.width, t.height); tx.drawImage(t2, 0, 0, t.width, t.height); const ux = under.getContext('2d'); ux.imageSmoothingEnabled = true; ux.imageSmoothingQuality = 'high'; ux.drawImage(t, 0, 0, under.width, under.height); }   // 下塗り: 細かいところのない、色のかたまり
+  let si = 0, sd = 0, done = 0; const tip = { x: W / 2, y: H / 2, on: false, r: r };
+  const stamp = (s, x, y) => { const j = s.r * 0.3, jx = (rnd() - 0.5) * j, jy = (rnd() - 0.5) * j;
+    if (s.kind === 'cloud') { const d = dabOf(s.col, s.r, 0.15); hx.globalAlpha = 0.09; hx.drawImage(d, x - d.width / 2 + jx, y - d.height / 2 + jy); return; }
+    if (s.kind === 'u' || s.kind === 'd') { const d = dabOf('#fff', s.r, s.kind === 'u' ? 0.3 : 0.5), mc = (s.kind === 'u' ? m1 : m2).getContext('2d'); mc.globalAlpha = s.kind === 'u' ? 0.5 : 0.8; mc.drawImage(d, x - A.x - d.width / 2 + jx, y - A.y - d.height / 2 + jy); if (s.kind === 'u') dirty1 = true; else dirty2 = true; return; }
+    const d = dabOf(s.col, s.r); ix.globalAlpha = 0.72 + 0.26 * Math.sin(s.ph + (x + y) * 0.05); ix.drawImage(d, x - d.width / 2 + jx, y - d.height / 2 + jy);
+    if (rnd() < 0.5) { const h = dabOf(s.col, Math.round(s.r * 4.2), 0.02); ix.globalAlpha = 0.07; ix.drawImage(h, x - h.width / 2, y - h.height / 2); }   // まわりにふわっと広がる霧
+    if (rnd() < 0.22) { const a = rnd() * 6.28, q = s.r * (2 + rnd() * 6); ix.globalAlpha = 0.5; ix.fillStyle = s.col; ix.fillRect(x + Math.cos(a) * q, y + Math.sin(a) * q, Math.max(1, s.r * 0.3), Math.max(1, s.r * 0.3)); } };
+  const goTo = (pp) => { const target = Math.min(1, pp) * total; tip.on = false;
+    while (si < segs.length && done < target) { const s = segs[si];
+      if (s.pause != null) { const room = Math.min(s.pause - sd, target - done); sd += room; done += room; if (sd >= s.pause - 1e-6) { si++; sd = 0; } continue; }
+      const step = Math.max(0.6, s.r * (s.kind === 'ink' ? 0.3 : 0.22)), room = Math.min(s.len * s.f - sd, target - done), from = sd / s.f, span = room / s.f;
+      for (let t = 0; t < span; t += step) { let d = from + t, i = 2; for (; i < s.p.length - 2; i += 2) { const l = Math.hypot(s.p[i] - s.p[i - 2], s.p[i + 1] - s.p[i - 1]); if (d <= l) break; d -= l; }
+        const l = Math.hypot(s.p[i] - s.p[i - 2], s.p[i + 1] - s.p[i - 1]) || 1, f = Math.min(1, d / l); tip.x = s.p[i - 2] + (s.p[i] - s.p[i - 2]) * f; tip.y = s.p[i - 1] + (s.p[i + 1] - s.p[i - 1]) * f; stamp(s, tip.x, tip.y); }
+      sd += room; done += room; tip.on = true; tip.r = s.r; if (sd >= s.len * s.f - 1e-6) { si++; sd = 0; } }
+    for (const dr of drips) if (dr.at < si && dr.d < dr.len) { const to = Math.min(dr.len, dr.d + (pp >= 1 ? dr.len : Math.max(0.4, (dr.len - dr.d) * 0.05))), d = dabOf(dr.col, dr.w, 0.7); ix.globalAlpha = 0.8; for (let y = dr.d; y < to; y += 0.5) ix.drawImage(d, dr.x - d.width / 2, dr.y + y - d.height / 2); dr.d = to; }   // たれ
+    return done >= total - 1e-3; };
+  const comp = (L, src, mask) => { const x = L.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, L.width, L.height); x.drawImage(src, 0, 0, L.width, L.height); x.globalCompositeOperation = 'destination-in'; x.drawImage(mask, 0, 0); };
+  const paint = (mist) => { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.drawImage(wall, 0, 0); ctx.globalAlpha = 0.6; ctx.drawImage(haze, 0, 0);
+    if (A) { if (dirty1) { dirty1 = false; comp(L1, under, m1); } if (dirty2) { dirty2 = false; comp(L2, art, m2); } ctx.globalAlpha = 0.9; ctx.drawImage(L1, A.x, A.y); ctx.globalAlpha = 0.95; ctx.drawImage(L2, A.x, A.y); }
     ctx.globalAlpha = 0.96; ctx.drawImage(ink, 0, 0);
     ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = 0.62; ctx.drawImage(grain, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;   // 壁のざらつき・継ぎ目・穴が、塗った上にも透ける
-    if (showTip && done < total) { const u = Math.min(W, H) / 400, big = si < segs.length && segs[si].art, mr = (big ? 46 : 22) * u, m = ctx.createRadialGradient(tipX, tipY, 0, tipX, tipY, mr); m.addColorStop(0, 'rgba(255,255,255,.55)'); m.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = m; ctx.fillRect(tipX - mr, tipY - mr, mr * 2, mr * 2);
-      ctx.save(); ctx.translate(tipX + 30 * u, tipY + 26 * u); ctx.rotate(-0.72); const cw = 15 * u, ch = 34 * u;   // スプレー缶（先から、いま描いている所へ霧が出る）
-      ctx.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 14; i++) { const t = Math.random(), sp = (Math.random() - 0.5) * t * 16 * u; ctx.fillRect(sp, -ch * 0.62 - t * 30 * u, 1.6 * u, 1.6 * u); }
-      ctx.fillStyle = '#17191e'; ctx.beginPath(); ctx.roundRect(-cw / 2, -ch * 0.3, cw, ch, cw * 0.2); ctx.fill(); ctx.fillStyle = tipCol === '#ffffff' ? '#ff7a12' : tipCol; ctx.fillRect(-cw / 2, ch * 0.02, cw, ch * 0.34);
-      ctx.fillStyle = '#c9ccd2'; ctx.beginPath(); ctx.roundRect(-cw * 0.34, -ch * 0.44, cw * 0.68, ch * 0.16, 2 * u); ctx.fill(); ctx.fillStyle = '#17191e'; ctx.fillRect(-cw * 0.15, -ch * 0.57, cw * 0.3, ch * 0.14); ctx.restore(); } };
-  return { canvas: c, goTo, paint, finish() { goTo(1); goTo(1); paint(false); }, get artShare() { return A ? segs[0].len / total : 0; } };
+    if (mist && tip.on && done < total) { const mr = Math.max(m * 0.045, tip.r * 2.2), g = ctx.createRadialGradient(tip.x, tip.y, 0, tip.x, tip.y, mr); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(tip.x - mr, tip.y - mr, mr * 2, mr * 2); } };
+  return { canvas: c, goTo, paint, tip, finish() { goTo(1); goTo(1); paint(false); } };
 }
 
 // 幕開けのコード（ぱっと見はふつうの英語のコード。よく読むと if(塾) の考え方になっている）と、スプレーの色
 export const MURAL_TEXT = 'import { you } from "if(juku)";\n\nlet wish = you.dream("what if");\nfor (const step of wish.steps) {\n  if (!step.doable) continue;\n  try { step.start(); }\n  catch (e) { step.retry(); }\n}\nreturn you.life.open();';
 export const muralTokens = () => { const out = []; MURAL_TEXT.replace(/("[^"]*")|\b(import|from|let|const|for|of|if|continue|try|catch|while|return)\b|([A-Za-z_]\w*)(?=\()|([\s\S])/g, (m, str, kw, fn) => { out.push([m, str ? '#b8ff2e' : kw ? '#ff7a12' : fn ? '#19d3ff' : '#fdfdf6']); return m; }); return out; };
 export const MURAL_ART = new URL('./img/graf_cast.webp', import.meta.url).href;
+// 壁画の壁の上（たくみくんが乗り越えてくる場所）。3D の側で入れる: { o: 壁のかたまり, l: その中での位置 }
+export const muralSpot = { o: null, l: null };

@@ -134,4 +134,6 @@ export const MURAL_ART_P = new URL('./img/mural_p.webp?v=3', import.meta.url).hr
 export const MURAL_EMPTY_P = new URL('./img/mural_p_empty.webp', import.meta.url).href, MURAL_EMPTY_L = new URL('./img/mural_l_empty.webp', import.meta.url).href;
 export const MURAL_WHO = { p: { getabako: [0.17, 0.22], suguru: [0.5, 0.2], ai: [0.8, 0.22], toshiya: [0.2, 0.85], gengoro: [0.8, 0.82] }, l: { getabako: [0.13, 0.35], suguru: [0.32, 0.33], ai: [0.5, 0.3], toshiya: [0.68, 0.33], gengoro: [0.87, 0.32] } };
 // 壁画の壁の上（たくみくんが乗り越えてくる場所）。3D の側で入れる: { o: 壁のかたまり, l: その中での位置 }
+// 絵を描く前の、打ちっぱなしの壁だけを先に出す（開いた瞬間から同じ壁が見えるように）
+export function wallOnly(c, W, H) { c.width = W; c.height = H; c.getContext('2d').drawImage(concrete(W, H, 7).wall, 0, 0); return c; }
 export const muralSpot = { o: null, l: null, w: 1, h: 1, walls: [] };   // h = 壁の高さ, walls = 壁に貼る絵（幕開けで描いた canvas をそのまま貼る）

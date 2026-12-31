@@ -1,6 +1,6 @@
 // if塾株式会社 3Dの旅: スクロールと中身の出し入れ、幕開け、紙（ひらく）、各場面の部品
 import { createJourney, STAGES } from './scene.js';
-import { createMural, MURAL_ART_P, MURAL_ART_L, MURAL_EMPTY_P, MURAL_EMPTY_L, MURAL_WHO, muralSpot } from './spray.js';
+import { createMural, MURAL_ART_P, MURAL_ART_L, MURAL_EMPTY_P, MURAL_EMPTY_L, MURAL_WHO, muralSpot, wallOnly } from './spray.js';
 
 const root = document.documentElement, body = document.body;
 const $ = (s, p = document) => p.querySelector(s), $$ = (s, p = document) => [...p.querySelectorAll(s)];
@@ -229,13 +229,17 @@ $$('.pin img').forEach((im) => { if (!im.complete) im.addEventListener('load', (
 /* ---------- 幕開け: 黒い画面にコードが打たれ、5人がドット絵から3Dへ進化しながら歩いて、本物のページがあらわれる（intro.js）---------- */
 { // ぱっと見はふつうの英語のコード。よく読むと if(塾) の考え方になっている
   const bar = $('#bar');
-  const lcv = document.createElement('canvas'); lcv.className = 'graf'; $('.loading__in').prepend(lcv); let mural = null, mp = 0;
+  const lcv = document.createElement('canvas'); lcv.className = 'graf'; $('.loading__in').prepend(lcv); let mural = null, mp = 0; try { const d0 = Math.min(2, devicePixelRatio || 1); wallOnly(lcv, Math.round(innerWidth * d0), Math.round(innerHeight * d0)); } catch (e) {}
   const artImg = new Image(); artImg.src = innerHeight > innerWidth ? MURAL_ART_P : MURAL_ART_L;
   const toWall = () => { muralSpot.canvas = lcv; for (const t of muralSpot.walls) { t.dispose(); t.image = lcv; t.needsUpdate = true; } };   // 描いた壁を、そのまま 3D の壁に貼る
   const tall = innerHeight > innerWidth, emptyImg = new Image(); emptyImg.src = tall ? MURAL_EMPTY_P : MURAL_EMPTY_L; let emptyCv = null;
   // 5 人が飛び出したあとの壁（人の形に抜けた絵）を作っておき、飛び出す瞬間に 3D の壁へ貼り替える
   const buildEmpty = () => { if (emptyCv || !(emptyImg.complete && emptyImg.naturalWidth) || !lcv.width) return; try { emptyCv = createMural({ W: lcv.width, H: lcv.height, art: emptyImg, full: true }).canvas; const m2 = createMural({ canvas: emptyCv, W: lcv.width, H: lcv.height, art: emptyImg, full: true }); m2.finish(); } catch (e) { emptyCv = null; } };
-  const popOut = () => { buildEmpty(); const r = mural && mural.rect, pts = {}; if (r) for (const [n, [u, v]] of Object.entries(MURAL_WHO[tall ? 'p' : 'l'])) pts[n] = [r.x + u * r.w, r.y + v * r.h]; journey.popOut(pts); if (emptyCv) { muralSpot.canvas = emptyCv; for (const t of muralSpot.walls) { t.dispose(); t.image = emptyCv; t.needsUpdate = true; } } };
+  const POP_ORDER = ['ai', 'suguru', 'toshiya', 'getabako', 'gengoro'];
+  const popOut = () => { buildEmpty(); const r = mural && mural.rect, pts = {}; if (r) for (const [n, [u, v]] of Object.entries(MURAL_WHO[tall ? 'p' : 'l'])) pts[n] = [r.x + u * r.w, r.y + v * r.h]; journey.popOut(pts);
+    const up = () => { for (const t of muralSpot.walls) t.needsUpdate = true; }, W = lcv.width, H = lcv.height, x = lcv.getContext('2d');
+    if (emptyCv && r) POP_ORDER.forEach((n, k) => setTimeout(() => { const q = pts[n]; if (!q) return; const rx = r.w * W * (tall ? 0.25 : 0.13), ry = r.h * H * (tall ? 0.2 : 0.3); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.beginPath(); x.ellipse(q[0] * W, q[1] * H, rx, ry, 0, 0, 7); x.clip(); x.drawImage(emptyCv, 0, 0); x.restore(); up(); }, 380 + k * 240));   /* 光ったところから、その子の絵が消える */
+    setTimeout(() => { if (emptyCv) { muralSpot.canvas = emptyCv; for (const t of muralSpot.walls) { t.dispose(); t.image = emptyCv; t.needsUpdate = true; } } }, 380 + 5 * 240 + 250); };
   // はしごは先に何本か、高さと位置を変えて立てかけておく。たくみくんは登り降りし、床を走って、はしごを乗りかえる
   const lads = []; { const n = tall ? 4 : 6, tops = [0.07, 0.36, 0.1, 0.44, 0.16, 0.3]; for (let k = 0; k < n; k++) { const x = innerWidth * ((k + 0.5) / n + (k % 2 ? 0.02 : -0.02)), top = innerHeight * tops[k % tops.length], el = document.createElement('i'); el.className = 'grafL'; el.style.cssText = `left:${x.toFixed(0)}px;top:${top.toFixed(0)}px;height:${Math.ceil(innerHeight - top)}px;rotate:${(k % 2 ? 1.5 : -1.5)}deg`; $('.loading__in').append(el); lads.push({ x, top, el }); } }
   // 描いているのは、たくみくん。手のスプレーが、いま描いている所へ来るように動かす。描き終えたら壁を乗り越えていく

@@ -1222,3 +1222,6 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 .grafL { opacity:1; margin-left:calc(clamp(26px,8vmin,46px) / -2); transform-origin:50% 100%; transition:opacity .45s, transform .5s ease-in; }
 .grafL.out { opacity:0; transform:rotate(14deg) translateY(30px); }
 .grafT { z-index:2; }
+/* 幕開け: 開いた瞬間から、絵を描く壁と同じ壁を出す（別の壁が一瞬見えないように） */
+.loading { background:#8f918e url("img/wall_p.jpg") center / 100% 100% no-repeat; }
+@media (orientation:landscape) { .loading { background-image:url("img/wall_l.jpg"); } }

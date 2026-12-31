@@ -1225,3 +1225,5 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 /* 幕開け: 開いた瞬間から、絵を描く壁と同じ壁を出す（別の壁が一瞬見えないように） */
 .loading { background:#8f918e url("img/wall_p.jpg") center / 100% 100% no-repeat; }
 @media (orientation:landscape) { .loading { background-image:url("img/wall_l.jpg"); } }
+/* インターンのボタン: 「ひらく」が枠の外へ出ないように、中の文字は幅に合わせて縮む */
+.ibn { grid-template-columns:auto minmax(0,1fr) auto; gap:8px; } .ibn span { min-width:0; } .ibn b { font-size:clamp(15px,4.4vw,17px); letter-spacing:.02em; } .ibn small { white-space:nowrap; } .ibn em { font-size:15px; }

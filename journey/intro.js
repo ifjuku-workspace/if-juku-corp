@@ -1,6 +1,6 @@
 // 幕開け: 5人が歩きながら、デジタル表現の歴史をたどる
 // 単色の荒いドット → 8bit → 16bit → 32bit（初期の3D）→ 光の線が通ると、本物の3Dのページがあらわれる
-// 画面に出すひとことは、時代が進むごとに 1 つずつ。つなげると会社の説明になる: 若者を育てる → AIを使いこなす → 企業の課題を → 解決する会社
+// 画面に出すひとことは、時代が進むごとに 1 つずつ。つなげると会社の説明になる: 若者が育つ場所 → AIを使いこなして → 企業の課題を → 解決する会社
 // 絵は立体のモデルから書き出した歩くコマ（img/walk.webp・横8コマ×5人）を、時代ごとの解像度と色数に落として使う
 const FW = 192, FH = 256, NF = 8, WHO = 5;
 const ERA_AT = [0, 2.0, 3.5, 5.0, 6.5], WIPE = 0.6, OUT = 1.9;   // 時代が切りかわる時刻（秒）・線が通る時間・歩き去る時間
@@ -13,8 +13,8 @@ const near = (pal, r, g, b) => { let k = 0, bd = 1e9; for (let i = 0; i < pal.le
 
 // 時代ごとの決まり: px = 1ドットの大きさ（画面のピクセル）、q = 色の落とし方、line = ふちどりの色
 const ERAS = [
-  { id: 'mono', px: 8, label: '若者を育てる', fr: [2, 6], line: GB[0], q: (r, g, b) => { const l = r * 0.4 + g * 0.45 + b * 0.15; return GB[l > 168 ? 3 : l > 96 ? 2 : l > 44 ? 1 : 0]; } },
-  { id: '8bit', px: 6, label: 'AIを使いこなす', fr: [0, 2, 4, 6], cols: 4, line: [0, 0, 0], q: (r, g, b) => { const m = (r + g + b) / 3, f = (v) => Math.max(0, Math.min(255, (m + (v - m) * 1.7) * 1.12 + 6)); return near(FC, f(r), f(g), f(b)); } },
+  { id: 'mono', px: 8, label: '若者が育つ場所', fr: [2, 6], line: GB[0], q: (r, g, b) => { const l = r * 0.4 + g * 0.45 + b * 0.15; return GB[l > 168 ? 3 : l > 96 ? 2 : l > 44 ? 1 : 0]; } },
+  { id: '8bit', px: 6, label: 'AIを使いこなして', fr: [0, 2, 4, 6], cols: 4, line: [0, 0, 0], q: (r, g, b) => { const m = (r + g + b) / 3, f = (v) => Math.max(0, Math.min(255, (m + (v - m) * 1.7) * 1.12 + 6)); return near(FC, f(r), f(g), f(b)); } },
   { id: '16bit', px: 3, label: '企業の課題を', fr: [0, 1, 2, 3, 4, 5, 6, 7], cols: 15, line: [34, 22, 40], q: (r, g, b) => [r & 0xf0 | 8, g & 0xf0 | 8, b & 0xf0 | 8] },
   { id: '32bit', px: 2, lp: 1, label: '解決する会社', fr: [0, 1, 2, 3, 4, 5, 6, 7], line: null, q: (r, g, b, x, y) => { const d = (BAYER[(x & 3) + (y & 3) * 4] - 7.5) * 1.1; const f = (v) => Math.max(0, Math.min(255, Math.round((v + d) / 8) * 8)); return [f(r), f(g), f(b)]; } },
 ];

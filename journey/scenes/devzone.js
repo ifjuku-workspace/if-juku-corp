@@ -48,7 +48,7 @@ export default function (g, kit) {
     // 板の下の投影機と、細い光の筋
     if (o.beam !== false) { const hh = y - o.h / 2; G.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, hh, 6), Ad(o.c === '#ffa24a' ? OR : CY, 0.5)), 0, -o.h / 2 - hh / 2, 0)); }
     // 壁画: 画面ではなく、厚みのあるコンクリートの壁。ゆれない
-    if (o.wall) { const slab = new THREE.Mesh(new THREE.BoxGeometry(o.w, o.h, 0.7), new THREE.MeshBasicMaterial({ color: 0x6f716f, toneMapped: false })); slab.position.z = -0.37; G.add(slab); keep(G); if (!muralSpot.o) { muralSpot.o = G; muralSpot.h = o.h; muralSpot.l = new THREE.Vector3(o.w * 0.2, o.h / 2 + 0.05, -0.3); } }
+    if (o.wall) { const slab = new THREE.Mesh(new THREE.BoxGeometry(o.w, o.h, 0.7), new THREE.MeshBasicMaterial({ color: 0x6f716f, toneMapped: false })); slab.position.z = -0.37; G.add(slab); keep(G); if (!muralSpot.o) { muralSpot.o = G; muralSpot.w = o.w; muralSpot.h = o.h; muralSpot.l = new THREE.Vector3(o.w * 0.2, o.h / 2 + 0.05, -0.3); } }
     else if (!reduce) anim(G, { bob: 0.5 });
     panels.push(P); if (o.wall) drawWall(P); return P; };
   // 1 コマ進める（数文字打つ。端末の出力行は 1 行ずつ出す）

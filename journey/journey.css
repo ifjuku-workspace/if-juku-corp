@@ -1217,3 +1217,8 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
   background:linear-gradient(90deg,#d9b27a 0 14%,transparent 14% 86%,#d9b27a 86%), repeating-linear-gradient(180deg,#c69a5e 0 6px,transparent 6px 26px); }
 .grafT.leap { animation-duration:.65s; }
 .ready .loading .rail { display:none; }
+
+/* 幕開け: はしごは先に立てかけてある（位置と高さは app.js が決める）。描き終えたら、倒れて消える */
+.grafL { opacity:1; margin-left:calc(clamp(26px,8vmin,46px) / -2); transform-origin:50% 100%; transition:opacity .45s, transform .5s ease-in; }
+.grafL.out { opacity:0; transform:rotate(14deg) translateY(30px); }
+.grafT { z-index:2; }

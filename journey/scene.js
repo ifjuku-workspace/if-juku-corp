@@ -262,7 +262,7 @@ const firG = [];
   // かんたんな人（お客さん）: すそ広がりの体と丸い頭
   const pawn = (g, x, y, z, c, s = 1, skin = 0xf6cfa6) => { put(g, lathe([[0.01, 0], [0.5 * s, 0], [0.42 * s, 0.5 * s], [0.26 * s, 1.5 * s], [0.01, 1.62 * s]], 12), M(c, { roughness: 0.7 }), x, y, z); put(g, ball(0.36 * s, 12), M(skin, { roughness: 0.6 }), x, y + 1.95 * s, z); put(g, new THREE.SphereGeometry(0.38 * s, 12, 8, 0, Math.PI * 2, 0, 1.5), M(0x2a2018, { roughness: 0.6 }), x, y + 1.98 * s, z - 0.03 * s); };
   const GOLDE = M(0xffe08a, { tex: ['gold', 1, 1], roughness: 0.3, metalness: 0.75, emissive: 0xb87400, emissiveIntensity: 0.55 });   // 暗い所でも金色に見える金
-  let gateCtl = null, gateP = 0, gateT = 0;   // はじまりの門の扉（0 = 閉じている、1 = ひらいた）
+  let gateCtl = null, gateP = 0, gateT = 0, heroCtl = null;   // はじまりの門の扉（0 = 閉じている、1 = ひらいた）
   let doorCtl = null, stepCtl = null;   // 扉のひらき具合・流れの今の段を、場面の外（スクロール）から動かす受け口
   const fuseRoots = [];   // まとめて描く単位（似顔絵の人形など）
   // しま模様（ひさし・サインポール）。diag = ななめ
@@ -275,7 +275,7 @@ const firG = [];
   const kit = { setStepCtl(f) { stepCtl = f; }, onFrame(g, f) { ticks.push([g, f]); }, renderer }; let build = null;
   build = {
     gate(g) { // ロゴの「2台のモニター」が門になっている。基板の台座と、光る柱の並木
-      put(g, rbox(26, 0.8, 12, 0.2), M(0xffffff, { tex: ['circuit', 4, 2], lit: 0.55, roughness: 0.5 }), 0, 0.2, -1).position.x = 0;
+      const slab = put(g, rbox(26, 0.8, 12, 0.2), M(0xffffff, { tex: ['circuit', 4, 2], lit: 0.55, roughness: 0.5 }), 0, 0.2, -1); slab.position.x = 0; anim(slab, {});   // 入り口の台。5 人が走り抜けたら沈んで、ふつうの道になる
       // 本物のロゴ（「IF」と「塾」の2台のモニター）をそのまま立体にして、道をまたぐ門にする。下をくぐって走る
       { const L = new THREE.Group(), u = 8.6 / 501, BK = M(0x121216, { roughness: 0.35, metalness: 0.3 }), CIR = M(0xffffff, { tex: ['circuit', 1, 3], lit: 0.7, roughness: 0.4 }); L.position.set(0, 10.6, 0); g.add(L);
         for (const s of [-1, 1]) { const x = s * 261 * u;
@@ -295,7 +295,7 @@ const firG = [];
         const dm = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }), seam = new THREE.MeshBasicMaterial({ color: 0xfff2c0, transparent: true, opacity: 0.95, toneMapped: false }), leaves = [];
         for (const sd of [-1, 1]) { const D = new THREE.Group(); D.position.set(sd * 7.75, 0.6, 0); g.add(D); const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), dm); m.position.set(-sd * W / 2, H / 2, 0); D.add(m); const e = new THREE.Mesh(new THREE.PlaneGeometry(0.16, H), seam); e.position.set(-sd * (W - 0.08), H / 2, 0.02); D.add(e); leaves.push([D, sd]); }
         const burst = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, color: 0xfff0b8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false })); burst.position.set(0, 5.2, 0.3); g.add(burst);
-        gateCtl = (p) => { const e = p * p * (3 - 2 * p); for (const [D, sd] of leaves) { D.rotation.y = sd * e * 1.75; D.visible = true; } dm.opacity = 0.9 - e * 0.35; const f = Math.sin(Math.PI * clamp(p * 1.3)); burst.material.opacity = f * 0.9; burst.scale.setScalar(6 + f * 22); }; gateCtl(0); }
+        gateCtl = (p) => { const e = p * p * (3 - 2 * p); for (const [D, sd] of leaves) { D.rotation.y = sd * e * 1.75; D.visible = true; } dm.opacity = 0.9 - e * 0.35; const f = Math.sin(Math.PI * clamp(p * 1.3)); burst.material.opacity = f * 0.9; burst.scale.setScalar(6 + f * 22); slab.position.y = 0.2 - e * 1.0; slab.visible = e < 0.995; }; gateCtl(0); }
       for (let i = 0; i < 14; i++) anim(putSign(g, ['{ }', '< >', '0 1', '( )', '=>', '+ +'][i % 6], (rnd() - 0.5) * 44, 3 + rnd() * 16, -8 - rnd() * 40, { h: 1.6 + rnd() * 1.6, color: '#bfeaff', font: '700 190px ui-monospace, Menlo, monospace' }), { bob: 1.2 });
       buildDevzone(g, kit);
     },
@@ -797,6 +797,7 @@ const firG = [];
     const rim = new THREE.Mesh(new THREE.TorusGeometry(W / 2, 0.07, 8, 64), glow); rim.rotation.x = Math.PI / 2; rim.scale.y = 0.42; rim.position.y = -0.02; hg.add(rim);
     const rim2 = new THREE.Mesh(new THREE.TorusGeometry(W / 2 - 0.62, 0.05, 8, 64), new THREE.MeshBasicMaterial({ color: 0xffb265, toneMapped: false })); rim2.rotation.x = Math.PI / 2; rim2.scale.y = 0.42; rim2.position.y = -0.5; hg.add(rim2);
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(W / 2 - 0.9, 0.3, 3.2, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0x7fe3ff, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); beam.scale.z = 0.42; beam.position.y = -2.1; hg.add(beam);
+    heroCtl = (p) => { const e = p * p * (3 - 2 * p), k = 1 - e; for (const m of [base, rim, rim2, beam]) m.visible = k > 0.01; base.scale.set(k, 1, 0.42 * k); rim.scale.set(k, 0.42 * k, 1); rim2.scale.set(k, 0.42 * k, 1); beam.scale.set(k, 1, 0.42 * k); base.position.y = -0.26 - e * HERO.y; rim.position.y = -0.02 - e * HERO.y; rim2.position.y = -0.5 - e * HERO.y; };   // 5 人がいなくなったら、宙の舞台はしぼんで消え、道だけが残る
     const frameM = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
     const pics = mobile ? [['hero_group_3.webp', 1000 / 647, -2.25, 4.75, -1.5, 0.2, -0.06, 4.3], ['hero_group_1.webp', 1000 / 630, 2.3, 4.5, -1.5, -0.2, 0.05, 4.3], ['hero_group_2.webp', 1000 / 585, 0, 6.55, -2.4, 0, -0.02, 4.0]]
       : [['hero_group_3.webp', 1000 / 647, -3.6, 5.4, -1.8, 0.24, -0.06, 5.6], ['hero_group_1.webp', 1000 / 630, 3.5, 5.2, -1.8, -0.24, 0.05, 5.6], ['hero_group_2.webp', 1000 / 585, 0, 7.6, -2.8, 0, -0.02, 5.0]];
@@ -1065,7 +1066,7 @@ const firG = [];
     if (reduce) { cur = target; now = 0; }
     else cur += (target - cur) * (1 - Math.exp(-dt * 3.4));
     doorP += (doorT - doorP) * (1 - Math.exp(-dt * 5)); if (mT0) { const q = clamp((performance.now() - mT0) / 3000); mFly = 1 - q * q * (3 - 2 * q); if (q >= 1) { mT0 = 0; mFly = 0; } } if (flyT0) { const q = clamp((now - flyT0) / 2300); fly = Math.pow(1 - q, 3); if (q >= 1) { flyT0 = 0; fly = 0; } }
-    gateP += (gateT - gateP) * (1 - Math.exp(-dt * 7)); if (gateCtl) gateCtl(gateP);
+    gateP += (gateT - gateP) * (1 - Math.exp(-dt * 7)); if (gateCtl) gateCtl(gateP); if (heroCtl) heroCtl(gateP);
     if (doorCtl) doorCtl(doorP, now); if (stepCtl) stepCtl(stepK, now);
     place(cur, now);
     card.tick(dt, now);

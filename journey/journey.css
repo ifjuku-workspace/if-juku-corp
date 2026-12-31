@@ -1108,3 +1108,23 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 @media (prefers-reduced-motion: reduce) { .outro b.glt { animation:none; } }
 
 .outro__cast { width:min(88vw,30svh,340px); } @media (max-height:700px) { .outro__cast { width:min(80vw,26svh); } }
+
+/* ---- 結びのアニメ: 流れる符号・走る光の帯・題字が打たれて出る・一覧が順に点く ---- */
+.outro::before { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.5;
+  background:repeating-linear-gradient(180deg, rgba(125,255,176,.0) 0 14px, rgba(125,255,176,.55) 14px 16px, rgba(125,255,176,0) 16px 46px) 12% 0 / 2px 220px repeat-y,
+             repeating-linear-gradient(180deg, rgba(90,208,255,0) 0 30px, rgba(90,208,255,.6) 30px 33px, rgba(90,208,255,0) 33px 80px) 31% 0 / 2px 260px repeat-y,
+             repeating-linear-gradient(180deg, rgba(255,63,143,0) 0 22px, rgba(255,63,143,.5) 22px 24px, rgba(255,63,143,0) 24px 64px) 58% 0 / 2px 200px repeat-y,
+             repeating-linear-gradient(180deg, rgba(125,255,176,0) 0 40px, rgba(125,255,176,.55) 40px 43px, rgba(125,255,176,0) 43px 90px) 79% 0 / 2px 240px repeat-y,
+             repeating-linear-gradient(180deg, rgba(90,208,255,0) 0 18px, rgba(90,208,255,.5) 18px 20px, rgba(90,208,255,0) 20px 70px) 93% 0 / 2px 210px repeat-y;
+  animation:rain 5s linear infinite; }
+@keyframes rain { to { background-position:12% 220px, 31% 260px, 58% 200px, 79% 240px, 93% 210px; } }
+.outro { isolation:isolate; overflow:hidden; }
+.outro::after { content:''; position:absolute; left:0; right:0; top:-20%; height:18%; z-index:5; pointer-events:none; opacity:0; background:linear-gradient(180deg, transparent, rgba(125,230,255,.55) 70%, #fff 96%, transparent); }
+.outro.play::after { animation:scanbar 1.1s .05s cubic-bezier(.3,0,.2,1) both; } @keyframes scanbar { 0% { top:-20%; opacity:1; } 100% { top:105%; opacity:.9; } }
+.outro.play .outro__cast { animation:castin .7s .15s steps(6) both; } @keyframes castin { 0% { opacity:0; clip-path:inset(-40px -40px 100% -40px); filter:hue-rotate(120deg) brightness(2) drop-shadow(0 0 14px rgba(110,220,255,.55)); transform:translateX(-10px); } 40% { transform:translateX(8px); } 70% { transform:translateX(-3px); filter:hue-rotate(40deg) brightness(1.4) drop-shadow(0 0 14px rgba(110,220,255,.55)); } 100% { opacity:1; clip-path:inset(-40px); transform:none; } }
+.outro.play b.glt { animation:typein .7s .55s steps(11) both, glt 3.2s 1.4s steps(1) infinite; } @keyframes typein { from { clip-path:inset(0 100% 0 0); opacity:1; } to { clip-path:inset(0 -8px 0 -8px); opacity:1; } }
+.outro.play .endtag { animation:blink3 .9s 1s steps(1) both; } @keyframes blink3 { 0% { opacity:0; } 20% { opacity:1; } 40% { opacity:0; } 60% { opacity:1; } 80% { opacity:0; } 100% { opacity:1; } }
+.outro.play .chap a { animation:keyon .32s cubic-bezier(.2,1.6,.4,1) both; } @keyframes keyon { 0% { opacity:0; transform:scale(.6); border-color:#fff; background:#5ad0ff; } 60% { opacity:1; } 100% { opacity:1; transform:none; } }
+.outro.play .chap a:nth-child(1) { animation-delay:1.21s; } .outro.play .chap a:nth-child(2) { animation-delay:1.27s; } .outro.play .chap a:nth-child(3) { animation-delay:1.33s; } .outro.play .chap a:nth-child(4) { animation-delay:1.39s; } .outro.play .chap a:nth-child(5) { animation-delay:1.45s; } .outro.play .chap a:nth-child(6) { animation-delay:1.51s; } .outro.play .chap a:nth-child(7) { animation-delay:1.57s; } .outro.play .chap a:nth-child(8) { animation-delay:1.63s; } .outro.play .chap a:nth-child(9) { animation-delay:1.69s; } .outro.play .chap a:nth-child(10) { animation-delay:1.75s; } .outro.play .chap a:nth-child(11) { animation-delay:1.81s; } .outro.play .chap a:nth-child(12) { animation-delay:1.87s; } 
+.outro.play .linebtn { animation:rise6 .45s 2s both; }
+@media (prefers-reduced-motion: reduce) { .outro::before, .outro.play::after, .outro.play .outro__cast, .outro.play b.glt, .outro.play .endtag, .outro.play .chap a, .outro.play .linebtn { animation:none; } }

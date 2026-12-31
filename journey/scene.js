@@ -776,9 +776,19 @@ const firG = [];
       inst(mg([[new THREE.SphereGeometry(0.32, 10, 8), -0.9, 5.75, 0], [new THREE.SphereGeometry(0.32, 10, 8), 0.9, 5.75, 0]]), Gl(0xffe9b0), tall, false); }
     inst(box(1.3, 1, 1.3), M(0xffffff, { tex: ['circuit', 1, 3], lit: 0.7, roughness: 0.4 }), pillars, false);
     inst(tg(cyl(0.07, 0.1, 2.6, 8), 1.3), M(0x30364f, { roughness: 0.4, metalness: 0.7 }), lamps); inst(tg(cyl(0.22, 0.3, 0.3, 8), 0.15), ROCK(), lamps); inst(tg(new THREE.SphereGeometry(0.24, 12, 8), 2.75), Gl(0xffe9b0), lamps, false); }
+  const gates = [], gateGeo = [new THREE.TorusGeometry(7.5, 0.2, 10, 72, Math.PI), new THREE.TorusGeometry(7.5, 0.62, 10, 72, Math.PI)];
+  const gateTex = ['#7fe3ff', '#ff9a4a'].map((c) => { const t = cv(256, 8, (x) => { x.fillStyle = c; x.fillRect(0, 0, 256, 8); for (const [p, w] of [[40, 46], [150, 26], [215, 14]]) { const g = x.createLinearGradient(p - w, 0, p + w, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(p - w, 0, w * 2, 8); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 1); return t; });
+  function updGates(now) { if (reduce) return; const s = now / 1000; gateTex[0].offset.x = -s * 0.45; gateTex[1].offset.x = s * 0.45;
+    for (const g of gates) { const b = 0.5 + 0.5 * Math.sin(s * 2.6 - g.ph), k = 1 + b * 0.035; g.a.scale.set(k, k, 1); g.halo.material.opacity = 0.22 + b * 0.5;
+      g.sp.forEach((m, q) => { const u = ((s * 0.16 * g.dir + q / g.sp.length + g.ph * 0.1) % 1 + 1) % 1, an = u * Math.PI, z = 1.1 + Math.sin(s * 9 + q * 2 + g.ph) * 0.4; m.position.set(Math.cos(an) * 7.5, Math.sin(an) * 7.5, 0); m.scale.setScalar(z * (0.6 + Math.sin(an) * 0.7)); m.material.opacity = Math.min(1, Math.sin(an) * 3); }); } }
   // 曲がり角の光の門（くぐる走りの回だけ置く。最初の区間は古民家の建て替えを見せるので置かない）
   for (let i = 1; i < STAGES.length - 1; i++) if ((STAGES[i].cam === 1 || STAGES[i].cam === 3) && STAGES[i + 1].kind !== 'mountains') for (let j = 0; j < 4; j++) {
-    const a = new THREE.Mesh(new THREE.TorusGeometry(7.5, 0.22, 6, 22, Math.PI), Gl(j % 2 ? 0xff9a4a : 0x7fe3ff, { fog: true })); a.rotation.y = -onPath(i * GAP + 36 + j * 7, 0, a.position); scene.add(a); }
+    // 光の門: 芯の管に光の帯が流れ、まわりにぼんやり光るかさ、弧の上を光の粒が走る。4 本が順番に脈を打つ
+    const ci = j % 2, col = ci ? 0xff9a4a : 0x7fe3ff, a = new THREE.Group(); a.rotation.y = -onPath(i * GAP + 36 + j * 7, 0, a.position); scene.add(a);
+    const core = new THREE.Mesh(gateGeo[0], new THREE.MeshBasicMaterial({ map: gateTex[ci], toneMapped: false, fog: true })); a.add(core);
+    const halo = new THREE.Mesh(gateGeo[1], new THREE.MeshBasicMaterial({ map: gateTex[ci], color: col, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })); a.add(halo);
+    const sp = []; for (let q = 0; q < (mobile ? 3 : 5); q++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, color: q % 2 ? 0xffffff : col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); a.add(m); sp.push(m); }
+    gates.push({ a, halo, sp, ph: i * 1.7 + j * 0.9, dir: ci ? -1 : 1 }); }
   live.forEach((l) => { let p = l.o; while (p && p.userData.i === undefined) p = p.parent; l.g = p; });
   // 動かない部品は、場面ごと（動くかたまりはその中で）材質ごとに1つへまとめる。細かく作りこんでも描く回数が増えない
   { const moving = new Set(live.map((l) => l.o)); guests.forEach((q) => moving.add(q.holder)); const mx = new THREE.Matrix4(), inv = new THREE.Matrix4(), v = new THREE.Vector3();
@@ -986,7 +996,7 @@ const firG = [];
     grid.material.opacity = clamp(1 - w / 2.4) * 0.8; grid.visible = grid.material.opacity > 0.01;
     roadMat.color.setRGB(0.55 + lum * 0.42, 0.52 + lum * 0.4, 0.5 + lum * 0.3);
     for (const g of groups) g.visible = Math.abs(g.userData.s - s - 20) < 215;
-    placeCharas(s, now); placeTrain(s, i, k, now); placeGuide(s, i, k, now); updSmoke(0.016); updGlow();
+    placeCharas(s, now); placeTrain(s, i, k, now); placeGuide(s, i, k, now); updSmoke(0.016); updGlow(); updGates(now);
     if (!reduce) for (const q of guests) if (q.c && q.g.visible) act(q.c, q.kind, now * q.sp, q.ph);
     // スギノオウ: 近づくと、タケノコのように地面からニョキニョキ伸びてきて威嚇する
     for (const q of guests) if (q.boss && q.c && q.g.visible) { q.holder.getWorldPosition(bossP); const d = Math.hypot(bossP.x - x, bossP.z - z), p = reduce ? 1 : clamp((66 - d) / 28), n = 5, st = Math.min(n - 1, Math.floor(p * n)), f = p * n - st, e = p >= 1 ? 1 : (st + (f < 0.45 ? 1 - Math.pow(1 - f / 0.45, 3) * 1 : 1) + (f < 0.45 ? Math.sin(f / 0.45 * Math.PI) * 0.12 : 0)) / n;

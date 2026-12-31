@@ -986,76 +986,90 @@ const firG = [];
     for (const q of guests) if (q.boss && q.c && q.g.visible) { q.holder.getWorldPosition(bossP); const d = Math.hypot(bossP.x - x, bossP.z - z), p = reduce ? 1 : clamp((66 - d) / 28), n = 5, st = Math.min(n - 1, Math.floor(p * n)), f = p * n - st, e = p >= 1 ? 1 : (st + (f < 0.45 ? 1 - Math.pow(1 - f / 0.45, 3) * 1 : 1) + (f < 0.45 ? Math.sin(f / 0.45 * Math.PI) * 0.12 : 0)) / n;
       q.grow = e; const H = q.sc * 1.1; q.holder.position.y = -(1 - Math.min(1, e)) * H * 1.02; const sh = p >= 1 && !reduce ? Math.sin(now / 1000 * 2.2) : 0; q.holder.scale.set(1 + sh * 0.03, (0.72 + 0.28 * Math.min(1, e)) * (1 + sh * 0.04), 1 + sh * 0.03); q.holder.rotation.z = p > 0 && p < 1 && !reduce ? Math.sin(now / 1000 * 30) * 0.02 * (f < 0.45 ? 1 : 0) : 0; }
   }
-  // ---- カードの素と立体の枠: 道の上に光る箱が浮かんでいて、近づくと飛んできて開き、カードの枠になる ----
+  // ---- カードの枠は、道ばたに置いてある「中身に関係のある物」が変形してできる ----
+  // たのめること = 立て看板 / 流れ = 巻物 / 強み = モニター / つくったもの = スマホ / 実績 = 表彰の盾 / 学べる場 = 道具箱 / ゲーム = ゲーム台 / 現場 = 祭りの垂れ幕 / 育つしくみ = 黒板 / 物語 = 本 / 料金 = 駅の看板 / 会社 = 吊り表札 / 相談 = 吹き出し
+  // 出てき方も物ごとに変える（はねて来る・ほどける・寄っていく・くるっと返る・せり上がる・ふたが開く・電源が入る・上から下りる・横からすべる・ページが開く・ゆれる・ふくらむ）
   const card = (() => {
-    const D = 5, TB = 0.085, DP = 0.2;
+    const D = 5, TB = 0.085, DP = 0.2, W0 = 1.2, H0 = 1.6, S0 = 2.3;
     const cv = document.createElement('canvas'); cv.id = 'fx'; cv.setAttribute('aria-hidden', 'true'); canvas.after(cv);
     const r2 = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); r2.setClearColor(0x000000, 0);
     const sc2 = new THREE.Scene(); sc2.add(new THREE.HemisphereLight(0xffffff, 0x8090c0, 1.5)); const d2 = new THREE.DirectionalLight(0xffffff, 1.6); sc2.add(d2); sc2.add(d2.target);
     const size = () => { r2.setPixelRatio(Math.min(devicePixelRatio, 2)); r2.setSize(innerWidth, innerHeight, false); }; size(); addEventListener('resize', size);
     let shown = false;
-    const rig = new THREE.Group(); rig.visible = false; sc2.add(rig);
-    const mEdge = new THREE.MeshLambertMaterial({ color: 0xffd24a, depthTest: false, transparent: true });
-    const mBack = new THREE.MeshBasicMaterial({ color: 0x17386e, transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false });
-    const mCore = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, fog: false });
-    const box = new THREE.BoxGeometry(1, 1, 1);
-    const back = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mBack); back.renderOrder = 901; rig.add(back);
-    const beams = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(box, mEdge); m.renderOrder = 902; rig.add(m); return m; });
-    const bolts = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(box, mEdge); m.renderOrder = 903; rig.add(m); return m; });
-    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.5), mCore); core.renderOrder = 904; rig.add(core);
-    const seeds = []; let rect = null, stage = -1, want = false, k = 0, curI = -1, fill = '#17386e', edge = '#8fd0ff', cb = null;
+    const SKIN = { services: ['sign', 1, 'hop'], kata: ['scroll', -1, 'unroll'], auto: ['monitor', 1, 'zoom'], works: ['phone', -1, 'flip'], stats: ['plaque', 1, 'rise'], tools: ['box', -1, 'lid'], game: ['arcade', 1, 'power'], field: ['banner', 0, 'drop'], talent: ['board', -1, 'slide'], stories: ['book', 1, 'page'], pricing: ['station', -1, 'hop2'], company: ['plate', 1, 'swing'], contact: ['bubble', -1, 'pop'] };
+    const AIR = { scroll: 1, banner: 1, plate: 1, bubble: 1 };
+    const skinOf = (i) => (STAGES[i] && SKIN[STAGES[i].id]) || ['sign', i % 2 ? 1 : -1, 'hop'];
+    const uBox = new THREE.BoxGeometry(1, 1, 1), uCyl = new THREE.CylinderGeometry(1, 1, 1, 14), uBall = new THREE.SphereGeometry(1, 12, 8), uOct = new THREE.OctahedronGeometry(1), uCone = new THREE.ConeGeometry(1, 1, 4);
+    // 枠（4 本のふち・4 つの角・背の板）と、その物らしい飾りをまとめて作る。道ばたの置き物と、画面のカードの枠で同じ形を使う
+    function mkFrame(type, edgeC, fillC, over) {
+      const o = over ? { depthTest: false, transparent: true } : {}, g = new THREE.Group(), ro = (m, n) => { if (over) m.renderOrder = n; return m; };
+      const mE = new THREE.MeshLambertMaterial({ color: edgeC, ...o }); mE.emissive.set(edgeC).multiplyScalar(0.4);
+      const mB = new THREE.MeshBasicMaterial({ color: fillC, transparent: true, opacity: over ? 0 : 0.96, depthWrite: !over, fog: !over, ...(over ? { depthTest: false } : {}) });
+      const L = (c) => new THREE.MeshLambertMaterial({ color: c, ...o }), wood = L(0x9a6a3c), dark = L(0x2a3566), white = L(0xf4f6ff), red = L(0xe2443c), gold = L(0xffd24a), green = L(0x39c46a), steel = L(0xb9c2d6);
+      const back = ro(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mB), 901); g.add(back);
+      const beams = [0, 1, 2, 3].map(() => { const m = ro(new THREE.Mesh(uBox, mE), 902); g.add(m); return m; }), bolts = [0, 1, 2, 3].map(() => { const m = ro(new THREE.Mesh(uBox, mE), 903); g.add(m); return m; });
+      const orn = [], add = (geo, mat, fn, rz) => { const m = ro(new THREE.Mesh(geo, mat), 905); if (rz) m.rotation.z = rz; g.add(m); orn.push([m, fn]); return m; }, T = TB, P = (m, x, y, z, sx, sy, sz) => { m.position.set(x, y, z); m.scale.set(sx, sy, sz); };
+      if (type === 'sign') { for (const sd of [-1, 1]) add(uBox, wood, (m, w, h, z) => P(m, sd * w * 0.32, -h / 2 - 0.3, z, T * 1.5, 0.6, T * 1.5)); add(uBox, wood, (m, w, h, z) => P(m, 0, h / 2 + T * 1.6, z, w * 0.55, T * 1.8, 0.2)); add(uBall, gold, (m, w, h, z) => P(m, 0, h / 2 + T * 3.2, z, T * 1.1, T * 1.1, T * 1.1)); }
+      else if (type === 'scroll') { for (const sd of [-1, 1]) { add(uCyl, wood, (m, w, h, z) => P(m, 0, sd * (h / 2 + T * 0.6), z, T * 1.7, w + 0.34, T * 1.7), Math.PI / 2); for (const e of [-1, 1]) add(uBall, gold, (m, w, h, z) => P(m, e * (w / 2 + 0.19), sd * (h / 2 + T * 0.6), z, T * 1.5, T * 1.5, T * 1.5)); } }
+      else if (type === 'monitor') { add(uBox, dark, (m, w, h, z) => P(m, 0, -h / 2 - 0.2, z, 0.24, 0.34, T)); add(uBox, dark, (m, w, h, z) => P(m, 0, -h / 2 - 0.38, z, Math.min(0.95, w * 0.6), T, 0.36)); add(uBall, green, (m, w, h, z, dp) => P(m, w / 2 - 0.14, -h / 2, z + dp / 2 + 0.02, T * 0.5, T * 0.5, T * 0.3)); }
+      else if (type === 'phone') { add(uBox, dark, (m, w, h, z, dp) => P(m, 0, h / 2, z + 0.02, Math.min(0.6, w * 0.4), T * 1.5, dp + 0.03)); add(uBox, steel, (m, w, h, z) => P(m, w / 2 + T * 0.9, h * 0.2, z, T * 0.7, 0.32, T * 1.2)); add(uBox, white, (m, w, h, z, dp) => P(m, 0, -h / 2, z + dp / 2 + 0.02, Math.min(0.5, w * 0.3), T * 0.4, T * 0.3)); }
+      else if (type === 'plaque') { add(uOct, gold, (m, w, h, z) => { P(m, 0, h / 2 + 0.2, z, 0.2, 0.2, 0.09); m.rotation.z = performance.now() / 900; }); for (const sd of [-1, 1]) { add(uBox, red, (m, w, h, z) => P(m, sd * 0.13, -h / 2 - 0.24, z, 0.14, 0.42, T * 0.6), sd * 0.3); add(uBall, gold, (m, w, h, z) => P(m, sd * (w / 2), h / 2, z, T * 1.6, T * 1.6, T * 1.2)); } }
+      else if (type === 'box') { add(uBox, steel, (m, w, h, z) => P(m, 0, h / 2 + 0.2, z, 0.52, T * 0.9, T * 1.2)); for (const sd of [-1, 1]) { add(uBox, steel, (m, w, h, z) => P(m, sd * 0.24, h / 2 + 0.11, z, T * 0.9, 0.2, T * 1.2)); add(uBox, gold, (m, w, h, z, dp) => P(m, sd * w * 0.3, -h / 2, z + dp / 2 + 0.02, 0.16, T * 1.9, T * 0.5)); } }
+      else if (type === 'arcade') { add(uBox, dark, (m, w, h, z) => P(m, 0, -h / 2 - 0.17, z + 0.12, w * 0.92, 0.24, 0.42)); add(uCyl, steel, (m, w, h, z) => P(m, -w * 0.26, -h / 2 + 0.03, z + 0.2, T * 0.35, 0.22, T * 0.35)); add(uBall, red, (m, w, h, z) => P(m, -w * 0.26, -h / 2 + 0.16, z + 0.2, T, T, T)); [gold, green].forEach((mt, q) => add(uCyl, mt, (m, w, h, z) => P(m, w * (0.12 + q * 0.16), -h / 2 - 0.03, z + 0.24, T * 0.8, T * 0.5, T * 0.8))); }
+      else if (type === 'banner') { add(uCyl, red, (m, w, h, z) => P(m, 0, h / 2 + T * 1.4, z, T * 1.2, w + 0.44, T * 1.2), Math.PI / 2); for (const sd of [-1, 1]) add(uBox, wood, (m, w, h, z) => P(m, sd * w * 0.4, h / 2 + 0.5, z, T * 0.4, 0.8, T * 0.4)); for (let q = -1; q <= 1; q++) add(uCone, gold, (m, w, h, z) => { P(m, q * w * 0.36, -h / 2 - 0.14, z, T * 1.3, 0.22, T * 0.7); m.rotation.z = Math.PI + Math.sin(performance.now() / 400 + q) * 0.25; }); }
+      else if (type === 'board') { add(uBox, wood, (m, w, h, z) => P(m, 0, -h / 2 - T, z + 0.1, w * 0.72, T * 0.8, 0.2)); [white, red].forEach((mt, q) => add(uBox, mt, (m, w, h, z) => P(m, -w * 0.2 + q * 0.2, -h / 2 - T * 0.2, z + 0.12, 0.14, T * 0.5, T * 0.5))); for (const sd of [-1, 1]) { add(uBox, steel, (m, w, h, z) => P(m, sd * w * 0.42, -h / 2 - 0.3, z, T * 0.9, 0.5, T * 0.9)); add(uBall, dark, (m, w, h, z) => P(m, sd * w * 0.42, -h / 2 - 0.56, z, T * 1.2, T * 1.2, T * 1.2)); } }
+      else if (type === 'book') { add(uBox, wood, (m, w, h, z, dp) => P(m, -w / 2 - T * 0.9, 0, z, T * 2.4, h + T * 2.6, dp * 1.5 + 0.06)); add(uBox, white, (m, w, h, z, dp) => P(m, w / 2 + T * 0.9, 0, z, T * 0.8, h * 0.97, dp)); add(uBox, red, (m, w, h, z) => P(m, w * 0.26, -h / 2 - 0.2, z, 0.09, 0.4, T * 0.4)); }
+      else if (type === 'station') { for (const sd of [-1, 1]) add(uBox, dark, (m, w, h, z) => P(m, sd * (w / 2 + T * 1.7), -0.22, z, T * 1.4, h + 0.9, T * 1.4)); add(uBox, steel, (m, w, h, z) => P(m, 0, h / 2 + 0.26, z, w + 0.6, T, 0.42)); add(uBall, gold, (m, w, h, z) => P(m, 0, h / 2 + 0.12, z + 0.1, T * 1.1, T * 1.1, T * 1.1)); }
+      else if (type === 'plate') { for (const sd of [-1, 1]) add(uBox, gold, (m, w, h, z) => P(m, sd * w * 0.3, h / 2 + 0.34, z, T * 0.45, 0.6, T * 0.45)); add(uBox, wood, (m, w, h, z) => P(m, 0, h / 2 + 0.66, z, w * 0.78, T * 1.3, T * 1.6)); }
+      else if (type === 'bubble') { add(uCone, mE, (m, w, h, z) => { P(m, -w * 0.26, -h / 2 - 0.15, z, 0.2, 0.34, T * 1.2); m.rotation.z = Math.PI + 0.35; }); for (let q = 0; q < 3; q++) add(uBall, white, (m, w, h, z, dp) => P(m, (q - 1) * 0.16, h / 2 + 0.16 + Math.abs(Math.sin(performance.now() / 300 + q)) * 0.05, z, T * 0.6, T * 0.6, T * 0.6)); }
+      const upd = (cw, ch, dp, off, z) => { beams[0].position.set(0, ch / 2 + off, z); beams[0].scale.set(cw + TB, TB, dp); beams[1].position.set(0, -ch / 2 - off, z); beams[1].scale.set(cw + TB, TB, dp); beams[2].position.set(-cw / 2 - off, 0, z); beams[2].scale.set(TB, ch + TB, dp); beams[3].position.set(cw / 2 + off, 0, z); beams[3].scale.set(TB, ch + TB, dp);
+        bolts.forEach((b, j) => { b.position.set((j % 2 ? 1 : -1) * (cw / 2 + off), (j < 2 ? 1 : -1) * (ch / 2 + off), z); b.scale.set(TB * 2.3, TB * 2.3, dp + 0.05); }); back.position.z = z - dp / 2; back.scale.set(cw, ch, 1); for (const [m, fn] of orn) fn(m, cw, ch, z, dp); };
+      return { g, upd, mE, mB };
+    }
+    const props = [], rigs = {}; let rect = null, stage = -1, want = false, k = 0, curI = -1, fill = '#17386e', edge = '#8fd0ff', cb = null, rig = null;
     const pS = new THREE.Vector3(), pT = new THREE.Vector3(), qS = new THREE.Quaternion(), qX = new THREE.Quaternion(), eu = new THREE.Euler(), v3 = new THREE.Vector3();
-    // カードの素の置き場所は場面ごとに変える: 道の中央 / 道の左右の台の上 / その場面のキャラの頭の上 / 遠くの空（ズームして取りに行く）
-    const MODE = { services: 'chara', kata: 'left', auto: 'zoom', works: 'right', stats: 'chara', tools: 'road', talent: 'chara', stories: 'zoom', pricing: 'left', company: 'chara', contact: 'right' };
-    const modeOf = (i) => (STAGES[i] && MODE[STAGES[i].id]) || 'road';
-    const seedPos = (i, out) => { const m = modeOf(i);
-      if (m === 'chara') { const c = charas[STAGES[i].who]; if (c && c.root.visible) { out.copy(c.root.position); out.y += CH * c.root.scale.y + 1.3; return out; } }
-      if (m === 'left' || m === 'right') { onPath(i * GAP + 6, m === 'left' ? -5.2 : 5.2, out); out.y = 3.6; return out; }
-      if (m === 'zoom') { onPath(i * GAP + 38, 0, out); out.y = 11; return out; }
-      onPath(i * GAP + 8, 0, out); out.y = 6.4; return out; };
+    // 置き場所: 道の左右の地面に立てる物と、宙に吊る物（巻物・垂れ幕・表札・吹き出し）
+    const propPos = (i, out) => { const [t, sd] = skinOf(i), hd = onPath(i * GAP + 7, sd * (mobile ? 3.5 : 5.4), out); out.y = AIR[t] ? (sd ? 5.2 : 7.4) : S0 * (H0 / 2 + 0.62); return -hd - sd * 0.55; };
     const ez = (x) => x * x * (3 - 2 * x), bk = (x) => { const c = 1.70158, y = x - 1; return 1 + (c + 1) * y * y * y + c * y * y; };
-    function init(list) { if (seeds.length) return; for (const it of list) { const g = new THREE.Group(); g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.5, 1.5, 1.5)), new THREE.LineBasicMaterial({ color: it.edge, fog: false })), new THREE.Mesh(new THREE.OctahedronGeometry(0.5), new THREE.MeshBasicMaterial({ color: it.edge, fog: false }))); seedPos(it.i, g.position); scene.add(g); const m = modeOf(it.i); { const halo = new THREE.Mesh(new THREE.SphereGeometry(1.5, 12, 8), new THREE.MeshBasicMaterial({ color: it.edge, transparent: true, opacity: 0.22, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); g.add(halo); }
-        g.scale.setScalar(m === 'zoom' ? 3.2 : m === 'chara' ? 0.95 : 1.5);
-        if (m === 'left' || m === 'right') { const st = new THREE.Group(); const mt = new THREE.MeshLambertMaterial({ color: 0x2a3566 }); const b1 = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.4, 0.5, 8), mt); b1.position.y = 0.25; const b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, 1.7, 8), mt); b2.position.y = 1.35; const rg = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.09, 6, 20), new THREE.MeshBasicMaterial({ color: it.edge, fog: false })); rg.rotation.x = Math.PI / 2; rg.position.y = 2.3; st.add(b1, b2, rg); st.position.set(g.position.x, 0, g.position.z); scene.add(st); }
-        seeds.push({ i: it.i, g, m }); } }
+    function init(list) { if (props.length) return; for (const it of list) { const [t] = skinOf(it.i), f = mkFrame(t, it.edge, it.fill || 0x17386e, false); f.upd(W0, H0, 0.3, 0, 0); f.g.scale.setScalar(S0); const ry = propPos(it.i, f.g.position); f.g.rotation.y = ry; scene.add(f.g);
+        const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, color: it.edge, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); halo.scale.setScalar(3.4); halo.position.z = -0.3; f.g.add(halo);
+        props.push({ i: it.i, g: f.g, t, ry, y: f.g.position.y, halo }); } }
     function set(i, r, f, e) { stage = i; if (i >= 0 && r) { rect = r; fill = f; edge = e; } want = i >= 0 && !!r; }
     function tick(dt, now) {
       const s = now / 1000;
-      for (const sd of seeds) { sd.g.rotation.y = s * 0.9 + sd.i; sd.g.rotation.x = s * 0.6; seedPos(sd.i, sd.g.position); sd.g.position.y += Math.sin(s * 1.3 + sd.i) * 0.3; sd.g.visible = !(sd.i === curI && k > 0.02); }
-      if (curI !== stage && k <= 0.02) { curI = stage; if (curI >= 0) { mEdge.color.set(edge); mEdge.emissive.set(edge).multiplyScalar(0.4); mBack.color.set(fill); mCore.color.set(edge); } }
+      for (const pr of props) { pr.g.visible = !(pr.i === curI && k > 0.02); pr.g.position.y = pr.y + (AIR[pr.t] ? Math.sin(s * 1.3 + pr.i) * 0.3 : 0); pr.g.rotation.y = pr.ry + Math.sin(s * 0.8 + pr.i) * (AIR[pr.t] ? 0.25 : 0.06); pr.halo.material.opacity = 0.35 + Math.sin(s * 2.4 + pr.i) * 0.15; }   // ここが開く、と分かるように光がゆっくり明滅する
+      if (curI !== stage && k <= 0.02) { curI = stage; if (rig) { rig.g.visible = false; rig = null; } if (curI >= 0) { const [t] = skinOf(curI); rig = rigs[t] || (rigs[t] = mkFrame(t, 0xffffff, 0x17386e, true)); if (!rig.g.parent) sc2.add(rig.g); rig.mE.color.set(edge); rig.mE.emissive.set(edge).multiplyScalar(0.4); rig.mB.color.set(fill); } }
       const on = want && curI === stage;
-      k = reduce ? (on ? 1 : 0) : clamp(k + dt * (on ? 1 / 1.1 : -1 / 0.42));
+      k = reduce ? (on ? 1 : 0) : clamp(k + dt * (on ? 1 / 1.15 : -1 / 0.42));
       if (cb) cb(curI, k);
       cardZoom = 0;
-      if (curI < 0 || k <= 0 || !rect) { rig.visible = false; if (shown) { shown = false; r2.clear(); } return; }
-      rig.visible = true; shown = true; camera.updateMatrixWorld();
+      if (curI < 0 || k <= 0 || !rect || !rig) { if (rig) rig.g.visible = false; if (shown) { shown = false; r2.clear(); } return; }
+      rig.g.visible = true; shown = true; camera.updateMatrixWorld();
       const hh = D * Math.tan(camera.fov * Math.PI / 360), hw = hh * camera.aspect, W = innerWidth, H = innerHeight;
       const w = rect.w / W * 2 * hw, h = rect.h / H * 2 * hh;
       pT.set(((rect.x + rect.w / 2) / W * 2 - 1) * hw, (1 - (rect.y + rect.h / 2) / H * 2) * hh, -D); camera.localToWorld(pT);
-      seedPos(curI, pS); pS.y += Math.sin(s * 1.3 + curI) * 0.3;
-      const g = curI % 6, kf = ez(clamp(k / 0.6)), ks = clamp((k - 0.3) / 0.7), e = ez(ks);
-      rig.position.lerpVectors(pS, pT, kf);
-      { const m = modeOf(curI), arc = Math.sin(Math.PI * kf);
-        if (m === 'chara') { v3.set(0, arc * 2.6, 0).applyQuaternion(camera.quaternion); rig.position.add(v3); }                         // キャラが頭の上から放り投げる
-        else if (m === 'left' || m === 'right') { v3.set((m === 'left' ? 1 : -1) * arc * 2.2, arc * 0.8, 0).applyQuaternion(camera.quaternion); rig.position.add(v3); }   // 台から弧をえがいて飛んでくる
-        else if (m === 'zoom') cardZoom = Math.sin(Math.PI * clamp(k / 0.8)) * 26; }                                                     // 遠くの素へカメラがぐっと寄る
-      eu.set(s * 0.6 * (1 - kf), (s * 0.9 + curI) * (1 - kf), 0); qS.setFromEuler(eu); rig.quaternion.copy(qS).slerp(camera.quaternion, kf);
-      let sw = e, sh = e, rx = 0, ry = 0, rz = 0, off = 0, lift = 0;
-      if (g === 0) { sw = ez(clamp(ks / 0.55)); sh = ez(clamp((ks - 0.45) / 0.55)); }                    // 横に開いてから、縦に開く
-      else if (g === 1) rz = (1 - e) * Math.PI * 3;                                                         // 回りながら広がる
-      else if (g === 2) { ry = (1 - bk(ks)) * Math.PI * 0.95; sw = sh = ez(clamp(ks / 0.5)); }               // 扉のようにぐるっと向く
-      else if (g === 3) { lift = (1 - bk(ks)) * 5; sw = ez(clamp(ks / 0.4)); sh = ez(clamp((ks - 0.3) / 0.7)); }   // 上から落ちてきて、はずむ
-      else if (g === 4) { off = (1 - e) * 3.2; sw = sh = ez(clamp(ks / 0.35)); }                              // 4本のふちが外から飛んできて組み上がる
-      else rx = (1 - e) * Math.PI * 2;                                                                     // 縦に1回転して開く
-      eu.set(rx, ry, rz); qX.setFromEuler(eu); rig.quaternion.multiply(qX);
-      if (lift) { v3.set(0, lift, 0).applyQuaternion(camera.quaternion); rig.position.add(v3); }
-      const cw = 1.5 + (w - 1.5) * sw, ch = 1.5 + (h - 1.5) * sh, dp = DP + (1.5 - DP) * (1 - e), z = dp / 2 * e + 0 * (1 - e);
-      beams[0].position.set(0, ch / 2 + off, z); beams[0].scale.set(cw + TB, TB, dp); beams[1].position.set(0, -ch / 2 - off, z); beams[1].scale.set(cw + TB, TB, dp);
-      beams[2].position.set(-cw / 2 - off, 0, z); beams[2].scale.set(TB, ch + TB, dp); beams[3].position.set(cw / 2 + off, 0, z); beams[3].scale.set(TB, ch + TB, dp);
-      bolts.forEach((b, j) => { b.position.set((j % 2 ? 1 : -1) * (cw / 2 + off), (j < 2 ? 1 : -1) * (ch / 2 + off), z); b.scale.set(TB * 2.3, TB * 2.3, dp + 0.05); });
-      back.position.z = z - dp / 2; back.scale.set(cw, ch, 1); mBack.opacity = ez(clamp((k - 0.5) / 0.4)) * 0.96;
-      core.scale.setScalar(Math.max(0.001, 1 - ez(clamp(k / 0.5)))); core.rotation.y = s * 2;
-      v3.set(-0.5, 0.9, 1).applyQuaternion(camera.quaternion); d2.position.copy(rig.position).add(v3); d2.target.position.copy(rig.position); d2.target.updateMatrixWorld();
+      const [, sd, go] = skinOf(curI), ry0 = propPos(curI, pS), kf = ez(clamp(k / 0.6)), ks = clamp((k - 0.3) / 0.7), e = ez(ks), R = rig.g;
+      R.position.lerpVectors(pS, pT, kf); R.scale.setScalar(1 + (S0 - 1) * (1 - kf));
+      eu.set(0, ry0, 0); qS.setFromEuler(eu); R.quaternion.copy(qS).slerp(camera.quaternion, kf);
+      let sw = e, sh = e, rx = 0, ry = 0, rz = 0, off = 0, lift = 0, side = 0;
+      const arc = Math.sin(Math.PI * kf);
+      if (go === 'hop' || go === 'hop2') { lift = Math.abs(Math.sin(kf * Math.PI * (go === 'hop' ? 3 : 2))) * 1.1 * (1 - kf); sw = ez(clamp(ks / 0.55)); sh = ez(clamp((ks - 0.45) / 0.55)); if (go === 'hop2') { sh = ez(clamp(ks / 0.5)); sw = ez(clamp((ks - 0.4) / 0.6)); } }   // 看板がぴょんぴょんはねて来て、開く
+      else if (go === 'unroll') { sw = ez(clamp(ks / 0.3)); sh = ez(clamp((ks - 0.22) / 0.78)); lift = (h - (H0 + (h - H0) * sh)) / 2 * ez(clamp(k / 0.5)); }   // 巻物が上からほどけていく
+      else if (go === 'zoom') { cardZoom = Math.sin(Math.PI * clamp(k / 0.8)) * 24; sw = sh = ez(clamp(ks / 0.6)); }                                             // モニターへカメラがぐっと寄る
+      else if (go === 'flip') { ry = (1 - bk(ks)) * Math.PI * 0.95; sw = sh = ez(clamp(ks / 0.5)); side = sd * arc * 1.6; }                                    // スマホがくるっと返って、こちらを向く
+      else if (go === 'rise') { lift = -(1 - bk(ks)) * 3.4 + arc * 0.6; sw = ez(clamp(ks / 0.4)); sh = ez(clamp((ks - 0.2) / 0.8)); }                           // 盾が下からせり上がる
+      else if (go === 'lid') { rx = (1 - e) * Math.PI * 1.5; sw = ez(clamp(ks / 0.4)); sh = ez(clamp((ks - 0.35) / 0.65)); }                                    // 道具箱のふたが開く
+      else if (go === 'power') { sw = ez(clamp(ks / 0.35)); sh = 0.03 + 0.97 * ez(clamp((ks - 0.4) / 0.5)); }                                                    // 電源が入る（横一本の線から画面になる）
+      else if (go === 'drop') { lift = (1 - bk(ks)) * 5; sw = ez(clamp(ks / 0.4)); sh = ez(clamp((ks - 0.3) / 0.7)); rz = Math.sin(ks * 9) * (1 - ks) * 0.12; }   // 垂れ幕が上から下りて、ゆれる
+      else if (go === 'slide') { side = sd * (1 - bk(ks)) * 4.2 + sd * arc * 0.8; sw = sh = ez(clamp(ks / 0.45)); rz = -sd * (1 - e) * 0.12; }                  // 黒板が横からすべってくる
+      else if (go === 'page') { ry = -(1 - bk(ks)) * Math.PI * 0.6; sw = ez(clamp((ks - 0.15) / 0.6)); sh = ez(clamp(ks / 0.4)); }                               // 本の表紙がひらく
+      else if (go === 'swing') { lift = (1 - ez(clamp(ks / 0.6))) * 3; rz = Math.sin(ks * 11) * (1 - ks) * 0.3; sw = sh = ez(clamp(ks / 0.5)); }                // 表札が下りてきて、ゆれて止まる
+      else { const b = clamp(bk(clamp(ks / 0.8)), 0, 1.2); sw = sh = b; }                                                                                        // 吹き出しがぽんとふくらむ
+      eu.set(rx, ry, rz); qX.setFromEuler(eu); R.quaternion.multiply(qX);
+      if (lift || side) { v3.set(side, lift, 0).applyQuaternion(camera.quaternion); R.position.add(v3); }
+      const cw = W0 + (w - W0) * sw, ch = H0 + (h - H0) * sh, dp = DP + (0.3 - DP) * (1 - e);
+      rig.upd(cw, ch, dp, off, dp / 2 * e); rig.mB.opacity = ez(clamp((k - 0.5) / 0.4)) * 0.96;
+      v3.set(-0.5, 0.9, 1).applyQuaternion(camera.quaternion); d2.position.copy(R.position).add(v3); d2.target.position.copy(R.position); d2.target.updateMatrixWorld();
       r2.render(sc2, camera);
     }
     return { init, set, tick, onK(f) { cb = f; } };

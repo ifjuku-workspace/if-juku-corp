@@ -201,7 +201,9 @@ $$('.pin img').forEach((im) => { if (!im.complete) im.addEventListener('load', (
   let n = 0, done = false;
   // 幕開けのアニメの間はスクロールを止め、終わったら必ず一番上から始める
   const introLock = (() => { const stop = (e) => { if (e.cancelable) e.preventDefault(); }, keys = (e) => { if ([' ', 'PageDown', 'PageUp', 'End', 'Home', 'ArrowDown', 'ArrowUp'].includes(e.key)) e.preventDefault(); }, pin = () => { if (scrollY > 0) scrollTo(0, 0); }; let on = false; return { on() { if (on) return; on = true; try { history.scrollRestoration = 'manual'; } catch (e) {} scrollTo(0, 0); root.style.overflow = 'hidden'; addEventListener('wheel', stop, { passive: false }); addEventListener('touchmove', stop, { passive: false }); addEventListener('keydown', keys); addEventListener('scroll', pin); }, off() { if (!on) return; on = false; root.style.overflow = ''; scrollTo(0, 0); removeEventListener('wheel', stop); removeEventListener('touchmove', stop); removeEventListener('keydown', keys); removeEventListener('scroll', pin); } }; })();
-  if (!fast) introLock.on();
+  // 幕開けのアニメは読み込みの時間でもある。この間にページの画像を全部先に読んでおき、開いたあとに絵が遅れて出ないようにする
+  let warmed = fast; const warm = () => { const us = [...new Set($$('img').map((i) => { i.loading = 'eager'; return i.getAttribute('src'); }).filter(Boolean))]; Promise.all(us.map((u) => new Promise((r) => { const im = new Image(); im.onload = im.onerror = r; im.src = u; }))).then(() => { warmed = true; window.__warmMs = Math.round(performance.now()); }); setTimeout(() => { warmed = true; }, 14000); };
+  if (!fast) { warm(); introLock.on(); }
   const paint = () => { let left = n, h = ''; for (const [c, s] of SRC) { if (left <= 0) break; const part = [...s].slice(0, left).join(''); left -= [...s].length; h += c ? `<span class="${c}">${esc(part)}</span>` : esc(part); } code.innerHTML = h + '<span class="c"></span>'; bar.style.width = Math.min(100, (n / total) * 78 + glbP * 22) + '%'; };
   const finish = () => {
     if (done) return; done = true; n = total; paint(); bar.style.width = '100%';
@@ -210,7 +212,7 @@ $$('.pin img').forEach((im) => { if (!im.complete) im.addEventListener('load', (
     const open = () => { body.classList.add('hello', 'opened', 'ready'); measure(); onScroll(); if (journey && !fast && !reduce) { journey.flyIn(); setTimeout(() => body.classList.add('landed'), 1750); } else body.classList.add('landed'); };   // カメラが止まってから、言葉が空間に出る
     const start = () => { if (fast || reduce) { open(); introLock.off(); return; }
       if (journey) journey.introHide = true;
-      import('./intro.js').then(({ playIntro }) => playIntro({ stage: journey, onReveal: open, onDone: () => { introLock.off(); measure(); onScroll(); } }), () => { open(); introLock.off(); }); };
+      import('./intro.js').then(({ playIntro }) => playIntro({ stage: journey, hold: () => !warmed, onReveal: open, onDone: () => { introLock.off(); measure(); onScroll(); } }), () => { open(); introLock.off(); }); };
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (fast || reduce) return start(); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(start)), 250); });
   };
   if (reduce || fast) finish();

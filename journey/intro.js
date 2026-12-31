@@ -77,7 +77,7 @@ const BG = {
   },
 };
 
-export function playIntro({ onReveal, onDone, stage } = {}) {
+export function playIntro({ onReveal, onDone, stage, hold } = {}) {
   const landed = {};   // 3D の舞台へ着地した人
   const cv = document.createElement('canvas'); cv.className = 'evo'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
   const g = cv.getContext('2d'); let W = 0, H = 0, dpr = 1, U = 1, built = null, done = false, revealed = false, raf = 0, t0 = 0;
@@ -128,6 +128,8 @@ export function playIntro({ onReveal, onDone, stage } = {}) {
     g.restore(); }
   function frame(now) {
     if (done) return; raf = requestAnimationFrame(frame); if (!built) return; if (!t0) t0 = now;
+    // 画像の読み込みがまだなら、最後の時代のまま歩かせて待つ（時計を少し戻すだけなので、歩きは止まらない）
+    if (hold && hold() && (now - t0) / 1000 > ERA_AT[4] - 0.25) t0 += 1100;
     const t = typeof window.__introT === 'number' ? window.__introT : (now - t0) / 1000;   // __introT は確認用（時刻を止めて撮る）
     const END = ERA_AT[4] + WIPE + OUT; if (t >= END) return finish();
     let k = 0; for (let i = 1; i < 5; i++) if (t >= ERA_AT[i]) k = i;

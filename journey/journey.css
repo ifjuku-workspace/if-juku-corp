@@ -999,3 +999,40 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 #field { --pc:#17412f; --pb:#8fe0a8; } #talent { --pc:#1d4136; --pb:#7fe6c0; } #stories { --pc:#4b2722; --pb:#ffa58a; }
 #pricing { --pc:#3f3413; --pb:#ffd24a; } #company { --pc:#1b3362; --pb:#9fc6ff; } #contact { --pc:#4b2c14; --pb:#ffb070; }
 .stop[id] .panel:not(.paper) { background-color:var(--pc,#0d1534); border-width:2px; border-color:var(--pb,var(--line)); }
+
+/* ---- どんな会社？ の下半分: 実物の画面・点検の判子・値札で見せる ---- */
+#hero .about3 li { background:#0e1646; }
+.live3 { margin-top:8px; padding-top:8px; border-top:2px solid var(--gold); }
+.phones { position:relative; display:flex; justify-content:center; align-items:flex-end; gap:0; height:92px; }
+.phones img { display:block; width:auto; height:84px; aspect-ratio:10/14; object-fit:cover; object-position:top; border:3px solid #0b1030; border-radius:9px; outline:1.5px solid #cfe6ff; background:#fff; }
+.phones img:nth-of-type(1) { transform:rotate(-8deg) translate(10px,4px); } .phones img:nth-of-type(2) { position:relative; z-index:2; height:92px; } .phones img:nth-of-type(3) { transform:rotate(8deg) translate(-10px,4px); }
+.phones b { position:absolute; left:calc(50% + 62px); top:0; z-index:3; display:flex; align-items:center; gap:5px; padding:1px 8px 1px 6px; background:#0b1030; color:#7dffb0; font-size:15px; line-height:1.5; letter-spacing:.03em; border:1.5px solid #7dffb0; border-radius:4px; transform:rotate(6deg); white-space:nowrap; }
+.phones b i { width:9px; height:9px; border-radius:50%; background:#3fe07f; animation:liveDot 1.2s ease-in-out infinite; } @keyframes liveDot { 50% { opacity:.25; transform:scale(.7); } }
+.live3 p { margin:5px 0 0; font-size:16px; line-height:1.6; letter-spacing:.03em; color:#fff; white-space:nowrap; } .live3 p em { font-style:normal; font-size:19px; font-weight:900; color:var(--gold); background:linear-gradient(transparent 70%, rgba(255,210,74,.3) 70%); }
+.seals { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:8px; margin:8px 0 0; padding:0 62px 0 0; list-style:none; }
+.seal { display:flex; align-items:center; gap:6px; text-align:left; }
+.seal b { flex:none; position:relative; width:54px; height:54px; display:grid; place-content:center; justify-items:center; background:var(--gold); color:#3a2a08; font:900 20px/1 'Zen Maru Gothic',sans-serif; letter-spacing:0; clip-path:polygon(50.0% 0.0%,58.4% 7.8%,69.1% 3.8%,73.9% 14.2%,85.4% 14.6%,85.8% 26.1%,96.2% 30.9%,92.2% 41.6%,100.0% 50.0%,92.2% 58.4%,96.2% 69.1%,85.8% 73.9%,85.4% 85.4%,73.9% 85.8%,69.1% 96.2%,58.4% 92.2%,50.0% 100.0%,41.6% 92.2%,30.9% 96.2%,26.1% 85.8%,14.6% 85.4%,14.2% 73.9%,3.8% 69.1%,7.8% 58.4%,0.0% 50.0%,7.8% 41.6%,3.8% 30.9%,14.2% 26.1%,14.6% 14.6%,26.1% 14.2%,30.9% 3.8%,41.6% 7.8%); transform:rotate(-10deg); }
+.seal b i { font-size:13px; margin-bottom:1px; }
+.seal span { font-size:15px; line-height:1.45; letter-spacing:0; color:#fff; white-space:nowrap; }
+.tagp { position:relative; display:grid; justify-items:start; gap:0; padding:3px 8px 3px 22px; background:#ff9a4a; color:#321805; text-align:left; clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 50%); transform:rotate(-3deg); }
+.tagp::before { content:""; position:absolute; left:9px; top:50%; width:8px; height:8px; margin-top:-4px; border-radius:50%; background:#17386e; }
+.tagp small { font-size:14px; line-height:1.3; letter-spacing:0; font-weight:700; } .tagp b { font:900 24px/1.1 'Zen Maru Gothic',sans-serif; letter-spacing:0; white-space:nowrap; } .tagp b i { font-style:normal; font-size:15px; margin-left:1px; }
+.about .duo2 img { height:min(20svh,160px); }
+@media (max-height:740px) { .about .duo2 img { height:15svh; } }
+@media (max-height:700px) { .about .duo2 img { height:12svh; } .phones { height:76px; } .phones img { height:70px; } .phones img:nth-of-type(2) { height:76px; } .live3 { margin-top:5px; padding-top:5px; } .seals { margin-top:5px; } .seal b { width:48px; height:48px; } #hero .about .cue2 { display:none; } }
+
+@media (max-height:740px) { .about .duo2 img { height:13svh; } #hero .about .cue2 { display:none; } }
+@media (max-height:700px) { .about .duo2 img { height:12svh; } }
+/* ---- コミュニティ: 作れるもの8つを絵で、数字は大きく ---- */
+.kinds { gap:6px; } .kinds li { gap:0; padding:3px 0 2px; background:#23103e; border-radius:10px; font-size:15px; font-weight:700; }
+.kinds img { display:block; width:min(15vw,60px); height:auto; aspect-ratio:1; border-radius:8px; }
+.nums3 { display:grid; grid-template-columns:repeat(3,1fr); gap:0; margin:8px 0 0; padding:0; list-style:none; }
+.nums3 li { position:relative; display:grid; justify-items:center; gap:0; padding:0 4px; } .nums3 li + li { border-left:2px dashed rgba(210,168,255,.45); }
+.nums3 i { position:absolute; left:8px; top:4px; font-size:15px; color:#d2a8ff; opacity:.8; }
+.nums3 b { font:900 30px/1.15 'Zen Maru Gothic',sans-serif; color:var(--gold); letter-spacing:0; } .nums3 b small { font-size:15px; margin-left:1px; } .nums3 li:last-child b { font-size:24px; line-height:1.45; }
+.nums3 span { font-size:15px; line-height:1.4; letter-spacing:.03em; color:#fff; white-space:nowrap; }
+@media (max-height:700px) { .kinds img { width:min(12vw,44px); } .nums3 b { font-size:24px; } .nums3 li:last-child b { font-size:20px; } }
+.kinds img { width:min(13.5vw,54px); } .kinds li { padding:2px 0 1px; line-height:1.3; }
+@media (max-height:700px) { .kinds img { width:min(10.5vw,38px); } .kinds { gap:4px; } .nums3 { margin-top:4px; } .swap .bf img { height:74px; width:auto; margin:0 auto; } }
+@media (max-height:700px) { #tools .ash.ban img { height:124px; object-fit:cover; } #tools .small { white-space:nowrap; letter-spacing:0; } .swap .bf img { height:64px; margin-top:16px; } #auto .panel h2 { font-size:22px; line-height:1.35; } #auto .btns { margin-top:4px; } }
+@media (max-height:700px) { #auto .panel { padding-top:10px; padding-bottom:10px; } #auto .panel .tag { margin-bottom:0; } .swap .bf img { height:58px; } }

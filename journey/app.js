@@ -62,7 +62,7 @@ function tAt(y) {
   return 1;
 }
 // 案内役のひとこと（場面と場面のあいだに、題名の下へ出る）
-const GUIDE = { services: 'まずは、たのめること', kata: '相談からの流れを見よう', auto: 'if塾の強みは、ここ', works: 'つくったものを見て', stats: '特急に乗って、実績へ', tools: '学べる場もあるよ', game: 'ゲームも作ってるんだ', field: '特急で、秋田の現場へ', talent: '若手が育つしくみ', stories: 'メンバーの物語だよ', pricing: '特急で、料金の駅へ', company: '会社のことも見てね', contact: '終点は、相談の駅', finale: 'ここまで、ありがとう' };
+const GUIDE = { services: 'まずは、たのめること', kata: '相談からの流れを見よう', auto: 'if塾の強みは、ここ', works: 'つくったものを見て', stats: '特急に乗って、実績へ', tools: '学べる場もあるよ', game: 'ゲームも作ってるんだ', field: '特急で、秋田の現場へ', talent: 'ぼくらが育つしくみだよ', stories: 'メンバーの物語だよ', pricing: '特急で、料金の駅へ', company: '会社のことも見てね', contact: '終点は、相談の駅', finale: 'ここまで、ありがとう' };
 const nextG = $('#nextG');
 function setTitle(title) {
   if (title === lastTitle) return; lastTitle = title;

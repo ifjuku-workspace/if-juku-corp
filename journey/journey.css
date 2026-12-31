@@ -1036,3 +1036,35 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 @media (max-height:700px) { .kinds img { width:min(10.5vw,38px); } .kinds { gap:4px; } .nums3 { margin-top:4px; } .swap .bf img { height:74px; width:auto; margin:0 auto; } }
 @media (max-height:700px) { #tools .ash.ban img { height:124px; object-fit:cover; } #tools .small { white-space:nowrap; letter-spacing:0; } .swap .bf img { height:64px; margin-top:16px; } #auto .panel h2 { font-size:22px; line-height:1.35; } #auto .btns { margin-top:4px; } }
 @media (max-height:700px) { #auto .panel { padding-top:10px; padding-bottom:10px; } #auto .panel .tag { margin-bottom:0; } .swap .bf img { height:58px; } }
+
+/* ---- つくったもの: 種類のちがいを色の帯で見せる（強みの予約3例とは別の中身） ---- */
+.wk .kind { display:inline-flex; align-items:center; gap:6px; margin:4px 0 2px; padding:0 10px 0 8px; background:var(--k); color:#10162e; font-size:15px; font-weight:900; line-height:1.7; letter-spacing:.03em; transform:skewX(-8deg); white-space:nowrap; }
+.wk .kind > * { transform:skewX(8deg); }
+
+/* ---- 若手が育つしくみ: 仕事の記録の鎖（練習→担当→検収→報酬→記録）。進むごとに1つずつ灯る ---- */
+.rec5 { display:flex; justify-content:space-between; width:min(100%,330px); margin:8px auto 0; padding:0; list-style:none; }
+.rec5 li { position:relative; flex:1; display:grid; justify-items:center; gap:1px; opacity:.35; transition:opacity .3s; }
+.rec5 li + li::before { content:''; position:absolute; right:calc(50% + 19px); top:17px; width:calc(100% - 38px); height:4px; background:#4a5aa8; border-radius:2px; }
+.rec5 span { width:38px; height:38px; display:grid; place-items:center; border-radius:9px; background:#1c2560; border:2px solid #4a5aa8; color:#7fe3ff; font-size:17px; }
+.rec5 b { font-size:15px; line-height:1.4; letter-spacing:.03em; color:#fff; white-space:nowrap; }
+[data-k="1"] .rec5 li:nth-child(-n+1), [data-k="2"] .rec5 li:nth-child(-n+2), [data-k="3"] .rec5 li:nth-child(-n+3), [data-k="4"] .rec5 li:nth-child(-n+4), [data-k="5"] .rec5 li { opacity:1; }
+[data-k="1"] .rec5 li:nth-child(-n+1) span, [data-k="2"] .rec5 li:nth-child(-n+2) span, [data-k="3"] .rec5 li:nth-child(-n+3) span, [data-k="4"] .rec5 li:nth-child(-n+4) span, [data-k="5"] .rec5 li span { border-color:var(--gold); color:var(--gold); }
+[data-k="2"] .rec5 li:nth-child(-n+2)::before, [data-k="3"] .rec5 li:nth-child(-n+3)::before, [data-k="4"] .rec5 li:nth-child(-n+4)::before, [data-k="5"] .rec5 li::before { background:var(--gold); }
+[data-k="5"] .rec5 li:last-child span { background:var(--gold); color:#2a2006; }
+/* ---- 数字: 納品数ではなく「毎日稼働中」で見せる ---- */
+.graphs .n.live b { font:900 32px/1.1 'Zen Maru Gothic',sans-serif; color:var(--gold); letter-spacing:.03em; } .graphs .n.live small { color:#7dffb0; font-weight:700; }
+.graphs .n.live i.dot { width:11px; height:11px; margin-right:6px; border-radius:50%; background:#3fe07f; align-self:center; animation:liveDot 1.2s ease-in-out infinite; }
+
+/* ---- 料金: お品書きの表（左に品目・右に金額） ---- */
+.menu3 { display:grid; gap:8px; margin-top:6px; text-align:left; }
+.menu3 section { background:#fbf6e6; border-radius:6px; overflow:hidden; }
+.menu3 h3 { display:flex; align-items:center; gap:8px; margin:0; padding:2px 12px; background:var(--c); color:#1a1608; font-size:17px; line-height:1.7; letter-spacing:.04em; }
+.menu3 h3 i { font-size:15px; }
+.menu3 table { width:100%; border-collapse:collapse; }
+.menu3 tr + tr { border-top:1.5px dashed #cdbf96; }
+.menu3 th { padding:2px 0 2px 12px; font-size:16px; font-weight:700; line-height:1.7; letter-spacing:.03em; color:#2a2410; text-align:left; white-space:nowrap; }
+.menu3 th em { margin-left:8px; padding:0 6px; font-style:normal; font-size:14px; background:#d8452f; color:#fff; letter-spacing:0; }
+.menu3 td { padding:2px 12px 2px 0; text-align:right; font:900 21px/1.4 'Zen Maru Gothic',sans-serif; letter-spacing:0; color:#7a4a00; white-space:nowrap; }
+.menu3 td small { margin-left:2px; font-size:14px; font-weight:700; color:#2a2410; }
+#pricing .btns.two { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; } #pricing .btns.two .btn { justify-content:center; min-height:46px; padding:4px 8px; white-space:nowrap; }
+@media (max-height:700px) { .menu3 { gap:5px; } .menu3 th, .menu3 h3 { line-height:1.5; } .menu3 td { font-size:19px; line-height:1.3; } #pricing .btns.two { margin-top:6px; } }

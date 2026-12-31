@@ -1,4 +1,4 @@
-// アイの自由会話（Gemini）。使えないときは 503 を返し、画面側の会話の流れに任せる
+// アイの自由会話（DeepSeek）。使えないときは 503 を返し、画面側の会話の流れに任せる
 import { guard } from './_guard.js';
 
 const SYSTEM = `あなたは「アイ」。if塾株式会社（秋田市、2027年4月設立予定、前身は2024年創業のプログラミングとAIの塾 if(塾)）のホームページの案内役の女の子。明るく、丁寧で、やさしい話し言葉で、2〜3文・120字以内で答える。絵文字は使わない。知らないことは推測せず「担当から確認してお返事します」と言い、相談の申し込みをすすめる。
@@ -6,34 +6,34 @@ const SYSTEM = `あなたは「アイ」。if塾株式会社（秋田市、2027�
 返答は JSON のみ: {"reply":"話す文","intent":"dev|training|ashura|price|about|works|game|join|platform|apply|menu のどれか、または空文字"}。申し込みや相談の意思があれば intent は apply。`;
 
 const INTENTS = new Set(['dev', 'training', 'ashura', 'price', 'about', 'works', 'game', 'join', 'platform', 'apply', 'menu']);
-// 1 つの IP から 1 分に 12 回・1 時間に 60 回まで（Gemini の料金と無料枠を守るため）
+// 1 つの IP から 1 分に 12 回・1 時間に 60 回まで（DeepSeek の料金を守るため）
 const LIMITS = [[12, 60_000], [60, 3_600_000]];
 
 export default async function handler(req, res) {
   if (!guard(req, res, { name: 'chat', limits: LIMITS })) return;
-  const key = process.env.GEMINI_API_KEY;
+  const key = process.env.DEEPSEEK_API_KEY;
   if (!key) return res.status(503).json({ error: 'no-key' });
   const body = req.body && typeof req.body === 'object' ? req.body : {};
   const message = body.message;
   const history = Array.isArray(body.history) ? body.history : [];
   if (typeof message !== 'string' || !message.trim() || message.length > 500) return res.status(400).json({ error: 'bad' });
-  const contents = [
+  const messages = [
+    { role: 'system', content: SYSTEM },
     ...history.slice(-8).filter((h) => h && typeof h === 'object' && typeof h.text === 'string' && h.text.trim())
-      .map((h) => ({ role: h.role === 'user' ? 'user' : 'model', parts: [{ text: h.text.slice(0, 500) }] })),
-    { role: 'user', parts: [{ text: message }] },
+      .map((h) => ({ role: h.role === 'user' ? 'user' : 'assistant', content: h.text.slice(0, 500) })),
+    { role: 'user', content: message },
   ];
-  const model = encodeURIComponent(process.env.GEMINI_MODEL || 'gemini-flash-latest');
   try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    // 思考モードは切って即答させる（if-Business の src/lib/deepseek.ts と同じ呼び方）
+    const r = await fetch('https://api.deepseek.com/chat/completions', {
       method: 'POST',
-      // 鍵は URL ではなくヘッダーで送る（URL はログに残りやすいため）
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents, generationConfig: { responseMimeType: 'application/json', temperature: 0.6, maxOutputTokens: 400 } }),
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify({ model: process.env.DEEPSEEK_MODEL || 'deepseek-flash', thinking: { type: 'disabled' }, messages, temperature: 0.6, max_tokens: 400, response_format: { type: 'json_object' } }),
       signal: AbortSignal.timeout(20_000),
     });
     if (!r.ok) return res.status(503).json({ error: 'upstream', status: r.status });
     const d = await r.json();
-    const raw = d?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const raw = d?.choices?.[0]?.message?.content || '';
     let out;
     try { out = JSON.parse(raw); } catch { out = { reply: raw.slice(0, 200), intent: '' }; }
     const intent = INTENTS.has(out?.intent) ? out.intent : '';

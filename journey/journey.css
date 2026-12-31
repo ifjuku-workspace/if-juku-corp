@@ -1220,7 +1220,7 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 
 /* 幕開け: はしごは先に立てかけてある（位置と高さは app.js が決める）。描き終えたら、倒れて消える */
 .grafL { opacity:1; margin-left:calc(clamp(26px,8vmin,46px) / -2); transform-origin:50% 100%; transition:opacity .45s, transform .5s ease-in; }
-.grafL.out { opacity:0; transform:rotate(14deg) translateY(30px); }
+.grafL.out { opacity:0; transform:translate(var(--dx,0px),var(--dy,30px)) rotate(var(--r,14deg)); }
 .grafT { z-index:2; }
 /* 幕開け: 開いた瞬間から、絵を描く壁と同じ壁を出す（別の壁が一瞬見えないように） */
 .loading { background:#8f918e url("img/wall_p.jpg") center / 100% 100% no-repeat; }

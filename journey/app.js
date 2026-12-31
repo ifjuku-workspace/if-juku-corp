@@ -263,7 +263,9 @@ $$('.pin img').forEach((im) => { if (!im.complete) im.addEventListener('load', (
     const hop = Math.abs(Math.sin(performance.now() / 62)), sq = 1 - hop * 0.07;   // ピョコピョコはずみながら描く
     tk.style.transform = `translate(${tkx.toFixed(1)}px,${(tky - hop * sz * 0.09).toFixed(1)}px) rotate(${Math.max(-16, Math.min(16, tkv * 0.5)).toFixed(1)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)})`;
     return cur.l === tg.l && (cur.l >= 0 || Math.abs(cur.x - tg.x) < sz * 0.6) && Math.abs(cur.y - tg.y) < sz * 0.6; };
-  const tkLeap = () => { tk.style.setProperty('--x', tkx + 'px'); tk.style.setProperty('--y', tky + 'px'); tk.classList.add('leap'); for (const L of lads) L.el.classList.add('out'); };
+  const tkLeap = () => { tk.style.setProperty('--x', tkx + 'px'); tk.style.setProperty('--y', tky + 'px'); tk.classList.add('leap');
+    // はしごは一度に消さず、1本ずつ順番ばらばらに、右へ左へ倒れて消える
+    lads.map((L) => [Math.random(), L]).sort((a, b) => a[0] - b[0]).forEach(([, L], k) => { const dir = Math.random() < 0.5 ? -1 : 1; L.el.style.setProperty('--r', (dir * (10 + Math.random() * 12)).toFixed(1) + 'deg'); L.el.style.setProperty('--dx', (dir * (10 + Math.random() * 26)).toFixed(0) + 'px'); L.el.style.setProperty('--dy', (24 + Math.random() * 40).toFixed(0) + 'px'); setTimeout(() => L.el.classList.add('out'), k * 170 + Math.random() * 70); }); };
   const buildMural = () => { if (mural) return; const d = Math.min(2, devicePixelRatio || 1); mural = createMural({ canvas: lcv, W: Math.round(innerWidth * d), H: Math.round(innerHeight * d), art: artImg.complete && artImg.naturalWidth ? artImg : null, full: true }); };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, fast = qs.has('fast') || qs.has('bg') || qs.has('t');
   let done = false;

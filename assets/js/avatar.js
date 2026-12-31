@@ -11,6 +11,7 @@ const SIGNUP = 'https://service.if-juku.net/Ashura/signup';
 const LINE_DEV = 'https://lin.ee/I4dbdzC';
 const LINE_ASHURA = 'https://lin.ee/vuQ0087';
 const IMG = (p) => `assets/img/${p}`;
+const EMBED = !!document.getElementById('aichat');   // トップページの中の会話の窓として動いているとき
 
 let voiceOn = false;
 let player = null;
@@ -214,7 +215,7 @@ async function submitLead() {
 /* ---------------- intents ---------------- */
 const INTENTS = {
   async greet() {
-    await aiSays('こんにちは！ if塾の案内役、アイです。開発、研修、講演のご相談から、お申し込みまで、ここで全部できます。何について聞きたいですか？', { expr: 'smile' });
+    await aiSays(EMBED ? 'こんにちは、アイです！ if(塾)のことは、なんでも聞いてくださいね。下から選んでも、文字で聞いても大丈夫です。' : 'こんにちは！ if塾の案内役、アイです。開発、研修、講演のご相談から、お申し込みまで、ここで全部できます。何について聞きたいですか？', { expr: 'smile' });
     setChips(MENU);
   },
   async menu() { await aiSays('ほかに、何について聞きたいですか？'); setChips(MENU); },
@@ -271,7 +272,7 @@ const INTENTS = {
       { img: IMG('photo/yamazaki.jpg'), title: '取締役 山﨑 琢己', text: '現場責任者。育成と案件の割り振り' },
       { img: IMG('photo/lecture-group.jpg'), title: '秋田の現場で', text: '講演会・体験会・eスポーツ大会' },
     ]);
-    addActions([{ label: '会社案内PDF', icon: 'fa-solid fa-file-arrow-down', style: 'dark', href: 'assets/doc/if-juku-company-profile.pdf' }, { label: 'トップへもどる', icon: 'fa-solid fa-arrow-left', href: './' }]);
+    addActions([{ label: '会社案内PDF', icon: 'fa-solid fa-file-arrow-down', style: 'dark', href: 'assets/doc/if-juku-company-profile.pdf' }, ...(EMBED ? [] : [{ label: 'トップへもどる', icon: 'fa-solid fa-arrow-left', href: './' }])]);
     setChips([['開発を頼みたい', 'dev'], ['研修・講演', 'training'], ['ほかの話', 'menu']]);
   },
   async works() {

@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="journey/journey.css">
 <link rel="stylesheet" href="journey/tabs.css">
+<link rel="stylesheet" href="journey/aichat.css">
 <script src="journey/tabs.js"></script>
 <link rel="preload" as="image" href="journey/img/walk.webp">
 </head>
@@ -40,7 +41,26 @@
 </header>
 <p class="next" id="next" aria-hidden="true"><span class="next__t" id="nextT"></span><span class="next__bar"></span><span class="next__g" id="nextG" hidden><img src="journey/img/takumi-face.webp?v=2" alt=""><b></b></span></p>
 <div class="cue" aria-hidden="true"><i class="fa-solid fa-angles-down"></i></div>
-<a class="fab" href="ai.html" aria-label="アイと話して相談する"><img src="journey/img/ai-face.webp" alt=""></a>
+<a class="fabsay" href="ai.html" data-ai aria-hidden="true" tabindex="-1">if(塾)のことは<br>なんでも聞いてね</a>
+<a class="fab" href="ai.html" data-ai aria-label="アイに質問する。if(塾)のことは、なんでも聞いてね"><img src="journey/img/ai-face.webp" alt=""></a>
+
+<!-- アイとの会話（ページを移らず、この画面の中で開く） -->
+<section class="aichat" id="aichat" aria-label="アイとの会話" hidden>
+  <header class="aichat__h">
+    <div class="aichat__face"><canvas id="aiCanvas" class="a-canvas" aria-hidden="true"></canvas><img src="journey/img/ai-face.webp" alt="" class="a-fallback" id="aiFallback"></div>
+    <p class="aichat__name"><b>アイ</b><span>if(塾)の案内役</span></p>
+    <button type="button" class="aichat__snd" id="soundBtn" aria-pressed="false" aria-label="アイの声のオン・オフ"><i class="fa-solid fa-volume-xmark" id="soundIc" aria-hidden="true"></i></button>
+    <button type="button" class="x" data-ai-close><i class="fa-solid fa-xmark" aria-hidden="true"></i>とじる</button>
+  </header>
+  <div class="a-log" id="chatLog"></div>
+  <div class="a-chips" id="chips"></div>
+  <form class="a-input" id="chatForm" autocomplete="off">
+    <button type="button" class="a-mic" id="micBtn" aria-label="声で話しかける"><i class="fa-solid fa-microphone" aria-hidden="true"></i></button>
+    <input type="text" id="chatText" placeholder="アイに話しかける（例：アプリを作りたい）" aria-label="メッセージ" enterkeyhint="send">
+    <button type="submit" class="a-send" aria-label="送る"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
+  </form>
+  <div id="aiSay" hidden></div><button type="button" id="callBtn" hidden><i></i><span></span></button>
+</section>
 
 <main>
 <section class="stop first long" id="hero" style="height:280svh" data-shade="0.12" data-title="Hello,|if(塾)" aria-label="トップ">
@@ -326,7 +346,7 @@
       <a class="card" href="#company" data-go="company"><i class="fa-solid fa-building"></i>会社概要</a>
       <a class="card" href="#contact" data-go="contact"><i class="fa-brands fa-line"></i>相談する</a>
     </div>
-    <div class="btns"><a class="btn w blue" href="ai.html"><i class="fa-solid fa-comments"></i>アイと話して相談する</a></div>
+    <div class="btns"><a class="btn w blue" href="ai.html" data-ai><i class="fa-solid fa-comments"></i>アイと話して相談する</a></div>
     <div class="btns" style="margin-top:8px"><a class="btn w" href="https://service.if-juku.net/Ashura/signup" target="_blank" rel="noopener"><i class="fa-solid fa-users"></i>学習コミュニティに参加</a></div></div>
 
   <div class="sheet" id="s-comic"><div class="sheet__h"><h3>if(塾)のまんが</h3><button class="x" type="button" data-close><i class="fa-solid fa-xmark"></i>とじる</button></div>
@@ -344,5 +364,6 @@
 
 <script type="importmap">{ "imports": { "three": "./journey/vendor/three/build/three.module.min.js", "three/addons/": "./journey/vendor/three/examples/jsm/" } }</script>
 <script type="module" src="journey/app.js"></script>
+<script type="module" src="journey/aichat.js"></script>
 </body>
 </html>

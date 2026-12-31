@@ -909,3 +909,11 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 .ash.ban p { position:absolute; left:0; right:0; bottom:0; margin:0; padding:26px 10px 7px; display:grid; justify-items:center; border-radius:0 0 16px 16px; background:linear-gradient(transparent,rgba(40,6,4,.92) 62%); }
 .ash.ban b { font:900 30px/1.1 Georgia,'Times New Roman',serif; letter-spacing:.08em; color:#ffe08a; text-shadow:0 2px 0 #6a1206, 0 0 14px rgba(255,150,40,.9); }
 .ash.ban span { font-size:15px; line-height:1.5; color:#fff; letter-spacing:.06em; }
+
+/* どんな会社？: 3本柱は絵のアイコン、実績は「お店で毎日使われている」と読める1枚の帯に */
+.about3 li { background:#0e1645; padding:4px 2px 8px; } .about3 img { display:block; width:min(21vw,84px); height:auto; aspect-ratio:1; }
+.inuse { display:flex; align-items:center; justify-content:center; gap:12px; margin:10px 0 0; padding:8px 10px; border-top:2px solid var(--gold); border-bottom:2px solid var(--gold); color:#fff; font-size:16px; line-height:1.7; letter-spacing:.03em; text-align:left; }
+.inuse > i { font-size:30px; color:var(--gold); } .inuse b { font-size:26px; line-height:1; color:var(--gold); margin-left:6px; } .inuse em { font-style:normal; color:var(--gold); }
+.pts.two { grid-template-columns:repeat(2,minmax(0,1fr)); } .pts.two li { font-size:15px; }
+@media (max-height:700px) { .about3 img { width:min(16vw,60px); } .inuse { margin-top:6px; padding:4px 10px; font-size:15px; line-height:1.6; } .inuse b { font-size:22px; } }
+@media (max-height:700px) { .about .duo2 img { height:17svh; } .pts.two { grid-template-columns:1fr; gap:0; margin-top:4px; padding-right:60px; } .pts.two li { display:flex; align-items:center; justify-content:center; gap:8px; line-height:1.6; } .pts.two i { height:auto; font-size:16px; } }

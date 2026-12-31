@@ -922,10 +922,10 @@ const firG = [];
     c.root.visible = true; c.root.scale.setScalar(1);   // カードが開く間も消さず、ずっと出したままにする
     if (TRAIN_AFTER.has(STAGES[i].id) && train.group.visible) { const tc = train.cars[2]; c.root.position.copy(tc.position); c.root.position.y += 4.3 * tc.scale.y; c.root.rotation.y = tc.rotation.y + Math.PI; if (!reduce) act(c, 'wave', now, 0); return; }
     const h = onPath(s + 12.5, 1.9, gP); c.root.position.set(gP.x, 0, gP.z); c.root.rotation.y = -h + Math.PI; if (!reduce) act(c, k > 0.12 && k < 0.92 ? 'walk' : 'wave', now, 0);
-    if (gJump > 0 && muralSpot.o) { const u = (performance.now() - gJump) / 1700; if (u >= 1 || i > 0) { gJump = -1; return; }
+    if (gJump > 0 && muralSpot.o) { const u = (performance.now() - gJump) / 2100; if (u >= 1 || i > 0) { gJump = -1; return; }
       muralSpot.o.updateWorldMatrix(true, false); gFrom.copy(muralSpot.l); muralSpot.o.localToWorld(gFrom);
       const v = clamp((u - 0.28) / 0.6), e = v * v * (3 - 2 * v), tx = c.root.position.x, tz = c.root.position.z, land = clamp((u - 0.88) / 0.12);
-      c.root.position.set(gFrom.x + (tx - gFrom.x) * e, gFrom.y * (1 - e * e) + Math.sin(Math.PI * v) * 3.2, gFrom.z + (tz - gFrom.z) * e); c.root.rotation.y = -h + v * Math.PI * 3;   // 壁の上に立つ → くるっと回りながら飛び降りる → 着地
+      const dn = clamp(v / 0.45), rn = clamp((v - 0.4) / 0.6), er = rn * rn * (3 - 2 * rn); c.root.position.set(gFrom.x + (tx - gFrom.x) * er, gFrom.y * (1 - dn * dn), gFrom.z + (tz - gFrom.z) * er); c.root.rotation.y = -h + Math.PI; if (!reduce && rn > 0 && rn < 1) act(c, 'walk', now, 0);   // 描き終えたら、上へは飛ばず壁をそのまま下へおりる → 地面を走って持ち場へ
       c.root.scale.set(1 + Math.sin(Math.PI * land) * 0.12, 1 - Math.sin(Math.PI * land) * 0.2, 1 + Math.sin(Math.PI * land) * 0.12); }
   }
   function placeTrain(s, i, k, now) {
@@ -1007,11 +1007,16 @@ const firG = [];
     const skinOf = (i) => (STAGES[i] && SKIN[STAGES[i].id]) || ['sign', i % 2 ? 1 : -1, 'hop'];
     const uBox = new THREE.BoxGeometry(1, 1, 1), uCyl = new THREE.CylinderGeometry(1, 1, 1, 14), uBall = new THREE.SphereGeometry(1, 12, 8), uOct = new THREE.OctahedronGeometry(1), uCone = new THREE.ConeGeometry(1, 1, 4);
     // 枠（4 本のふち・4 つの角・背の板）と、その物らしい飾りをまとめて作る。道ばたの置き物と、画面のカードの枠で同じ形を使う
+    const texOf = T;
     function mkFrame(type, edgeC, fillC, over) {
       const o = over ? { depthTest: false, transparent: true } : {}, g = new THREE.Group(), ro = (m, n) => { if (over) m.renderOrder = n; return m; };
-      const mE = new THREE.MeshLambertMaterial({ color: edgeC, ...o }); mE.emissive.set(edgeC).multiplyScalar(0.4);
+      // 質感: 木・金属・布・金・紙の写真の柄を、部品の大きさに合わせて同じ細かさで貼る（のびた柄にならないよう、部品の実寸から貼る位置を決める。木目は長い向きに流す）
+      const uG = { value: 1 }, WH = new THREE.Color(0xffffff), GAIN = { metal: 3, wood: 1.7, gold: 1.25 },   /* 暗い柄は明るさを持ち上げる */
+       TXM = (name, c, den = 1.15) => { const m = new THREE.MeshLambertMaterial({ color: c, map: texOf(name), ...o }); m.color.multiplyScalar(GAIN[name] || 1); m.onBeforeCompile = (sh) => { sh.uniforms.uG = uG; sh.uniforms.uD = { value: den }; sh.vertexShader = 'uniform float uG; uniform float uD;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n{ vec3 sc = vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz)) / uG; vec3 pp = position * sc; vec3 an = abs(normal); vec2 q2 = an.z >= an.x && an.z >= an.y ? pp.xy : (an.x >= an.y ? pp.zy : pp.xz); if (sc.y > sc.x * 1.5) q2 = q2.yx; vMapUv = q2 * uD; }\n#endif'); }; m.customProgramCacheKey = () => 'frameTex'; return m; };
+      const SKT = { sign: 'wood', scroll: 'cloth', monitor: 'metal', phone: 'metal', plaque: 'gold', box: 'metal', arcade: 'metal', ema: 'wood', banner: 'cloth', board: 'wood', book: 'cloth', station: 'metal', plate: 'wood', bubble: 'plaster' };
+      const mE = TXM(SKT[type] || 'wood', 0xffffff), tint = (c) => { mE.color.set(c).lerp(WH, 0.3).multiplyScalar(GAIN[SKT[type]] || 1); mE.emissive.set(c).multiplyScalar(0.1); }; tint(edgeC);
       const mB = new THREE.MeshBasicMaterial({ color: fillC, transparent: true, opacity: over ? 0 : 0.96, depthWrite: !over, fog: !over, ...(over ? { depthTest: false } : {}) });
-      const L = (c) => new THREE.MeshLambertMaterial({ color: c, ...o }), wood = L(0x9a6a3c), dark = L(0x2a3566), white = L(0xf4f6ff), red = L(0xe2443c), gold = L(0xffd24a), green = L(0x39c46a), steel = L(0xb9c2d6);
+      const L = (c) => new THREE.MeshLambertMaterial({ color: c, ...o }), wood = TXM('wood', 0xc99a66), dark = TXM('metal', 0x4a5690), white = TXM('paper', 0xffffff), red = TXM('cloth', 0xe8483e), gold = TXM('gold', 0xffffff, 2), green = L(0x39c46a), steel = TXM('metal', 0xdde4f2);
       const back = ro(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mB), 901); g.add(back);
       const beams = [0, 1, 2, 3].map(() => { const m = ro(new THREE.Mesh(uBox, mE), 902); g.add(m); return m; }), bolts = [0, 1, 2, 3].map(() => { const m = ro(new THREE.Mesh(uBox, mE), 903); g.add(m); return m; });
       const orn = [], add = (geo, mat, fn, rz) => { const m = ro(new THREE.Mesh(geo, mat), 905); if (rz) m.rotation.z = rz; g.add(m); orn.push([m, fn]); return m; }, T = TB, P = (m, x, y, z, sx, sy, sz) => { m.position.set(x, y, z); m.scale.set(sx, sy, sz); };
@@ -1029,23 +1034,23 @@ const firG = [];
       else if (type === 'plate') { for (const sd of [-1, 1]) add(uBox, gold, (m, w, h, z) => P(m, sd * w * 0.3, h / 2 + 0.34, z, T * 0.45, 0.6, T * 0.45)); add(uBox, wood, (m, w, h, z) => P(m, 0, h / 2 + 0.66, z, w * 0.78, T * 1.3, T * 1.6)); }
       else if (type === 'ema') { for (const sd of [-1, 1]) add(uBox, wood, (m, w, h, z, dp) => { P(m, sd * w * 0.26, h / 2 + 0.2, z, w * 0.58, T * 2.2, dp + 0.08); m.rotation.z = -sd * 0.36; }); add(uBox, red, (m, w, h, z) => P(m, 0, h / 2 + 0.72, z, T * 0.5, 0.7, T * 0.5)); add(uBall, gold, (m, w, h, z) => P(m, 0, h / 2 + 0.36, z + 0.08, T * 1.4, T * 1.4, T * 1.4)); for (const sd of [-1, 1]) add(uBox, white, (m, w, h, z) => { P(m, sd * w * 0.3, -h / 2 - 0.2, z, 0.1, 0.34, T * 0.3); m.rotation.z = Math.sin(performance.now() / 500 + sd) * 0.2; }); }   // 絵馬: 山形の屋根・赤いひも・鈴・紙垂
       else if (type === 'bubble') { add(uCone, mE, (m, w, h, z) => { P(m, -w * 0.26, -h / 2 - 0.15, z, 0.2, 0.34, T * 1.2); m.rotation.z = Math.PI + 0.35; }); for (let q = 0; q < 3; q++) add(uBall, white, (m, w, h, z, dp) => P(m, (q - 1) * 0.16, h / 2 + 0.16 + Math.abs(Math.sin(performance.now() / 300 + q)) * 0.05, z, T * 0.6, T * 0.6, T * 0.6)); }
-      const upd = (cw, ch, dp, off, z) => { beams[0].position.set(0, ch / 2 + off, z); beams[0].scale.set(cw + TB, TB, dp); beams[1].position.set(0, -ch / 2 - off, z); beams[1].scale.set(cw + TB, TB, dp); beams[2].position.set(-cw / 2 - off, 0, z); beams[2].scale.set(TB, ch + TB, dp); beams[3].position.set(cw / 2 + off, 0, z); beams[3].scale.set(TB, ch + TB, dp);
+      const upd = (cw, ch, dp, off, z) => { uG.value = g.scale.x || 1; beams[0].position.set(0, ch / 2 + off, z); beams[0].scale.set(cw + TB, TB, dp); beams[1].position.set(0, -ch / 2 - off, z); beams[1].scale.set(cw + TB, TB, dp); beams[2].position.set(-cw / 2 - off, 0, z); beams[2].scale.set(TB, ch + TB, dp); beams[3].position.set(cw / 2 + off, 0, z); beams[3].scale.set(TB, ch + TB, dp);
         bolts.forEach((b, j) => { b.position.set((j % 2 ? 1 : -1) * (cw / 2 + off), (j < 2 ? 1 : -1) * (ch / 2 + off), z); b.scale.set(TB * 2.3, TB * 2.3, dp + 0.05); }); back.position.z = z - dp / 2; back.scale.set(cw, ch, 1); for (const [m, fn] of orn) fn(m, cw, ch, z, dp); };
-      return { g, upd, mE, mB };
+      return { g, upd, mE, mB, tint, uG };
     }
     const props = [], rigs = {}; let rect = null, stage = -1, want = false, k = 0, curI = -1, fill = '#17386e', edge = '#8fd0ff', cb = null, rig = null;
     const pS = new THREE.Vector3(), pT = new THREE.Vector3(), qS = new THREE.Quaternion(), qX = new THREE.Quaternion(), eu = new THREE.Euler(), v3 = new THREE.Vector3();
     // 置き場所: 道の左右の地面に立てる物と、宙に吊る物（巻物・垂れ幕・表札・吹き出し）
     const propPos = (i, out) => { const [t, sd] = skinOf(i), hd = onPath(i * GAP + 7, sd * (mobile ? 3.5 : 5.4), out); out.y = AIR[t] ? (sd ? 5.2 : 7.4) : S0 * (H0 / 2 + 0.62); return -hd - sd * 0.55; };
     const ez = (x) => x * x * (3 - 2 * x), bk = (x) => { const c = 1.70158, y = x - 1; return 1 + (c + 1) * y * y * y + c * y * y; };
-    function init(list) { if (props.length) return; for (const it of list) { const [t] = skinOf(it.i), f = mkFrame(t, it.edge, it.fill || 0x17386e, false); f.upd(W0, H0, 0.3, 0, 0); f.g.scale.setScalar(S0); const ry = propPos(it.i, f.g.position); f.g.rotation.y = ry; scene.add(f.g);
+    function init(list) { if (props.length) return; for (const it of list) { const [t] = skinOf(it.i), f = mkFrame(t, it.edge, it.fill || 0x17386e, false); f.upd(W0, H0, 0.3, 0, 0); f.g.scale.setScalar(S0); f.uG.value = S0; const ry = propPos(it.i, f.g.position); f.g.rotation.y = ry; scene.add(f.g);
         const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, color: it.edge, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); halo.scale.setScalar(3.4); halo.position.z = -0.3; f.g.add(halo);
         props.push({ i: it.i, g: f.g, t, ry, y: f.g.position.y, halo }); } }
     function set(i, r, f, e) { stage = i; if (i >= 0 && r) { rect = r; fill = f; edge = e; } want = i >= 0 && !!r; }
     function tick(dt, now) {
       const s = now / 1000;
       for (const pr of props) { pr.g.visible = !(pr.i === curI && k > 0.02); pr.g.position.y = pr.y + (AIR[pr.t] ? Math.sin(s * 1.3 + pr.i) * 0.3 : 0); pr.g.rotation.y = pr.ry + Math.sin(s * 0.8 + pr.i) * (AIR[pr.t] ? 0.25 : 0.06); pr.halo.material.opacity = 0.35 + Math.sin(s * 2.4 + pr.i) * 0.15; }   // ここが開く、と分かるように光がゆっくり明滅する
-      if (curI !== stage && k <= 0.02) { curI = stage; if (rig) { rig.g.visible = false; rig = null; } if (curI >= 0) { const [t] = skinOf(curI); rig = rigs[t] || (rigs[t] = mkFrame(t, 0xffffff, 0x17386e, true)); if (!rig.g.parent) sc2.add(rig.g); rig.mE.color.set(edge); rig.mE.emissive.set(edge).multiplyScalar(0.4); rig.mB.color.set(fill); } }
+      if (curI !== stage && k <= 0.02) { curI = stage; if (rig) { rig.g.visible = false; rig = null; } if (curI >= 0) { const [t] = skinOf(curI); rig = rigs[t] || (rigs[t] = mkFrame(t, 0xffffff, 0x17386e, true)); if (!rig.g.parent) sc2.add(rig.g); rig.tint(edge); rig.mB.color.set(fill); } }
       const on = want && curI === stage;
       k = reduce ? (on ? 1 : 0) : clamp(k + dt * (on ? 1 / 1.15 : -1 / 0.42));
       if (cb) cb(curI, k);

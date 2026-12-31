@@ -1210,7 +1210,7 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 .grafT { position:absolute; left:0; top:0; z-index:1; width:clamp(96px,30vmin,200px); height:auto; opacity:0; transform-origin:30% 60%; pointer-events:none; filter:drop-shadow(0 6px 5px rgba(0,0,0,.35)); will-change:transform; }
 .grafT.on { opacity:1; transition:opacity .25s; }
 .grafT.leap { animation:tkLeap .9s cubic-bezier(.3,0,.6,1) forwards; }
-@keyframes tkLeap { 0% { transform:translate(var(--x),var(--y)); } 28% { transform:translate(var(--x),calc(var(--y) + 16px)) scale(1.06,.86); } 100% { transform:translate(calc(var(--x) + 6vw),-120%) rotate(22deg) scale(.7); } }
+@keyframes tkLeap { 0% { transform:translate(var(--x),var(--y)); } 28% { transform:translate(var(--x),calc(var(--y) + 16px)) scale(1.06,.86); } 100% { transform:translate(var(--x),120vh); } }
 
 /* 幕開け: はしご（高い所を描くとき、たくみくんの足もとから床まで） */
 .grafL { position:absolute; left:0; top:0; z-index:1; width:clamp(26px,8vmin,46px); margin-left:calc(clamp(26px,8vmin,46px) / -2); opacity:0; pointer-events:none; transition:opacity .12s; filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));
@@ -1238,3 +1238,9 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 @media (max-height:700px) { .cmp3 { gap:7px; } .cmp3 li { grid-template-columns:50px minmax(0,1fr); padding:3px 10px 3px 8px; } .cmp3 li > img { width:50px; height:50px; } .cmp3 li.us { grid-template-columns:64px minmax(0,1fr); padding:6px 10px 6px 8px; } .cmp3 li.us > img { width:64px; height:64px; } .cmp3 li.us b { font-size:20px; } .cmp3 li.us em { font-size:21px; } }
 /* ゲームのカード: 鳥居にかかった絵馬が下りてきて枠になる（色は木と金） */
 #game { --pc:#12301f; --pb:#d9a441; }
+/* 最後の画面: 会社名と年を同じ1画面の中に入れ、下に続きを作らない */
+.outro .outro__co { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:12px; text-align:left; }
+.outro__co img { width:58px; padding:4px 6px; background:#fff; border-radius:8px; }
+.outro__co span { display:grid; } .outro .outro__co b { display:block; margin:0; font-size:15px; line-height:1.5; letter-spacing:.05em; color:#fff; text-shadow:none; animation:none; font-family:inherit; font-weight:700; }
+.outro__co small { font-size:13px; line-height:1.5; letter-spacing:.03em; color:#aab4e6; }
+@media (max-height:700px) { .outro .outro__co { margin-top:8px; } .outro__co img { width:48px; } }

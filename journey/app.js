@@ -244,11 +244,12 @@ $$('.pin img').forEach((im) => { if (!im.complete) im.addEventListener('load', (
   const tkMove = () => { const d = lcv.width / innerWidth, t = mural.tip, sz = tk.offsetWidth || 120, gY = innerHeight - 4, ifx = t.x / d + sz * 0.35, ify = t.y / d + sz * 0.81;   // ifx, ify = 手がそこへ届く足の位置
     let tg; if (ify >= gY - sz * 0.12) tg = { l: -1, x: ifx, y: gY }; else { let best = -1, bd = 1e9; const keep = cur && cur.l >= 0 ? cur.l : tkL; lads.forEach((L, k) => { const dd = Math.abs(ifx - L.x) - (k === keep ? innerWidth / lads.length * 0.8 : 0); if (ify >= L.top + sz * 0.2 && dd < bd) { bd = dd; best = k; } });   /* いま居るはしごから届くうちは、乗りかえない */ if (best < 0) lads.forEach((L, k) => { if (best < 0 || L.top < lads[best].top) best = k; }); const L = lads[best]; tg = { l: best, x: L.x + Math.max(-sz * 0.42, Math.min(sz * 0.42, ifx - L.x)), y: Math.max(L.top + sz * 0.2, ify) }; tkL = best; }
     if (!cur) { cur = { l: tg.l, x: tg.x, y: tg.y }; tk.classList.add('on'); }
-    const fr = Math.min(3, Math.max(0.5, (performance.now() - (tkMove.t || performance.now() - 16)) / 16.7)); tkMove.t = performance.now(); const vx = innerWidth * 0.13 * fr, vy = innerHeight * 0.09 * fr, to = (a, b, v) => (Math.abs(b - a) <= v ? b : a + Math.sign(b - a) * v), ox = cur.x;
+    const fr = Math.min(3, Math.max(0.5, (performance.now() - (tkMove.t || performance.now() - 16)) / 16.7)); tkMove.t = performance.now(); const vx = innerWidth * 0.17 * fr, vy = innerHeight * 0.12 * fr, to = (a, b, v) => (Math.abs(b - a) <= v ? b : a + Math.sign(b - a) * v), ox = cur.x;
     if (cur.l !== tg.l) { if (cur.l >= 0 && cur.y < gY) { cur.y = to(cur.y, gY, vy); cur.x = to(cur.x, lads[cur.l].x, vx * 0.3); } else { cur.l = -1; cur.y = gY; const gx = tg.l >= 0 ? lads[tg.l].x : tg.x; cur.x = to(cur.x, gx, vx); if (cur.x === gx) cur.l = tg.l; } }   // 降りる → 床を走る → 登る
     else { cur.x = to(cur.x, tg.x, cur.l < 0 ? vx : vx * 0.4); cur.y = to(cur.y, tg.y, vy); }
     tkv += ((cur.x - ox) - tkv) * 0.4; tkx = cur.x - sz * 0.5; tky = cur.y - sz * 0.97;
-    tk.style.transform = `translate(${tkx.toFixed(1)}px,${tky.toFixed(1)}px) rotate(${Math.max(-16, Math.min(16, tkv * 0.5)).toFixed(1)}deg)`;
+    const hop = Math.abs(Math.sin(performance.now() / 62)), sq = 1 - hop * 0.07;   // ピョコピョコはずみながら描く
+    tk.style.transform = `translate(${tkx.toFixed(1)}px,${(tky - hop * sz * 0.09).toFixed(1)}px) rotate(${Math.max(-16, Math.min(16, tkv * 0.5)).toFixed(1)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)})`;
     return cur.l === tg.l && (cur.l >= 0 || Math.abs(cur.x - tg.x) < sz * 0.6) && Math.abs(cur.y - tg.y) < sz * 0.6; };
   const tkLeap = () => { tk.style.setProperty('--x', tkx + 'px'); tk.style.setProperty('--y', tky + 'px'); tk.classList.add('leap'); for (const L of lads) L.el.classList.add('out'); };
   const buildMural = () => { if (mural) return; const d = Math.min(2, devicePixelRatio || 1); mural = createMural({ canvas: lcv, W: Math.round(innerWidth * d), H: Math.round(innerHeight * d), art: artImg.complete && artImg.naturalWidth ? artImg : null, full: true }); };
@@ -275,8 +276,8 @@ $$('.pin img').forEach((im) => { if (!im.complete) im.addEventListener('load', (
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (fast || reduce) return start(); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(start)), 450); });
   };
   if (reduce || fast) finish();
-  else { const DUR = 4400; let last = 0, okGo = true, stall = 0;
-    const step = (now) => { if (done) return; if (!last) last = now; if (okGo) mp = Math.min(1, mp + Math.min(50, now - last) / DUR); last = now; const end = okGo && mural.goTo(mp); mural.paint(okGo); const rdy = tkMove(); if (rdy) stall = 0; else if (!stall) stall = now; okGo = rdy || now - stall > 240; paint(); /* たくみくんがその場所へ着くまで、描くのを待つ */ if (end || mp >= 1) { mural.paint(false); tkLeap(); setTimeout(finish, 650); return; } requestAnimationFrame(step); };
+  else { const DUR = 2700; let last = 0, okGo = true, stall = 0;
+    const step = (now) => { if (done) return; if (!last) last = now; if (okGo) mp = Math.min(1, mp + Math.min(50, now - last) / DUR); last = now; const end = okGo && mural.goTo(mp); mural.paint(okGo); const rdy = tkMove(); if (rdy) stall = 0; else if (!stall) stall = now; okGo = rdy || now - stall > 130; paint(); /* たくみくんがその場所へ着くまで、描くのを待つ */ if (end || mp >= 1) { mural.paint(false); tkLeap(); setTimeout(finish, 650); return; } requestAnimationFrame(step); };
     const go = () => { if (done || mural) return; buildMural(); mural.paint(false); requestAnimationFrame(step); };
     if (artImg.complete) setTimeout(go, 200); else { artImg.onload = artImg.onerror = () => setTimeout(go, 60); setTimeout(go, 1800); }   // 絵が来るのを少しだけ待つ。来なければコードだけ描く
     $('#loading').addEventListener('pointerdown', finish, { once: true }); }

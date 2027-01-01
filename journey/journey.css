@@ -1260,3 +1260,8 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 @keyframes capShine { 0% { opacity:1; background-position:130% 0; } 100% { opacity:0; background-position:-30% 0; } }
 @keyframes capNo { 0% { transform:rotate(-220deg) scale(0); } 100% { transform:none; } }
 @media (prefers-reduced-motion: reduce) { .caps .pg.on, .caps .pg.on::before, .caps .pg.on::after, .caps .pg.on .no, .caps .pg.on > i { animation:none; } .caps .pg.on::before { transform:none; } }
+
+/* 成長物語: コマの下に、もとになった実話を「実話」の印つきで添える */
+.flip.manga .jitsu { display:grid; gap:2px; margin:0; padding:2px 2px 4px; list-style:none; text-align:left; }
+.flip.manga .jitsu li { position:relative; padding-left:3.5em; color:#4a3a2c; font-size:15px; font-weight:500; line-height:1.6; letter-spacing:.02em; }
+.flip.manga .jitsu li::before { content:'実話'; position:absolute; left:0; top:.28em; padding:0 6px; border-left:4px solid var(--main); color:var(--main-d); font-size:13px; font-weight:900; line-height:1.5; letter-spacing:.04em; }

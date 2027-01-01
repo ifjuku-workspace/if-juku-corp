@@ -123,7 +123,10 @@ export function makeTrain() {
       const zf = zFront - NL;   // 先端
       B(mLed, 1.5, 0.09, 0.06, 0, YB - 0.1, zf + 0.06, g);                                        // 前の白い光の帯
       for (const s of [-1, 1]) B(mGold, 0.07, 0.42, 0.05, s * 0.86, 3.2, zf + 1.92, g).rotation.x = 0.62;   // 前面ガラスの中の金の印
-      const badge = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.53), new THREE.MeshBasicMaterial({ map: logoTex, transparent: true })); const plate = B(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 }), 1.28, 0.68, 0.05, 0, 1.52, zf + 0.2, g); badge.position.set(0, 1.52, zf + 0.165); badge.rotation.y = Math.PI; g.add(badge); plate.rotation.x = 0; B(mGold, 1.38, 0.78, 0.03, 0, 1.52, zf + 0.235, g);
+      // 前面のロゴ板: 前面は上へ行くほど前へせり出しているので、板をその傾きに合わせて寝かせ、面より少し前に出す（まっすぐ立てると上半分が車体にめりこんで隠れる）
+      { const bg = new THREE.Group(), yc = 1.52; bg.position.set(0, yc, zf + (YB - yc) * 0.22 - 0.09); bg.rotation.x = -Math.atan(0.22); g.add(bg);
+        B(mGold, 1.38, 0.78, 0.03, 0, 0, 0.035, bg); B(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 }), 1.28, 0.68, 0.05, 0, 0, 0, bg);
+        const badge = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.53), new THREE.MeshBasicMaterial({ map: logoTex, transparent: true })); badge.position.set(0, 0, -0.03); badge.rotation.y = Math.PI; bg.add(badge); }
       B(mDark, 1.2, 0.3, 0.5, 0, 0.72, zf + 0.5, g);                                              // 連結器まわり
       g.userData.lamp = B(mTail, 1.5, 0.09, 0.07, 0, YB - 0.1, zf + 0.05, g); g.userData.lamp.visible = false;
     }

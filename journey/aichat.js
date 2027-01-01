@@ -37,4 +37,7 @@ if (box) {
   // 吹き出しは、カードを読んでいる間は引っこめる（中身に重なるため）。いちばん上の画面では出したままにする
   const top = () => body.toggleAttribute('data-top', scrollY < innerHeight * 0.5);
   addEventListener('scroll', top, { passive: true }); top();
+  // はじめの「上へスワイプ」の指は、一度動かしたら消す
+  const moved = () => { if (scrollY > 40) { body.classList.add('moved'); removeEventListener('scroll', moved); } };
+  addEventListener('scroll', moved, { passive: true });
 }

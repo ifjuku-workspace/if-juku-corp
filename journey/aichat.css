@@ -74,13 +74,31 @@
 .aichat .a-send { background:var(--main); box-shadow:0 4px 0 var(--main-d); }
 @keyframes aimic { 50% { filter:brightness(1.25); } }
 
-/* ---- LINE で無料相談: いつも左下に出しておく、いちばん目立つ入口 ---- */
-.linefab { position:fixed; z-index:18; left:10px; bottom:14px; display:inline-flex; align-items:center; gap:8px; min-height:56px; padding:6px 18px 6px 12px; border-radius:18px; background:#06c755; color:#fff; font-size:17px; font-weight:900; line-height:1.3; letter-spacing:.04em; text-decoration:none; white-space:nowrap; box-shadow:0 5px 0 #04873a, 0 0 0 2.5px #fff; cursor:pointer; transition:opacity .3s, translate .2s; }
-.linefab i { font-size:32px; }
+/* ---- LINE で無料相談: いつも左下に出しておく、いちばん目立つ入口。スグルが顔を出して案内する ---- */
+.linefab { position:fixed; z-index:18; left:10px; bottom:14px; display:flex; align-items:center; gap:6px; width:min(calc(100vw - 96px), 320px); min-height:62px; padding:5px 12px 5px 78px; border-radius:18px; background:linear-gradient(#18d868,#06c755); color:#fff; text-decoration:none; white-space:nowrap; box-shadow:0 5px 0 #04873a, 0 0 0 2.5px #fff; cursor:pointer; transition:opacity .3s, translate .2s; }
+.linefab img { position:absolute; left:2px; bottom:0; width:78px; height:74px; object-fit:cover; object-position:50% 0; border-radius:0 0 0 16px; filter:drop-shadow(0 0 0 #fff) drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 -1.5px 0 #fff); animation:linechara 2.6s ease-in-out infinite; transform-origin:50% 100%; }
+.linefab .tx { display:grid; flex:1; min-width:0; line-height:1.3; }
+.linefab small { display:flex; align-items:center; gap:4px; font-size:12px; font-weight:900; letter-spacing:.04em; color:#eafff1; } .linefab small i { font-size:17px; color:#fff; }
+.linefab b { font-size:18px; font-weight:900; letter-spacing:.04em; text-shadow:0 2px 0 rgba(0,70,30,.35); }
+.linefab .go { flex:none; width:26px; height:26px; display:grid; place-items:center; border-radius:50%; background:#fff; color:#06c755; font-size:13px; }
 .linefab::before { content:''; position:absolute; inset:-2.5px; border-radius:20px; border:3px solid #7dffb0; opacity:0; pointer-events:none; animation:linefab 2.4s ease-out infinite; }
 .linefab:active { transform:translateY(4px); box-shadow:0 1px 0 #04873a, 0 0 0 2.5px #fff; }
-@keyframes linefab { 0% { opacity:.9; transform:scale(1); } 70%,100% { opacity:0; transform:scale(1.18,1.5); } }
+@keyframes linefab { 0% { opacity:.9; transform:scale(1); } 70%,100% { opacity:0; transform:scale(1.1,1.45); } }
+@keyframes linechara { 0%,100% { transform:rotate(-3deg); } 50% { transform:rotate(3deg) translateY(-2px); } }
 [data-foot] .linefab, .bgonly .linefab, .rewinding .linefab, body:not(.ready) .linefab { opacity:0; pointer-events:none; }
 @media (max-width:719px) { .ai-open .linefab { opacity:0; pointer-events:none; } }
-@media (hover:hover) { .linefab:hover { translate:0 -3px; filter:brightness(1.08); } }
-@media (prefers-reduced-motion: reduce) { .linefab::before { animation:none; } }
+@media (hover:hover) { .linefab:hover { translate:0 -3px; filter:brightness(1.06); } }
+@media (prefers-reduced-motion: reduce) { .linefab::before, .linefab img { animation:none; } }
+
+/* ---- はじまり: 指が下から上へ動いて「上へスワイプ」を見せる。動かしたら消える ---- */
+.swipeDemo { position:fixed; z-index:13; left:36%; top:0; bottom:0; width:0; pointer-events:none; opacity:0; transition:opacity .4s; }
+.landed:not(.moved):not(.ai-open) .swipeDemo { opacity:1; }
+.swipeDemo i { position:absolute; left:-24px; top:74%; font-size:54px; color:#fff; filter:drop-shadow(3px 3px 0 #0b1030) drop-shadow(-3px -3px 0 #0b1030) drop-shadow(3px -3px 0 #0b1030) drop-shadow(-3px 3px 0 #0b1030); animation:demoHand 2s cubic-bezier(.3,.1,.2,1) 1.2s infinite both; }
+.swipeDemo span { position:absolute; left:-9px; top:50%; width:18px; height:26%; border-radius:9px; background:linear-gradient(rgba(255,210,31,0),rgba(255,210,31,.95)); transform-origin:50% 100%; animation:demoTrail 2s cubic-bezier(.3,.1,.2,1) 1.2s infinite both; }
+.swipeDemo b { position:absolute; left:0; top:calc(74% + 62px); translate:-50% 0; padding:2px 14px; border-radius:10px; background:rgba(11,16,48,.82); color:#ffd21f; font-size:17px; font-weight:900; letter-spacing:.08em; white-space:nowrap; }
+@keyframes demoHand { 0% { top:74%; opacity:0; } 15% { opacity:1; } 70% { top:48%; opacity:1; } 100% { top:46%; opacity:0; } }
+@keyframes demoTrail { 0%,12% { transform:scaleY(0); opacity:0; } 70% { transform:scaleY(1); opacity:1; } 100% { transform:scaleY(1); opacity:0; } }
+@media (prefers-reduced-motion: reduce) { .swipeDemo i, .swipeDemo span { animation:none; } .swipeDemo span { display:none; } }
+/* 場面のあいだに出る案内も、上向きの矢印と「上へスワイプ」に（LINE のボタンの上に出す） */
+.cue { bottom:88px; right:auto; width:72%; display:flex; flex-direction:column; align-items:center; gap:0; } .cue b { font-size:15px; font-weight:900; letter-spacing:.08em; color:#ffd21f; text-shadow:0 2px 6px #000; }
+.cue i { animation:cueUpT 1.2s ease-in-out infinite; } @keyframes cueUpT { 0%,100% { transform:translateY(4px); } 50% { transform:translateY(-6px); } }

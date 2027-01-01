@@ -1244,3 +1244,19 @@ body:not(.landed) #hero .pg:first-child > * { opacity:0; }
 .outro__co span { display:grid; } .outro .outro__co b { display:block; margin:0; font-size:15px; line-height:1.5; letter-spacing:.05em; color:#fff; text-shadow:none; animation:none; font-family:inherit; font-weight:700; }
 .outro__co small { font-size:13px; line-height:1.5; letter-spacing:.03em; color:#aab4e6; }
 @media (max-height:700px) { .outro .outro__co { margin-top:8px; } .outro__co img { width:48px; } }
+
+/* ---- 場面の下の一言（1 まず、練習の課題から …）: 切り替わったことが分かるよう、出るたびに弾んで出て、金の線が左から走り、光がひとすじ通る ---- */
+.caps { min-height:3.6em; }
+.caps .pg { position:relative; justify-self:center; padding:3px 14px 5px; font-size:20px !important; font-weight:900; letter-spacing:.05em; }
+.caps .pg::before { content:''; position:absolute; z-index:-1; left:44px; right:8px; bottom:9px; height:12px; border-radius:4px; background:linear-gradient(90deg,#ff9a1f,#ffc83a); opacity:.5; transform:scaleX(0); transform-origin:0 50%; }
+.caps .pg::after { content:''; position:absolute; inset:-4px 0; border-radius:12px; background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.85) 50%,transparent 58%) 130% 0 / 260% 100% no-repeat; opacity:0; pointer-events:none; }
+.caps .pg.on { animation:capIn .62s cubic-bezier(.2,1.5,.4,1) both; }
+.caps .pg.on::before { animation:capLine .45s .22s cubic-bezier(.3,1,.4,1) both; }
+.caps .pg.on::after { animation:capShine .7s .3s ease-out both; }
+.caps .pg.on .no, .caps .pg.on > i { animation:capNo .7s .05s cubic-bezier(.2,1.8,.4,1) both; }
+.caps .pg .no { width:32px; height:32px; font-size:18px; }
+@keyframes capIn { 0% { opacity:0; transform:translateY(20px) scale(.6); } 55% { opacity:1; transform:translateY(-3px) scale(1.16); } 100% { opacity:1; transform:none; } }
+@keyframes capLine { to { transform:scaleX(1); } }
+@keyframes capShine { 0% { opacity:1; background-position:130% 0; } 100% { opacity:0; background-position:-30% 0; } }
+@keyframes capNo { 0% { transform:rotate(-220deg) scale(0); } 100% { transform:none; } }
+@media (prefers-reduced-motion: reduce) { .caps .pg.on, .caps .pg.on::before, .caps .pg.on::after, .caps .pg.on .no, .caps .pg.on > i { animation:none; } .caps .pg.on::before { transform:none; } }

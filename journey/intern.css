@@ -198,7 +198,8 @@ main { display:flex; flex-direction:column-reverse; } .sc { flex:0 0 100svh; }
 .upcue { position:fixed; z-index:14; left:50%; bottom:70px; translate:-50% 0; display:flex; align-items:center; gap:10px; padding:5px 16px; background:#ffd21f; color:#15110a; border:3px solid #15110a; outline:5px solid transparent; outline-offset:0; border-image:repeating-linear-gradient(-45deg,#15110a 0 8px,#ffd21f 8px 16px) 5; font:400 19px/1.5 'DotGothic16','Zen Maru Gothic',sans-serif; letter-spacing:.06em; white-space:nowrap; pointer-events:none; animation:cueBob 1s ease-in-out infinite; }
 .upcue b { font-weight:400; } .upcue i { font-size:20px; animation:cueUp .8s linear infinite; }
 @keyframes cueBob { 50% { translate:-50% -7px; } } @keyframes cueUp { 0% { transform:translateY(6px); opacity:0; } 40% { opacity:1; } 100% { transform:translateY(-8px); opacity:0; } }
-body.attop .upcue { display:none; }
+.upcue[data-dir="down"] i { animation-name:cueDn; } .upcue[data-dir="both"] i { animation:cueBoth 1s ease-in-out infinite; }
+@keyframes cueDn { 0% { transform:translateY(-8px); opacity:0; } 40% { opacity:1; } 100% { transform:translateY(6px); opacity:0; } } @keyframes cueBoth { 0%,100% { transform:translateY(-4px); } 50% { transform:translateY(4px); } }
 /* 手: 開いてすぐ、画面のまん中で下から上へ払う動きを見せる。1 回でも階を動いたら出さない */
 .swipeDemo { position:fixed; z-index:13; left:50%; top:0; bottom:0; width:0; pointer-events:none; }
 .swipeDemo i { position:absolute; left:-24px; top:66%; font-size:54px; color:#fff; filter:drop-shadow(0 0 0 #15110a) drop-shadow(3px 3px 0 #15110a) drop-shadow(-3px -3px 0 #15110a) drop-shadow(3px -3px 0 #15110a) drop-shadow(-3px 3px 0 #15110a); animation:demoHand 1.7s cubic-bezier(.3,.1,.2,1) 0.9s 3 both; }
